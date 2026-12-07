@@ -736,7 +736,8 @@ export function AppearancePicker() {
   const customOn = !a.auto && a.preset === "custom";
 
   return (
-    <div className="space-y-5">
+    // @container: 4 miniaturas no painel estreito, 7 na seção larga do Perfil.
+    <div className="@container space-y-5">
       <div role="radiogroup" aria-label="Tipo de fundo" className="grid grid-cols-2 rounded-xl bg-white/10 p-1 text-sm font-medium">
         {(["photo", "color"] as const).map((m) => (
           <button
@@ -757,7 +758,7 @@ export function AppearancePicker() {
 
       {a.mode === "photo" ? (
         <div className="space-y-4">
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-4 gap-2 @lg:grid-cols-7">
             {PHOTO_PRESETS.map((p) => {
               const on = !a.auto && a.preset === p.key;
               return (
@@ -822,7 +823,7 @@ export function AppearancePicker() {
           <Slider label="Desfoque da foto" value={a.blur} max={20} unit="px" onChange={(v) => setAppearance({ blur: v })} />
         </div>
       ) : (
-        <div className="grid grid-cols-6 gap-2">
+        <div className="grid grid-cols-6 gap-2 @lg:grid-cols-12">
           {SOLID_COLORS.map((c) => {
             const on = a.color.toLowerCase() === c.hex.toLowerCase();
             return (
