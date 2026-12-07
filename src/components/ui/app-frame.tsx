@@ -18,10 +18,10 @@ export function AppFrame({
   className?: string;
 }) {
   return (
-    <div className="md:h-screen md:p-3 md:pl-0">
+    <div className="md:h-screen md:p-3">
       <div
         className={cn(
-          "flex min-h-0 flex-col md:h-full md:overflow-hidden md:rounded-xl md:bg-panel",
+          "flex min-h-0 flex-col md:h-full md:overflow-hidden md:rounded-xl",
           className
         )}
       >
