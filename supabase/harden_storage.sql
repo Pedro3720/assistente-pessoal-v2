@@ -9,7 +9,8 @@
 --     {user_id}/ de cada bucket). Idempotente; nao enfraquece nada.
 --
 -- Observacao: os buckets 'avatars' e 'suggestions' continuam PUBLICOS para
--- leitura (a app serve por URL publica). Se um dia quiser deixar privado e
+-- leitura por URL publica (a app serve assim), mas listar/baixar pela API so
+-- vale na propria pasta (migracao 0022; 'backgrounds' segue o mesmo padrao). Se um dia quiser deixar privado e
 -- servir por signed URL, veja o bloco COMENTADO no fim (exige tambem mudar o
 -- codigo que exibe as imagens).
 -- ============================================================
@@ -22,9 +23,11 @@ where id in ('avatars','suggestions');
 
 -- ─── 2) Policies own_* por bucket (pasta {user_id}/) ──────
 -- avatars
+-- leitura pela API so na propria pasta (URL publica continua servindo; migr. 0022)
 drop policy if exists "avatar_public_read" on storage.objects;
-create policy "avatar_public_read" on storage.objects for select
-  using (bucket_id = 'avatars');
+drop policy if exists "avatar_own_read" on storage.objects;
+create policy "avatar_own_read" on storage.objects for select to authenticated
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
 drop policy if exists "avatar_own_write" on storage.objects;
 create policy "avatar_own_write" on storage.objects for insert to authenticated
   with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
@@ -37,8 +40,9 @@ create policy "avatar_own_delete" on storage.objects for delete to authenticated
 
 -- suggestions
 drop policy if exists "sugg_public_read" on storage.objects;
-create policy "sugg_public_read" on storage.objects for select
-  using (bucket_id = 'suggestions');
+drop policy if exists "sugg_own_read" on storage.objects;
+create policy "sugg_own_read" on storage.objects for select to authenticated
+  using (bucket_id = 'suggestions' and (storage.foldername(name))[1] = auth.uid()::text);
 drop policy if exists "sugg_own_write" on storage.objects;
 create policy "sugg_own_write" on storage.objects for insert to authenticated
   with check (bucket_id = 'suggestions' and (storage.foldername(name))[1] = auth.uid()::text);

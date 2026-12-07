@@ -1154,7 +1154,8 @@ visível ao usuário.
 - O card de tarefas do Dashboard se chama "Tarefas pendentes" (mostra as pendentes mais urgentes, não só as de hoje).
 - Falha conhecida e antiga: `npm run lint` quebra antes de rodar ("Converting circular structure to JSON" no `eslint.config.mjs`); a validação desta onda foi pelo `npm run build`.
 - Envio de foto própria não foi testado no navegador (falta ferramenta de upload); testar à mão no Perfil > Aparência.
-- Onda de correções da revisão final: toasts e widget Pluggy fixos em escuro; "Automático pela hora" acompanha a hora de Brasília a cada 5 min (e ao voltar à aba); troca de foto com fade sem piscar o fundo escuro (`preload` no lugar de `priority`, sem `quality`); provider sem salvamento órfão após sair, sem desfazer mudança nova quando um salvamento antigo falha e salvando o slider pendente antes do upload; `Modal` ganhou `backdrop="light"` (usado no Fundo, sem desfoque); `customUrl` validado com `new URL()` (origem e caminho, sem `..`); botões Foto/Cor sólida viraram `aria-pressed`; `aria-current` no dia de hoje da semana; linhas de evento sem hover falso; sombra de texto nos títulos de página sobre a foto; tokens do tema claro removidos do `globals.css` (`:root` agora é o escuro). Não mexi em: policies do bucket (I2) e teste de upload (I3).
+- Onda de correções da revisão final: toasts e widget Pluggy fixos em escuro; "Automático pela hora" acompanha a hora de Brasília a cada 5 min (e ao voltar à aba); troca de foto com fade sem piscar o fundo escuro (`preload` no lugar de `priority`, sem `quality`); provider sem salvamento órfão após sair, sem desfazer mudança nova quando um salvamento antigo falha e salvando o slider pendente antes do upload; `Modal` ganhou `backdrop="light"` (usado no Fundo, sem desfoque); `customUrl` validado com `new URL()` (origem e caminho, sem `..`); botões Foto/Cor sólida viraram `aria-pressed`; `aria-current` no dia de hoje da semana; linhas de evento sem hover falso; sombra de texto nos títulos de página sobre a foto; tokens do tema claro removidos do `globals.css` (`:root` agora é o escuro). Teste de upload (I3) segue pendente.
+- Migração `20260701000022_storage_hardening.sql`: leitura pela API só na própria pasta nos buckets `backgrounds`, `avatars` e `suggestions` (as URLs públicas continuam servindo as imagens); `backgrounds` ganhou 5 MB e só imagem. `supabase/harden_storage.sql` foi alinhado para não recriar a leitura aberta.
 
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 
@@ -1162,8 +1163,9 @@ visível ao usuário.
 > - **Testar à mão o envio de foto própria** (Perfil > Aparência): enviar, recarregar, enviar outra e
 >   conferir que sobra um só arquivo em `storage.objects` do bucket `backgrounds`; voltar a um preset e
 >   a "Sua foto"; e confirmar que outra conta não escreve na pasta da primeira.
-> - **Decidir a migração do bucket `backgrounds`** (revisão final, I2): trocar `bg_public_read` por SELECT só
->   do dono e definir limite de 5 MB e tipos jpeg/png/webp. O mesmo vale para `avatars` e `suggestion-images`.
+> - **Migração `20260701000022_storage_hardening.sql`** (revisão final, I2, aprovada pelo dono): troca a leitura
+>   aberta (`bg_public_read`, `avatar_public_read`, `sugg_public_read`, que deixavam qualquer visitante listar as
+>   pastas de todos) por leitura só da própria pasta, e põe 5 MB e só imagem no bucket `backgrounds`.
 
 > **Atualização 2026-08-18 (Onda 21, horário e lembrete na tarefa):**
 > - **Rodar `supabase/migrations/20260701000020_task_time_reminder.sql`** no Supabase → SQL Editor.
