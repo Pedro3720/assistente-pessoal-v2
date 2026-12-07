@@ -56,7 +56,8 @@ export default async function Dashboard() {
   const totalMov = income + expense;
   const incPct = totalMov > 0 ? (income / totalMov) * 100 : 0;
   const expPct = totalMov > 0 ? (expense / totalMov) * 100 : 0;
-  const spent = income > 0 ? Math.min(expense / income, 1) : 0;
+  const noIncome = income === 0;
+  const spent = noIncome ? (expense > 0 ? 1 : 0) : Math.min(expense / income, 1);
   const R = 34;
   const C = 2 * Math.PI * R;
 
@@ -185,8 +186,8 @@ export default async function Dashboard() {
               />
             </svg>
             <div>
-              <p className="text-2xl font-bold leading-none">{Math.round(spent * 100)}%</p>
-              <p className="mt-1 text-xs text-white/65">da receita já gasta</p>
+              <p className={`${noIncome ? "text-lg" : "text-2xl"} font-bold leading-none`}>{noIncome ? "Sem receita" : `${Math.round(spent * 100)}%`}</p>
+              <p className="mt-1 text-xs text-white/65">{noIncome ? "registrada neste mês" : "da receita já gasta"}</p>
             </div>
           </div>
           <div className="mt-5 space-y-3">
@@ -220,7 +221,7 @@ export default async function Dashboard() {
       <Reveal>
         <div className="imm-glass overflow-hidden rounded-3xl">
           <div className="flex items-center justify-between px-5 pb-2 pt-5">
-            <h2 className={TITLE} style={{ fontFamily: "var(--font-display)" }}>Tarefas de hoje</h2>
+            <h2 className={TITLE} style={{ fontFamily: "var(--font-display)" }}>Tarefas pendentes</h2>
             <Link href="/tarefas" className="flex items-center gap-1 text-xs text-white/60 hover:text-white">
               Ver todas <ArrowRight className="h-3 w-3" />
             </Link>

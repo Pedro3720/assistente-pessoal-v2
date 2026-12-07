@@ -79,6 +79,7 @@ export function AppearancePicker() {
                   key={p.key}
                   type="button"
                   aria-pressed={on}
+                  aria-label={p.label}
                   onClick={() => setAppearance({ preset: p.key, auto: false })}
                   className={cn(
                     "relative aspect-[3/4] overflow-hidden rounded-xl ring-2 transition",
@@ -95,6 +96,7 @@ export function AppearancePicker() {
             <button
               type="button"
               aria-pressed={customOn}
+              aria-label="Sua foto"
               onClick={() => (a.customUrl ? setAppearance({ preset: "custom", auto: false }) : fileRef.current?.click())}
               className={cn(
                 "relative flex aspect-[3/4] items-center justify-center overflow-hidden rounded-xl border border-dashed border-white/30 ring-2 transition",
