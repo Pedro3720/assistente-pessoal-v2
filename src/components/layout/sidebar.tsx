@@ -84,7 +84,7 @@ export function Sidebar({
         )}
       >
         <Link href="/" className="flex min-w-0 items-center gap-2">
-          <Image src="/logo.png" alt="Zênite" width={32} height={32} className="h-8 w-8 shrink-0 invert dark:invert-0" />
+          <Image src="/logo.png" alt="Zênite" width={32} height={32} className="h-8 w-8 shrink-0" />
           <span className={cn("min-w-0 leading-tight", hideLabel)}>
             <span className="block text-base font-bold tracking-tight text-sidebar-foreground" style={{ fontFamily: "var(--font-display)" }}>
               Zênite

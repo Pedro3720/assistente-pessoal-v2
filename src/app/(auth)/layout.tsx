@@ -1,12 +1,13 @@
-/**
- * As telas de entrada mantêm os efeitos decorativos (grão, gradiente animado)
- * que saíram do app: ali eles vendem o produto e não atrapalham leitura de dado.
- */
+import { AppearanceProvider } from "@/components/appearance/appearance-provider";
+import { BackgroundLayer } from "@/components/appearance/background-layer";
+import { DEFAULT_APPEARANCE } from "@/lib/appearance/schema";
+
+/** Telas de entrada: a mesma foto que um usuário novo vê no app (Lago, escurecer 60%, desfoque 3px). */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <AppearanceProvider initial={DEFAULT_APPEARANCE}>
+      <BackgroundLayer />
       {children}
-      <div className="grain-overlay" aria-hidden />
-    </>
+    </AppearanceProvider>
   );
 }

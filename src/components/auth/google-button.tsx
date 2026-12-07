@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+import { HERO_GLASS } from "@/components/immersive";
 import { createClient } from "@/lib/supabase/client";
 
 /**
@@ -44,7 +46,7 @@ export function GoogleButton() {
       type="button"
       onClick={entrar}
       disabled={busy}
-      className="flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-background py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-accent disabled:opacity-50"
+      className={cn(HERO_GLASS, "w-full justify-center")}
     >
       <GoogleG />
       {busy ? "Abrindo o Google..." : "Entrar com Google"}

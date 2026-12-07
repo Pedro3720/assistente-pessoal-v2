@@ -3,6 +3,8 @@ import Image from "next/image";
 import { headers } from "next/headers";
 import { login } from "@/lib/actions/auth";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
+import { GLASS_FIELD, HERO_GLASS, HERO_SOLID } from "@/components/immersive";
 import { Reveal } from "@/components/effects/reveal";
 import { GoogleButton } from "@/components/auth/google-button";
 import { isWebViewUA } from "@/lib/auth/webview";
@@ -23,9 +25,9 @@ export default async function LoginPage({
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <Reveal className="w-full max-w-sm">
-        <div className="glass rounded-3xl border border-border p-8 shadow-2xl">
+        <div className="imm-glass rounded-3xl p-8 text-white shadow-2xl">
           <div className="flex items-center gap-3">
-            <Image src="/logo.png" alt="Zênite" width={48} height={48} className="h-12 w-12 shrink-0 invert dark:invert-0" />
+            <Image src="/logo.png" alt="Zênite" width={48} height={48} className="h-12 w-12 shrink-0" />
             <h1
               className="text-gradient text-3xl font-extrabold tracking-tighter"
               style={{ fontFamily: "var(--font-display)" }}
@@ -33,15 +35,15 @@ export default async function LoginPage({
               Zênite
             </h1>
           </div>
-          <p className="mt-1 text-sm text-muted-foreground">Assistente Pessoal. Entre para acessar seu painel.</p>
+          <p className="mt-1 text-sm text-white/70">Assistente Pessoal. Entre para acessar seu painel.</p>
 
           {error && (
-            <p className="mt-4 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-400/30 dark:bg-red-500/10 dark:text-red-300">
+            <p className="mt-4 rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
               {error}
             </p>
           )}
           {message && (
-            <p className="mt-4 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+            <p className="mt-4 rounded-lg border border-emerald-400/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-300">
               {message}
             </p>
           )}
@@ -50,30 +52,30 @@ export default async function LoginPage({
             <div className="mt-6 space-y-4">
               <GoogleButton />
               <div className="flex items-center gap-3">
-                <span className="h-px flex-1 bg-border" />
-                <span className="text-xs text-muted-foreground">ou</span>
-                <span className="h-px flex-1 bg-border" />
+                <span className="h-px flex-1 bg-white/15" />
+                <span className="text-xs text-white/70">ou</span>
+                <span className="h-px flex-1 bg-white/15" />
               </div>
             </div>
           )}
 
           <form className="mt-6 space-y-4">
             <div className="space-y-1.5">
-              <label htmlFor="email" className="text-sm font-medium text-foreground">
+              <label htmlFor="email" className="text-sm font-medium text-white/85">
                 E-mail
               </label>
-              <Input id="email" name="email" type="email" autoComplete="email" placeholder="voce@exemplo.com" required />
+              <Input id="email" name="email" type="email" autoComplete="email" placeholder="voce@exemplo.com" className={cn(GLASS_FIELD, "h-auto focus:ring-0")} required />
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="password" className="text-sm font-medium text-foreground">
+              <label htmlFor="password" className="text-sm font-medium text-white/85">
                 Senha
               </label>
-              <Input id="password" name="password" type="password" autoComplete="current-password" placeholder="••••••••" required />
+              <Input id="password" name="password" type="password" autoComplete="current-password" placeholder="••••••••" className={cn(GLASS_FIELD, "h-auto focus:ring-0")} required />
             </div>
 
             <div className="text-right">
-              <Link href="/recuperar-senha" className="text-xs text-muted-foreground hover:text-foreground hover:underline">
+              <Link href="/recuperar-senha" className="text-xs text-white/70 hover:text-white hover:underline">
                 Esqueceu a senha?
               </Link>
             </div>
@@ -81,13 +83,13 @@ export default async function LoginPage({
             <div className="flex gap-2 pt-1">
               <button
                 formAction={login}
-                className="flex-1 rounded-lg bg-primary py-2.5 text-sm font-medium text-primary-foreground shadow-[0_8px_30px_-8px_var(--primary)] transition-all hover:bg-primary/90 hover:shadow-[0_10px_40px_-8px_var(--primary)]"
+                className={cn(HERO_SOLID, "flex-1 justify-center")}
               >
                 Entrar
               </button>
               <Link
                 href="/cadastro"
-                className="flex flex-1 items-center justify-center rounded-lg border border-border py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+                className={cn(HERO_GLASS, "flex-1 justify-center")}
               >
                 Criar conta
               </Link>

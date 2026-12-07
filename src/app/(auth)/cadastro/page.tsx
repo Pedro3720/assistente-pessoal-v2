@@ -11,11 +11,11 @@ export default async function CadastroPage({
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-10">
       <Reveal className="w-full max-w-sm">
-        <div className="glass rounded-3xl border border-border p-8 shadow-2xl">
+        <div className="imm-glass rounded-3xl p-8 text-white shadow-2xl">
           <h1 className="text-gradient text-3xl font-extrabold tracking-tighter" style={{ fontFamily: "var(--font-display)" }}>
             Criar conta
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">Configure como o assistente vai te tratar.</p>
+          <p className="mt-1 text-sm text-white/70">Configure como o assistente vai te tratar.</p>
           <CadastroForm error={error} />
         </div>
       </Reveal>
