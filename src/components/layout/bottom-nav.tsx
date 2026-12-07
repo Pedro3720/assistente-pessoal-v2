@@ -33,7 +33,7 @@ function Tab({
       href={href}
       aria-current={active ? "page" : undefined}
       className={`flex min-w-0 flex-1 flex-col items-center gap-1 py-2 text-[10px] font-medium transition-colors ${
-        active ? "text-primary" : "text-muted-foreground"
+        active ? "text-white" : "text-white/60"
       }`}
     >
       <Icon className="h-5 w-5" strokeWidth={active ? 2.2 : 1.6} />
@@ -54,17 +54,17 @@ export function BottomNav({ isAdmin }: { isAdmin: boolean }) {
       <nav
         aria-label="Navegação principal"
         data-testid="bottom-nav"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+        className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-40 rounded-[32px] border border-white/18 bg-[rgb(12_16_26/0.5)] backdrop-blur-[24px] backdrop-saturate-150 md:hidden"
       >
         <div className="flex h-16 items-center justify-around px-2">
           {LEFT_TABS.map((t) => (
             <Tab key={t.href} href={t.href} label={t.label} icon={t.icon} active={isActive(t.href)} />
           ))}
-          <Pressable hoverScale={1} tapScale={0.92} className="-mt-6 shrink-0">
+          <Pressable hoverScale={1} tapScale={0.92} className="shrink-0">
             <button
               onClick={() => setQuickOpen(true)}
               aria-label="Ações rápidas"
-              className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30"
+              className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30"
             >
               <Plus className="h-6 w-6" />
             </button>
@@ -74,7 +74,7 @@ export function BottomNav({ isAdmin }: { isAdmin: boolean }) {
             onClick={() => setMoreOpen(true)}
             aria-label="Mais"
             className={`flex min-w-0 flex-1 flex-col items-center gap-1 py-2 text-[10px] font-medium transition-colors ${
-              moreActive ? "text-primary" : "text-muted-foreground"
+              moreActive ? "text-white" : "text-white/60"
             }`}
           >
             <Menu className="h-5 w-5" strokeWidth={moreActive ? 2.2 : 1.6} />

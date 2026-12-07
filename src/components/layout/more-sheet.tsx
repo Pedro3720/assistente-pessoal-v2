@@ -2,10 +2,10 @@
 
 import { useEffect, useState, type ElementType } from "react";
 import { useTransitionRouter } from "next-view-transitions";
-import { ListChecks, Shield, Lightbulb, Cog, User, LogOut, X } from "lucide-react";
+import { ListChecks, Shield, Lightbulb, Cog, User, LogOut, X, ImageIcon } from "lucide-react";
 import { Drawer } from "vaul";
 import { logout } from "@/lib/actions/auth";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { useAppearance } from "@/components/appearance/appearance-provider";
 
 type Item = { label: string; href: string; icon: ElementType };
 
@@ -16,6 +16,7 @@ type Item = { label: string; href: string; icon: ElementType };
  */
 export function MoreSheet({ isAdmin, onClose }: { isAdmin: boolean; onClose: () => void }) {
   const router = useTransitionRouter();
+  const { openSheet } = useAppearance();
   // nasce fechada e abre no mount, garantindo a animação de entrada
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(true), []);
@@ -78,10 +79,19 @@ export function MoreSheet({ isAdmin, onClose }: { isAdmin: boolean; onClose: () 
 
           <div className="my-2 border-t border-border" />
 
-          <div className="flex items-center justify-between rounded-xl px-3 py-2">
-            <span className="text-sm font-medium text-muted-foreground">Tema</span>
-            <ThemeToggle />
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              openSheet();
+            }}
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium hover:bg-accent"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <ImageIcon className="h-4 w-4" />
+            </span>
+            Fundo
+          </button>
 
           <form action={logout}>
             <button

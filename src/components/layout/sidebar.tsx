@@ -15,10 +15,11 @@ import {
   Cog,
   PanelLeftClose,
   PanelLeftOpen,
+  ImageIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { logout } from "@/lib/actions/auth";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { useAppearance } from "@/components/appearance/appearance-provider";
 
 const navItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -45,6 +46,7 @@ export function Sidebar({
   isAdmin?: boolean;
 }) {
   const pathname = usePathname();
+  const { openSheet } = useAppearance();
   const [collapsed, setCollapsed] = useState(false);
 
   // Preferência de sidebar recolhida, persiste entre visitas.
@@ -69,8 +71,8 @@ export function Sidebar({
   return (
     <aside
       className={cn(
-        "hidden w-56 flex-col bg-sidebar transition-all duration-300 ease-in-out",
-        "md:sticky md:top-0 md:flex md:h-screen",
+        "hidden w-56 flex-col rounded-[26px] border border-white/18 bg-[rgb(12_16_26/0.42)] backdrop-blur-[26px] backdrop-saturate-150 transition-all duration-300 ease-in-out",
+        "md:sticky md:top-3 md:my-3 md:ml-3 md:flex md:h-[calc(100vh-1.5rem)]",
         collapsed && "md:w-16"
       )}
     >
@@ -90,9 +92,18 @@ export function Sidebar({
             <span className="block truncate text-[10px] text-sidebar-foreground/40">Assistente Pessoal</span>
           </span>
         </Link>
-        <span className={hideLabel}>
-          <ThemeToggle />
-        </span>
+        <button
+          type="button"
+          onClick={openSheet}
+          aria-label="Fundo"
+          title="Fundo"
+          className={cn(
+            "flex h-8 w-8 items-center justify-center rounded-lg text-white/60 transition-colors hover:bg-white/10 hover:text-white",
+            hideLabel
+          )}
+        >
+          <ImageIcon className="h-4 w-4" />
+        </button>
       </div>
 
       {/* Nav */}
@@ -113,15 +124,12 @@ export function Sidebar({
                 "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors duration-150",
                 collapsed && "md:justify-center md:px-0",
                 isActive
-                  ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
-                  : "font-normal text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  ? "bg-white/18 font-medium text-white"
+                  : "font-normal text-white/70 hover:bg-white/10 hover:text-white"
               )}
             >
               <Icon
-                className={cn(
-                  "h-4 w-4 shrink-0 transition-colors",
-                  isActive ? "text-sidebar-accent-foreground" : "text-muted-foreground"
-                )}
+                className={cn("h-4 w-4 shrink-0 transition-colors", isActive ? "text-white" : "text-white/70")}
                 strokeWidth={isActive ? 2 : 1.5}
               />
               <span className={hideLabel}>{item.label}</span>
@@ -131,12 +139,12 @@ export function Sidebar({
       </nav>
 
       {/* Footer: recolher + perfil + sair */}
-      <div className={cn("border-t border-sidebar-border px-4 py-4", collapsed && "md:px-2")}>
+      <div className={cn("border-t border-white/12 px-4 py-4", collapsed && "md:px-2")}>
         <button
           onClick={toggleCollapsed}
           title={collapsed ? "Expandir menu" : "Recolher menu"}
           className={cn(
-            "mb-2 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-sidebar-foreground/50 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground",
+            "mb-2 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-sidebar-foreground/50 transition-colors hover:bg-white/10 hover:text-sidebar-foreground",
             collapsed && "md:justify-center md:px-0"
           )}
         >
@@ -152,7 +160,7 @@ export function Sidebar({
           href="/perfil"
           title="Editar perfil"
           className={cn(
-            "flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-sidebar-accent",
+            "flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-white/10",
             collapsed && "md:justify-center md:px-0"
           )}
         >
@@ -171,7 +179,7 @@ export function Sidebar({
             type="submit"
             title="Sair"
             className={cn(
-              "mt-2 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-sidebar-foreground/50 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground",
+              "mt-2 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-sidebar-foreground/50 transition-colors hover:bg-white/10 hover:text-sidebar-foreground",
               collapsed && "md:justify-center md:px-0"
             )}
           >

@@ -1,5 +1,6 @@
 import { getProfile } from "@/lib/data/profile";
 import { ProfileForm } from "@/components/profile/profile-form";
+import { AppearancePicker } from "@/components/appearance/appearance-picker";
 import { Reveal } from "@/components/effects/reveal";
 import { NewPasswordForm } from "@/components/auth/new-password-form";
 import { NotificationsSetup } from "@/components/notifications/notifications-setup";
@@ -18,6 +19,15 @@ export default async function PerfilPage() {
       </Reveal>
       <Reveal>
         <ProfileForm profile={profile} />
+      </Reveal>
+      <Reveal>
+        <div className="glass rounded-2xl border border-border p-6">
+          <h2 className="font-semibold">Aparência</h2>
+          <p className="mb-4 mt-1 text-sm text-muted-foreground">
+            Escolha a foto ou a cor de fundo do app. Vale para todos os seus aparelhos.
+          </p>
+          <AppearancePicker />
+        </div>
       </Reveal>
       <Reveal>
         <div className="glass rounded-2xl border border-border p-6">

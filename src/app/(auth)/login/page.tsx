@@ -4,7 +4,6 @@ import { headers } from "next/headers";
 import { login } from "@/lib/actions/auth";
 import { Input } from "@/components/ui/input";
 import { Reveal } from "@/components/effects/reveal";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { GoogleButton } from "@/components/auth/google-button";
 import { isWebViewUA } from "@/lib/auth/webview";
 
@@ -23,10 +22,6 @@ export default async function LoginPage({
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
-      {/* toggle de tema p/ comparar dark x claro */}
-      <div className="glass fixed right-5 top-5 z-50 rounded-full border border-border p-1 shadow-lg">
-        <ThemeToggle />
-      </div>
       <Reveal className="w-full max-w-sm">
         <div className="glass rounded-3xl border border-border p-8 shadow-2xl">
           <div className="flex items-center gap-3">
