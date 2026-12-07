@@ -1185,7 +1185,8 @@ visível ao usuário.
 - **Conferido no navegador:** Dashboard, Tarefas (resumo 7/0/2/0, filtro por clique), Calendário (0/0/8/Rematrícula, igual em `?m=1`), Senhas (11/3/0), `/sugestoes`, Perfil, `/recuperar-senha` e `/cadastro`.
 - **Não conferido no navegador:** `/admin/sugestoes` (a conta do dono não é admin, redireciona) e `/login` e `/redefinir-senha` (o dono estava logado).
 - **Para o dono:** a lista de Senhas mostra as notas de cada senha em texto aberto (já era assim antes da onda); a entrada "Criptografia de Senhas" tem uma chave na nota. Vale mover o conteúdo sensível para o campo de senha.
-- **Pendências menores:** anel de foco duplo no `new-password-form` (`Input` ainda tem `focus:ring-primary` junto do `GLASS_FIELD`, vale para `/redefinir-senha`); ícone `KeyRound` repetido no resumo de Senhas; Próximo evento só olha o mês atual e o seguinte; `cn(GLASS_FIELD,'h-auto focus:ring-0')` repetido 9x.
+- **Revisão final (With fixes, 0 Critical) e correções em `12615ed`:** lupa do `SearchField` acima do campo (`z-10`) e com `aria-label`; `GLASS_FIELD` agora traz `h-auto focus:ring-0` e foco de teclado `focus-visible:ring-white/40`, sem desfoque próprio (só o `SearchField` tem, por ficar direto sobre a foto), e as cópias locais do override saíram; em Tarefas, nenhuma pílula fica ativa com o filtro de Atrasadas e a linha de estado diz "N em andamento" quando não há pendentes; `ListRow` ganhou `trailingInteractive` (o ponto de cor da Agenda deixa o clique abrir o evento); "Desativar proteção" em `red-300`. Lupa conferida no navegador.
+- **Pendências menores:** ícone `KeyRound` repetido no resumo de Senhas; Próximo evento só olha o mês atual e o seguinte; popups do Calendário com classes de tema claro; Perfil chama `auth.getUser()` duas vezes; ordem do botão Fundo varia entre Dashboard e as áreas.
 
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 
