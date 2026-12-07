@@ -47,19 +47,28 @@ export function AppearanceProvider({ initial, children }: { initial: Appearance;
       show(next);
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(async () => {
-        const r = await updateAppearance(toInput(next));
-        if (r.ok) {
-          saved.current = r.appearance;
-        } else {
-          toast.error("Não foi possível salvar o fundo");
-          show(saved.current);
+        try {
+          const r = await updateAppearance(toInput(next));
+          if (r.ok) {
+            saved.current = r.appearance;
+            return;
+          }
+        } catch {
+          // erro de rede ou exceção do servidor: tratado como falha abaixo
         }
+        toast.error("Não foi possível salvar o fundo");
+        show(saved.current);
       }, 500);
     },
     [show]
   );
 
   const uploadPhoto = useCallback(async (file: File) => {
+    // cancela um salvamento pendente para ele não sobrescrever o preset do upload
+    if (timer.current) {
+      clearTimeout(timer.current);
+      timer.current = null;
+    }
     setUploading(true);
     try {
       const small = await resizeImage(file, 1920, 0.85).catch(() => file);
@@ -72,6 +81,8 @@ export function AppearanceProvider({ initial, children }: { initial: Appearance;
       } else {
         toast.error(r.error);
       }
+    } catch {
+      toast.error("Não foi possível enviar a foto");
     } finally {
       setUploading(false);
     }
