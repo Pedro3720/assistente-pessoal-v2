@@ -1165,7 +1165,7 @@ visível ao usuário.
 >   a "Sua foto"; e confirmar que outra conta não escreve na pasta da primeira.
 > - **Migração `20260701000022_storage_hardening.sql`** (revisão final, I2, aprovada pelo dono): troca a leitura
 >   aberta (`bg_public_read`, `avatar_public_read`, `sugg_public_read`, que deixavam qualquer visitante listar as
->   pastas de todos) por leitura só da própria pasta, e põe 5 MB e só imagem no bucket `backgrounds`.
+>   pastas de todos) por leitura só da própria pasta, e põe 5 MB e só imagem no bucket `backgrounds`. **Já aplicada em 2026-12-07** pelo conector do Supabase e conferida (12 policies, limites nos 3 buckets, URL pública do avatar responde 200, listar sem login volta vazio).
 
 > **Atualização 2026-08-18 (Onda 21, horário e lembrete na tarefa):**
 > - **Rodar `supabase/migrations/20260701000020_task_time_reminder.sql`** no Supabase → SQL Editor.
