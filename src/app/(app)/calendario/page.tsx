@@ -1,7 +1,9 @@
 import { getEventsForMonth, type EventOccurrence } from "@/lib/data/calendar";
 import { getGoogleConnection } from "@/lib/data/google";
-import { currentYearMonth, shiftMonth } from "@/lib/dates";
+import { currentYearMonth, shiftMonth, todayISO, spDateParts } from "@/lib/dates";
+import { calendarSummary, weekEndISO, type CalendarSummary } from "@/lib/calendar/summary";
 import { CalendarView } from "@/components/calendar/calendar-view";
+import { GlassError } from "@/components/immersive";
 
 export default async function CalendarioPage({
   searchParams,
@@ -15,8 +17,18 @@ export default async function CalendarioPage({
   const { year, month } = shiftMonth(cy, cm, offset);
 
   let occurrences: EventOccurrence[];
+  let summary: CalendarSummary;
   try {
     occurrences = await getEventsForMonth(year, month);
+    const today = todayISO();
+    const nowTime = spDateParts(new Date().toISOString()).time;
+    const current = offset === 0 ? occurrences : await getEventsForMonth(cy, cm);
+    const nm = shiftMonth(cy, cm, 1);
+    const crosses = weekEndISO(today).slice(0, 7) !== today.slice(0, 7);
+    const noneLeft = !current.some((o) => o.date >= today);
+    const following =
+      crosses || noneLeft ? (offset === 1 ? occurrences : await getEventsForMonth(nm.year, nm.month)) : [];
+    summary = calendarSummary(current, following, today, nowTime);
   } catch (e) {
     return <CalendarLoadError message={e instanceof Error ? e.message : "Erro desconhecido"} />;
   }
@@ -24,25 +36,23 @@ export default async function CalendarioPage({
   const google = await getGoogleConnection();
 
   return (
-    <CalendarView occurrences={occurrences} year={year} month={month} offset={offset} google={google} />
+    <CalendarView
+      occurrences={occurrences}
+      year={year}
+      month={month}
+      offset={offset}
+      google={google}
+      summary={summary}
+    />
   );
 }
 
 function CalendarLoadError({ message }: { message: string }) {
   return (
-    <div className="mx-auto max-w-3xl">
-      <h1 className="text-3xl md:text-4xl font-extrabold leading-none tracking-tighter" style={{ fontFamily: "var(--font-display)" }}>
-        Calendário
-      </h1>
-      <div className="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-6 text-sm text-amber-900">
-        <p className="font-semibold">Não foi possível carregar os eventos.</p>
-        <p className="mt-1 font-mono text-xs text-amber-800">{message}</p>
-        <p className="mt-3">
-          Se a tabela ainda não existe, rode{" "}
-          <code className="rounded bg-amber-100 px-1">supabase/migrations/20260701000001_calendar.sql</code>{" "}
-          no SQL Editor do Supabase e recarregue.
-        </p>
-      </div>
-    </div>
+    <GlassError title="Calendário" heading="Não foi possível carregar os eventos." message={message}>
+      Se a tabela ainda não existe, rode{" "}
+      <code className="rounded bg-white/10 px-1">supabase/migrations/20260701000001_calendar.sql</code> no SQL Editor
+      do Supabase e recarregue.
+    </GlassError>
   );
 }

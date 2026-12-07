@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { DownloadCloud, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { importFromGoogle } from "@/lib/actions/calendar";
+import { HERO_GLASS } from "@/components/immersive";
 
 export function GoogleImportButton({ year, month }: { year: number; month: number }) {
   const router = useRouter();
@@ -27,7 +28,7 @@ export function GoogleImportButton({ year, month }: { year: number; month: numbe
     <button
       onClick={run}
       disabled={loading}
-      className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent disabled:opacity-50"
+      className={HERO_GLASS}
     >
       {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <DownloadCloud className="h-4 w-4" />}
       Importar do Google

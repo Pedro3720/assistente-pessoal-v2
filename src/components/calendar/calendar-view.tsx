@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  ChevronLeft, ChevronRight, Plus, Search, Clock, Repeat,
-  Edit3, Trash2, X, CalendarDays,
+  ChevronLeft, ChevronRight, Plus, Clock, Repeat,
+  Edit3, Trash2, X, CalendarDays, CalendarCheck, CalendarRange,
 } from "lucide-react";
 import { toast } from "sonner";
 import { deleteEvent } from "@/lib/actions/calendar";
@@ -12,6 +12,12 @@ import { todayISO, formatDateBR } from "@/lib/dates";
 import {
   EVENT_CATEGORIES, REPEAT_OPTIONS, MONTH_NAMES, WEEKDAY_SHORT,
 } from "@/lib/calendar/constants";
+import {
+  PageHero, HeroAction, StatStrip, StatCard, GlassCard, PillTabs, ListRow, DateTile, SearchField,
+} from "@/components/immersive";
+import { BackgroundButton } from "@/components/appearance/background-button";
+import { Reveal } from "@/components/effects/reveal";
+import { weekLine, type CalendarSummary } from "@/lib/calendar/summary";
 import { EventModal } from "./event-modal";
 import { GoogleConnectButton } from "./google-connect-button";
 import { GoogleImportButton } from "./google-import-button";
@@ -28,12 +34,14 @@ export function CalendarView({
   month,
   offset,
   google,
+  summary,
 }: {
   occurrences: EventOccurrence[];
   year: number;
   month: number;
   offset: number;
   google: { connected: boolean; email: string | null };
+  summary: CalendarSummary;
 }) {
   const router = useRouter();
   const today = todayISO();
@@ -119,78 +127,66 @@ export function CalendarView({
   const repeatLabel = (v: string) => REPEAT_OPTIONS.find((r) => r.value === v)?.label;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="num text-sm font-medium text-muted-foreground">{year}</p>
-          <h1
-            className="text-foreground text-3xl font-bold leading-none tracking-tighter md:text-4xl"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
-            {MONTH_NAMES[month - 1]}
-          </h1>
-          <div className="mt-3 flex items-center gap-2">
-            <button
-              onClick={() => goMonth(offset - 1)}
-              aria-label="Mês anterior"
-              className="rounded-lg border border-border p-1.5 text-muted-foreground hover:bg-accent"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <button
-              onClick={() => goMonth(offset + 1)}
-              aria-label="Próximo mês"
-              className="rounded-lg border border-border p-1.5 text-muted-foreground hover:bg-accent"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-            {offset !== 0 && (
-              <button onClick={() => goMonth(0)} className="ml-1 text-xs text-primary hover:underline">
-                Mês atual
-              </button>
-            )}
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <GoogleConnectButton connected={google.connected} email={google.email} />
-          {google.connected && <GoogleImportButton year={year} month={month} />}
-          <button
-            onClick={() => openNew()}
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-          >
-            <Plus className="h-4 w-4" /> Novo Evento
-          </button>
-        </div>
-      </div>
-
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Pesquisar eventos..."
-          className="w-full rounded-lg border border-border bg-card py-2.5 pl-10 pr-4 text-sm outline-none focus:border-primary/50"
+    <div className="mx-auto max-w-5xl space-y-5 text-white md:space-y-6">
+      <Reveal>
+        <PageHero
+          title="Calendário"
+          status={weekLine(summary.week)}
+          actions={
+            <>
+              <GoogleConnectButton connected={google.connected} email={google.email} />
+              {google.connected && <GoogleImportButton year={year} month={month} />}
+              <BackgroundButton />
+              <HeroAction icon={Plus} variant="solid" onClick={() => openNew()}>Novo evento</HeroAction>
+            </>
+          }
         />
-      </div>
+      </Reveal>
 
-      <div className="flex flex-col gap-6 lg:flex-row">
-        {/* Grade */}
-        <div className="glass card-glow min-w-0 flex-1 overflow-hidden rounded-2xl border border-border p-3 md:p-4">
+      <StatStrip>
+        <StatCard icon={CalendarCheck} label="Hoje" value={summary.today} />
+        <StatCard icon={CalendarRange} label="Esta semana" value={summary.week} />
+        <StatCard icon={CalendarDays} label="Este mês" value={summary.month} />
+        <StatCard
+          icon={Clock}
+          label="Próximo evento"
+          value={summary.next ? summary.next.title : "Nada marcado"}
+          hint={summary.next ? `${formatDateBR(summary.next.date)} · ${summary.next.time}` : undefined}
+        />
+      </StatStrip>
+
+      <SearchField value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Pesquisar eventos..." />
+
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
+        <GlassCard
+          className="lg:col-span-3"
+          body="padded"
+          title={`${MONTH_NAMES[month - 1]} ${year}`}
+          headerRight={
+            <div className="flex items-center gap-1.5">
+              {offset !== 0 && (
+                <button onClick={() => goMonth(0)} className="mr-1 text-xs text-white/70 hover:text-white">Mês atual</button>
+              )}
+              <button onClick={() => goMonth(offset - 1)} aria-label="Mês anterior" className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ChevronLeft className="h-4 w-4" /></button>
+              <button onClick={() => goMonth(offset + 1)} aria-label="Próximo mês" className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ChevronRight className="h-4 w-4" /></button>
+            </div>
+          }
+        >
           <div className="grid grid-cols-7">
             {WEEKDAY_SHORT.map((d, i) => (
               <div
                 key={d}
                 className={`py-2 text-center text-[11px] font-medium uppercase tracking-wide ${
-                  i === 0 || i === 6 ? "text-muted-foreground/50" : "text-muted-foreground"
+                  i === 0 || i === 6 ? "text-white/35" : "text-white/60"
                 }`}
               >
                 {d}
               </div>
             ))}
           </div>
-          <div className="grid grid-cols-7 border-t border-border">
+          <div className="grid grid-cols-7 border-t border-white/10">
             {Array.from({ length: firstWeekday }).map((_, i) => (
-              <div key={`e-${i}`} className="min-h-[76px] border-b border-r border-border md:min-h-[116px]" />
+              <div key={`e-${i}`} className="min-h-[76px] border-b border-r border-white/10 md:min-h-[116px]" />
             ))}
             {Array.from({ length: daysInMonth }).map((_, i) => {
               const day = i + 1;
@@ -203,16 +199,16 @@ export function CalendarView({
                 <button
                   key={day}
                   onClick={() => clickDay(dateStr)}
-                  className={`min-w-0 min-h-[76px] border-b border-r border-border p-1.5 text-left align-top transition-colors hover:bg-accent/40 md:min-h-[116px] md:p-2 ${
-                    weekend ? "bg-muted/20" : ""
+                  className={`min-w-0 min-h-[76px] border-b border-r border-white/10 p-1.5 text-left align-top transition-colors hover:bg-white/10 md:min-h-[116px] md:p-2 ${
+                    weekend ? "bg-white/[0.03]" : ""
                   }`}
                 >
                   <span
                     className={`num flex h-7 w-7 items-center justify-center rounded-full text-sm font-semibold md:h-8 md:w-8 md:text-base ${
                       isToday
-                        ? "bg-primary text-primary-foreground shadow-[0_0_18px_-4px_var(--primary)]"
+                        ? "bg-white text-[#0B1220]"
                         : weekend
-                          ? "text-muted-foreground"
+                          ? "text-white/60"
                           : "text-foreground"
                     }`}
                   >
@@ -229,7 +225,7 @@ export function CalendarView({
                       />
                     ))}
                     {dayEvents.length > 3 && (
-                      <span className="num text-[9px] leading-none text-muted-foreground">
+                      <span className="num text-[9px] leading-none text-white/60">
                         +{dayEvents.length - 3}
                       </span>
                     )}
@@ -253,7 +249,7 @@ export function CalendarView({
                       </span>
                     ))}
                     {dayEvents.length > 2 && (
-                      <span className="num mt-0.5 block text-[10px] font-medium text-primary">
+                      <span className="num mt-0.5 block text-[10px] font-medium text-white/80">
                         +{dayEvents.length - 2}
                       </span>
                     )}
@@ -262,71 +258,40 @@ export function CalendarView({
               );
             })}
           </div>
-        </div>
+        </GlassCard>
 
-        {/* Agenda lateral */}
-        <div className="w-full shrink-0 lg:w-80">
-          <div className="glass card-glow rounded-2xl border border-border p-5">
-            <div className="mb-4 flex items-center gap-2">
-              <CalendarDays className="h-5 w-5 text-primary" />
-              <h2 className="font-semibold">Agenda do mês</h2>
-            </div>
-            <div className="mb-4 flex flex-wrap gap-1.5 border-b border-border pb-4">
-              <button
-                onClick={() => setCatFilter(null)}
-                className={`rounded-full px-2.5 py-1 text-xs transition-colors ${!catFilter ? "bg-primary text-primary-foreground" : "bg-accent text-muted-foreground hover:bg-accent/80"}`}
-              >
-                Todas
-              </button>
-              {EVENT_CATEGORIES.map((cat) => (
-                <button
-                  key={cat.label}
-                  onClick={() => setCatFilter(catFilter === cat.label ? null : cat.label)}
-                  className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs transition-colors ${catFilter === cat.label ? "text-white" : "bg-accent text-muted-foreground hover:bg-accent/80"}`}
-                  style={catFilter === cat.label ? { backgroundColor: cat.color } : {}}
-                >
-                  <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: cat.color }} />
-                  {cat.label}
-                </button>
+        <GlassCard className="lg:col-span-2" title="Agenda do mês" body="list">
+          <div className="px-2 pb-2">
+            <PillTabs
+              label="Categoria"
+              value={catFilter}
+              onChange={setCatFilter}
+              items={[{ value: null, label: "Todas" }, ...EVENT_CATEGORIES.map((c) => ({ value: c.label, label: c.label, color: c.color }))]}
+            />
+          </div>
+          {agendaDates.length === 0 ? (
+            <p className="py-8 text-center text-sm text-white/60">
+              {search || catFilter
+                ? "Nenhum evento encontrado."
+                : sortedDates.length > 0
+                  ? "Os eventos deste mês já passaram."
+                  : "Nenhum evento neste mês."}
+            </p>
+          ) : (
+            <div className="max-h-[520px] space-y-1 overflow-y-auto">
+              {agendaDates.flatMap((d) => byDate.get(d)!).map((o) => (
+                <ListRow
+                  key={o.key}
+                  onClick={() => setViewing(o)}
+                  leading={<DateTile date={o.date} />}
+                  title={o.event.title}
+                  meta={<>{o.time}{o.event.repeat !== "none" && <span className="ml-1 uppercase opacity-70">· {repeatLabel(o.event.repeat)}</span>}</>}
+                  trailing={<span className="h-2 w-2 rounded-full" style={{ backgroundColor: o.event.color }} />}
+                />
               ))}
             </div>
-            {agendaDates.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">
-                {search || catFilter
-                  ? "Nenhum evento encontrado."
-                  : sortedDates.length > 0
-                    ? "Os eventos deste mês já passaram."
-                    : "Nenhum evento neste mês."}
-              </p>
-            ) : (
-              <div className="max-h-[500px] space-y-4 overflow-y-auto">
-                {agendaDates.map((dateStr) => (
-                  <div key={dateStr}>
-                    <p className="mb-1.5 text-xs font-medium text-muted-foreground">{formatDateBR(dateStr)}</p>
-                    {byDate.get(dateStr)!.map((o) => (
-                      <button
-                        key={o.key}
-                        onClick={() => setViewing(o)}
-                        className="w-full rounded-lg p-2.5 text-left transition-colors hover:bg-accent"
-                      >
-                        <div className="flex items-center gap-2">
-                          <div className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: o.event.color }} />
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-medium">{o.event.title}</p>
-                            <p className="text-[11px] text-muted-foreground">
-                              {o.time}
-                              {o.event.repeat !== "none" && <span className="ml-1 uppercase opacity-60">• {repeatLabel(o.event.repeat)}</span>}
-                            </p>
-                          </div>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+          )}
+        </GlassCard>
       </div>
 
       {/* Popup: eventos do dia */}
