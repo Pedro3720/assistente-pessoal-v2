@@ -122,6 +122,8 @@
 - **Onda 22 (2026-12-07): COMPLETA na `main` (merge e push em 2026-12-07)**: fundo imersivo (foto ou cor) no app inteiro,
   menu e tab bar de vidro, Dashboard novo, seção "Aparência" no Perfil. Migração `20260701000021_appearance.sql`
   **já aplicada** no Supabase (pelo conector). Tema claro removido.
+- **Dependências de segurança (2026-12-07): branch `deps/alertas-seguranca`, sem push e sem merge**
+  (ver 3.26). `npm audit` caiu de 22 para 4 itens; os críticos sumiram. Decisão sua pendente: Zod 4.
 
 ## 3. Histórico do que já foi entregue
 ### 3.1 Base + Melhorias v2/v3 (specs/planos `2026-07-02-melhorias-v2*` e `2026-07-03-melhorias-v3*`)
@@ -1156,6 +1158,13 @@ visível ao usuário.
 - Envio de foto própria não foi testado no navegador (falta ferramenta de upload); testar à mão no Perfil > Aparência.
 - Onda de correções da revisão final: toasts e widget Pluggy fixos em escuro; "Automático pela hora" acompanha a hora de Brasília a cada 5 min (e ao voltar à aba); troca de foto com fade sem piscar o fundo escuro (`preload` no lugar de `priority`, sem `quality`); provider sem salvamento órfão após sair, sem desfazer mudança nova quando um salvamento antigo falha e salvando o slider pendente antes do upload; `Modal` ganhou `backdrop="light"` (usado no Fundo, sem desfoque); `customUrl` validado com `new URL()` (origem e caminho, sem `..`); botões Foto/Cor sólida viraram `aria-pressed`; `aria-current` no dia de hoje da semana; linhas de evento sem hover falso; sombra de texto nos títulos de página sobre a foto; tokens do tema claro removidos do `globals.css` (`:root` agora é o escuro). Teste de upload (I3) segue pendente.
 - Migração `20260701000022_storage_hardening.sql`: leitura pela API só na própria pasta nos buckets `backgrounds`, `avatars` e `suggestions` (as URLs públicas continuam servindo as imagens); `backgrounds` ganhou 5 MB e só imagem. `supabase/harden_storage.sql` foi alinhado para não recriar a leitura aberta.
+
+### 3.26 Alertas de dependências (2026-12-07, branch `deps/alertas-seguranca`)
+- Motivo: o GitHub avisou 46 alertas do Dependabot no push da Onda 22. `npm audit` mostrava 22 (3 críticos, 10 altos, 9 moderados).
+- Produção: `next` 16.2.12 para **16.4.5** (RCE, SSRF e cache poisoning; o 16.4.5 também traz `postcss` 8.5.23, `sharp` 0.35.5+ e `nanoid` corrigidos) e `@capacitor/android`/`core` 8.4.2 para **8.4.3** (conteúdo remoto na origem do app).
+- Desenvolvimento: `@capacitor/cli` 8.4.3 e `eslint-config-next` 16.4.5; `npm audit fix` subiu as transitivas (`cross-spawn`, `@xmldom/xmldom`, `js-yaml`, `brace-expansion`, `browserslist`, `baseline-browser-mapping`, `source-map-js`, `typescript-eslint`).
+- Sobraram 4: `tar` 7.5.24, `glob` 13.0.7 e `minimatch` 10.2.6 só existem dentro do `@capacitor/cli` (ferramenta local do APK; a correção pede tar 8 e glob 15, fora das faixas que o Capacitor 8 aceita). `zod` 3.25.76: a correção só existe no Zod 4.6.6 (major); risco real baixo porque o corpo das Server Actions é limitado a 4 MB, e os dois `z.array` sem `.max()` são `suggestion.image_urls` e `task.reorderInput`.
+- Validação: `npm run build` limpo; app aberto logado (Dashboard, Tarefas, Finanças, Calendário) sem erro no console nem no servidor. `npm run lint` continua quebrado: o problema é o `FlatCompat` do `eslint.config.mjs`, não a versão do eslint.
 
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 
