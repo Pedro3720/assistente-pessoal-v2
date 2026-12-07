@@ -1166,6 +1166,8 @@ visível ao usuário.
 - Sobraram 4: `tar` 7.5.24, `glob` 13.0.7 e `minimatch` 10.2.6 só existem dentro do `@capacitor/cli` (ferramenta local do APK; a correção pede tar 8 e glob 15, fora das faixas que o Capacitor 8 aceita). `zod` 3.25.76: a correção só existe no Zod 4.6.6 (major); risco real baixo porque o corpo das Server Actions é limitado a 4 MB, e os dois `z.array` sem `.max()` são `suggestion.image_urls` e `task.reorderInput`.
 - Validação: `npm run build` limpo; app aberto logado (Dashboard, Tarefas, Finanças, Calendário) sem erro no console nem no servidor. `npm run lint` continua quebrado: o problema é o `FlatCompat` do `eslint.config.mjs`, não a versão do eslint.
 
+- Ajuste pós-entrega (2026-12-07, aprovado pelo dono): padrão do fundo agora é **escurecer 60% e desfoque 3px** (vale para usuário novo e para quem nunca mexeu, `appearance = '{}'`; quem salvou valores mantém). **Saiu a opção "Automático pela hora"**: campo `auto` removido do schema (um `auto: true` antigo no banco é ignorado e vale o preset salvo), `autoPreset` e a lógica de hora do `BackgroundLayer` removidos. Spec seção 9.
+
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 
 > **Roteiro combinado com o dono em 2026-12-07 (só começa quando ele mandar seguir):**
