@@ -127,6 +127,7 @@
 - **Onda 23 (07/12/2026): COMPLETA na `main` (merge fast-forward até `d7dc382` em 07/12/2026, build ok), enviada ao GitHub em 07/12/2026.**
   Calendário, Tarefas, Senhas, Sugestões, Perfil e telas de entrada no padrão imersivo do Dashboard (ver 3.27). Sem
   migração. Revisão final feita e corrigida (`12615ed`). Branch apagado.
+- **Onda 24 (07/12/2026): no branch `onda24-janelas-imersivas`, sem merge e sem push.** Janelas de Tarefas, Calendário, Senhas, Sugestões e gavetas Criar/Mais no padrão imersivo, com `GlassSheet` e `useConfirm` no lugar de `confirm()` (ver 3.28). Sem migração.
 
 ## 3. Histórico do que já foi entregue
 ### 3.1 Base + Melhorias v2/v3 (specs/planos `2026-07-02-melhorias-v2*` e `2026-07-03-melhorias-v3*`)
@@ -1187,6 +1188,17 @@ visível ao usuário.
 - **Para o dono:** a lista de Senhas mostra as notas de cada senha em texto aberto (já era assim antes da onda); a entrada "Criptografia de Senhas" tem uma chave na nota. Vale mover o conteúdo sensível para o campo de senha.
 - **Revisão final (With fixes, 0 Critical) e correções em `12615ed`:** lupa do `SearchField` acima do campo (`z-10`) e com `aria-label`; `GLASS_FIELD` agora traz `h-auto focus:ring-0` e foco de teclado `focus-visible:ring-white/40`, sem desfoque próprio (só o `SearchField` tem, por ficar direto sobre a foto), e as cópias locais do override saíram; em Tarefas, nenhuma pílula fica ativa com o filtro de Atrasadas e a linha de estado diz "N em andamento" quando não há pendentes; `ListRow` ganhou `trailingInteractive` (o ponto de cor da Agenda deixa o clique abrir o evento); "Desativar proteção" em `red-300`. Lupa conferida no navegador.
 - **Pendências menores:** ícone `KeyRound` repetido no resumo de Senhas; Próximo evento só olha o mês atual e o seguinte; popups do Calendário com classes de tema claro; Perfil chama `auth.getUser()` duas vezes; ordem do botão Fundo varia entre Dashboard e as áreas.
+
+### 3.28 Onda 24: janelas no padrão imersivo (branch `onda24-janelas-imersivas`, não mesclado, não enviado)
+- Spec `docs/superpowers/specs/2026-12-07-onda24-janelas-imersivas-design.md`. Commits: `ce8fdbf` (peças base), `029280f` (correção da confirmação sobre janela), `7dbe4fb` (Tarefas), `ba953e8` (Calendário), `7ded7b5` (Senhas), `8ab7514` (Sugestões e gavetas Criar/Mais). Sem migração.
+- **Peças novas:** `GlassSheet` (janela de vidro: diálogo no PC, gaveta no celular), `SheetFooter` (rodapé de ações), `ConfirmProvider`/`useConfirm` (confirmação de vidro, devolve Promise de boolean), `useIsMobile`, classe `.imm-glass-strong` e o painel Fundo no padrão novo.
+- **Confirmação sobre janela:** `isConfirmOpen()` é exportado por `confirm-dialog.tsx`. Com uma confirmação aberta, o `GlassSheet` de baixo ignora Esc e toque fora (atributo marcador `data-zenite-confirm`), então Cancelar ou Esc fecham só a confirmação. Uma Promise pendente é resolvida com `false` se a confirmação for fechada de fora.
+- **Janelas que mudaram:** Fundo, Nova tarefa, detalhes da tarefa, Categorias, Novo evento, detalhe do evento e eventos do dia, Nova senha, Sugestões e as gavetas Criar e Mais.
+- **`ui/modal.tsx` agora só é usado por Finanças** (fora da onda, fica para o redesign de Finanças). Janela nova das áreas usa `GlassSheet`.
+- **`confirm()` do navegador trocado por `useConfirm`** nas telas tocadas. Confirmação nova nunca usa `confirm()`.
+- **Conferido no navegador (PC e 375px):** Fundo, Nova tarefa, detalhes da tarefa, Categorias com confirmação por cima (Cancelar e Esc no celular), Novo evento, detalhe e eventos do dia, Nova senha, confirmações de excluir (só canceladas, nada apagado) e gavetas Criar e Mais.
+- **Pegadinha:** o `next dev` (Turbopack) chegou a servir CSS e JS velhos mesmo depois de reiniciar. Resolver parando o servidor e apagando `.next/dev`.
+- **Pré-existente, fora da onda:** aviso de hidratação do dnd-kit em `/tarefas` (`aria-describedby` DndDescribedBy-0 contra -1). Conserto provável: `id` fixo no `DndContext`.
 
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 

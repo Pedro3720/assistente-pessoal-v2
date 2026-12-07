@@ -103,6 +103,10 @@ Em `src/components/immersive/`: `PageHero`, `HeroAction` (`HERO_GLASS`, `HERO_SO
 `GlassCard`/`CardLink`, `PillTabs`, `ListRow` (`ROW`), `DateTile`, `GlassEmpty`, `GlassError`, `SearchField`
 (`GLASS_FIELD`). Regra: nova área usa `src/components/immersive`, sem recriar estas peças à mão.
 
+Onda 24 (janelas): `GlassSheet` (diálogo no PC, gaveta no celular), `SheetFooter` (rodapé de ações) e `useConfirm`
+(`ConfirmProvider`). Regra: janela nova das áreas usa `GlassSheet`; confirmação usa `useConfirm`, nunca `confirm()`.
+`ui/modal.tsx` ficou só para Finanças.
+
 ## Como gerar novas imagens conceituais
 
 Prompts em inglês (geradores respondem melhor), texto da interface em português, dinheiro em `R$ 0,00`.
