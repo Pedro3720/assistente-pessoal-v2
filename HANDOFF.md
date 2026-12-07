@@ -124,7 +124,7 @@
   **já aplicada** no Supabase (pelo conector). Tema claro removido.
 - **Dependências de segurança (2026-12-07): mesclado na `main` e enviado ao GitHub em 2026-12-07**
   (ver 3.26). `npm audit` caiu de 22 para 4 itens; os críticos sumiram. Decisão sua pendente: Zod 4.
-- **Onda 23 (07/12/2026): COMPLETA na `main` (merge fast-forward até `d7dc382` em 07/12/2026, build ok), ainda sem push.**
+- **Onda 23 (07/12/2026): COMPLETA na `main` (merge fast-forward até `d7dc382` em 07/12/2026, build ok), enviada ao GitHub em 07/12/2026.**
   Calendário, Tarefas, Senhas, Sugestões, Perfil e telas de entrada no padrão imersivo do Dashboard (ver 3.27). Sem
   migração. Revisão final feita e corrigida (`12615ed`). Branch apagado.
 
