@@ -31,7 +31,21 @@ export const SOLID_COLORS = [
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
 // Só aceitamos foto própria vinda do nosso bucket (a CSP também barraria outro host).
-const BG_PREFIX = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/backgrounds/`;
+const BG_PATH = "/storage/v1/object/public/backgrounds/";
+
+function isOwnBackgroundUrl(raw: string): boolean {
+  try {
+    const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    if (!base) return false;
+    const u = new URL(raw);
+    if (u.origin !== new URL(base).origin) return false;
+    if (!u.pathname.startsWith(BG_PATH) || u.pathname.length === BG_PATH.length) return false;
+    // sem "..", "." nem escapes que reescrevam o caminho
+    return !u.pathname.slice(BG_PATH.length).split("/").some((seg) => seg === ".." || seg === "." || /%2e|%2f|%5c/i.test(seg));
+  } catch {
+    return false;
+  }
+}
 
 export type Appearance = {
   mode: "photo" | "color";
@@ -62,7 +76,7 @@ const storedSchema = z.object({
   color: z.string().regex(HEX).catch(D.color),
   customUrl: z
     .string()
-    .refine((u) => u.startsWith(BG_PREFIX))
+    .refine(isOwnBackgroundUrl)
     .nullable()
     .catch(D.customUrl),
   auto: z.boolean().catch(D.auto),
