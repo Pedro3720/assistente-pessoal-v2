@@ -14,14 +14,8 @@ export function colorCss(hex: string): string {
   return `radial-gradient(120% 80% at 20% 0%, ${hex}, color-mix(in srgb, ${hex} 82%, #000))`;
 }
 
-/** Automático pela hora (Brasília): antes das 11h manhã, antes das 17h tarde, depois noite. */
-export function autoPreset(hour: number): PhotoPreset {
-  return hour < 11 ? "manha" : hour < 17 ? "tarde" : "noite";
-}
-
-export function resolveBackground(a: Appearance, hour: number): ResolvedBackground {
+export function resolveBackground(a: Appearance): ResolvedBackground {
   if (a.mode === "color") return { kind: "color", css: colorCss(a.color) };
-  if (a.auto) return { kind: "image", src: presetSrc(autoPreset(hour)) };
   if (a.preset === "custom") {
     return { kind: "image", src: a.customUrl ?? presetSrc("lago") };
   }

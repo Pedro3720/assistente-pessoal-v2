@@ -24,8 +24,8 @@ export function useAppearance(): Ctx {
 }
 
 function toInput(a: Appearance): AppearanceInput {
-  const { mode, preset, color, auto, dim, blur } = a;
-  return { mode, preset, color, auto, dim, blur };
+  const { mode, preset, color, dim, blur } = a;
+  return { mode, preset, color, dim, blur };
 }
 
 export function AppearanceProvider({ initial, children }: { initial: Appearance; children: React.ReactNode }) {

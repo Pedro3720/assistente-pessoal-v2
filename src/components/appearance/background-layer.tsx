@@ -1,9 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { presetSrc, resolveBackground } from "@/lib/appearance/resolve";
-import { spHour } from "@/lib/clock";
 import { useAppearance } from "./appearance-provider";
 
 /**
@@ -13,26 +12,10 @@ import { useAppearance } from "./appearance-provider";
  *
  * Troca de foto: a imagem anterior fica por baixo e a nova entra com fade quando
  * termina de carregar, para não piscar o fundo escuro entre uma e outra.
- *
- * Hora: começa com a hora do servidor (mesma no primeiro render, sem erro de
- * hidratação) e depois acompanha a hora de Brasília enquanto o app fica aberto.
  */
-export function BackgroundLayer({ hour: serverHour }: { hour: number }) {
+export function BackgroundLayer() {
   const { appearance: a } = useAppearance();
-  const [hour, setHour] = useState(serverHour);
-
-  useEffect(() => {
-    const tick = () => setHour(spHour());
-    tick();
-    const id = setInterval(tick, 5 * 60 * 1000);
-    document.addEventListener("visibilitychange", tick);
-    return () => {
-      clearInterval(id);
-      document.removeEventListener("visibilitychange", tick);
-    };
-  }, []);
-
-  const bg = resolveBackground(a, hour);
+  const bg = resolveBackground(a);
   const [broken, setBroken] = useState<string | null>(null);
   const wanted = bg.kind === "image" ? (broken === bg.src ? presetSrc("lago") : bg.src) : null;
 

@@ -10,7 +10,6 @@ import { AppFrame } from "@/components/ui/app-frame";
 import { AppearanceProvider } from "@/components/appearance/appearance-provider";
 import { BackgroundLayer } from "@/components/appearance/background-layer";
 import { DEFAULT_APPEARANCE } from "@/lib/appearance/schema";
-import { spHour } from "@/lib/clock";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -26,7 +25,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <AppearanceProvider initial={profile?.appearance ?? DEFAULT_APPEARANCE}>
-      <BackgroundLayer hour={spHour()} />
+      <BackgroundLayer />
       <div className="flex min-h-screen md:h-screen md:overflow-hidden">
         <Sidebar
           userEmail={user.email ?? ""}

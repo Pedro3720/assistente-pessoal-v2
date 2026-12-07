@@ -42,7 +42,7 @@ export async function uploadBackground(formData: FormData): Promise<AppearanceRe
     if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Escolha uma imagem." };
     const current = await readCurrent(supabase, userId);
     const url = await uploadImageFile(supabase, "backgrounds", userId, file);
-    const next = parseAppearance({ ...current, mode: "photo", preset: "custom", auto: false, customUrl: url });
+    const next = parseAppearance({ ...current, mode: "photo", preset: "custom", customUrl: url });
     await save(supabase, userId, next);
     if (current.customUrl && current.customUrl !== url) await removeStoredBackground(supabase, current.customUrl);
     return { ok: true, appearance: next };

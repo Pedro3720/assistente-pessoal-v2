@@ -46,7 +46,7 @@ function Slider({
 export function AppearancePicker() {
   const { appearance: a, setAppearance, uploadPhoto, uploading } = useAppearance();
   const fileRef = useRef<HTMLInputElement>(null);
-  const customOn = !a.auto && a.preset === "custom";
+  const customOn = a.preset === "custom";
 
   return (
     // @container: 4 miniaturas no painel estreito, 7 na seção larga do Perfil.
@@ -72,14 +72,14 @@ export function AppearancePicker() {
         <div className="space-y-4">
           <div className="grid grid-cols-4 gap-2 @lg:grid-cols-7">
             {PHOTO_PRESETS.map((p) => {
-              const on = !a.auto && a.preset === p.key;
+              const on = a.preset === p.key;
               return (
                 <button
                   key={p.key}
                   type="button"
                   aria-pressed={on}
                   aria-label={p.label}
-                  onClick={() => setAppearance({ preset: p.key, auto: false })}
+                  onClick={() => setAppearance({ preset: p.key })}
                   className={cn(
                     "relative aspect-[3/4] overflow-hidden rounded-xl ring-2 transition",
                     on ? "ring-white" : "ring-transparent hover:ring-white/40"
@@ -96,7 +96,7 @@ export function AppearancePicker() {
               type="button"
               aria-pressed={customOn}
               aria-label="Sua foto"
-              onClick={() => (a.customUrl ? setAppearance({ preset: "custom", auto: false }) : fileRef.current?.click())}
+              onClick={() => (a.customUrl ? setAppearance({ preset: "custom" }) : fileRef.current?.click())}
               className={cn(
                 "relative flex aspect-[3/4] items-center justify-center overflow-hidden rounded-xl border border-dashed border-white/30 ring-2 transition",
                 customOn ? "ring-white" : "ring-transparent hover:ring-white/40"
@@ -122,16 +122,6 @@ export function AppearancePicker() {
             {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
             {a.customUrl ? "Trocar sua foto" : "Enviar sua foto"}
           </button>
-
-          <label className="flex items-center justify-between text-sm text-white/80">
-            Automático pela hora
-            <input
-              type="checkbox"
-              checked={a.auto}
-              onChange={(e) => setAppearance({ auto: e.target.checked })}
-              className="h-4 w-4 accent-white"
-            />
-          </label>
 
           <Slider label="Escurecer a foto" value={a.dim} max={80} unit="%" onChange={(v) => setAppearance({ dim: v })} />
           <Slider label="Desfoque da foto" value={a.blur} max={20} unit="px" onChange={(v) => setAppearance({ blur: v })} />

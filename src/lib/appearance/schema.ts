@@ -52,7 +52,6 @@ export type Appearance = {
   preset: PresetOrCustom;
   color: string;
   customUrl: string | null;
-  auto: boolean;
   dim: number;
   blur: number;
 };
@@ -62,9 +61,8 @@ export const DEFAULT_APPEARANCE: Appearance = {
   preset: "lago",
   color: "#0B0F17",
   customUrl: null,
-  auto: false,
-  dim: 38,
-  blur: 0,
+  dim: 60,
+  blur: 3,
 };
 
 const D = DEFAULT_APPEARANCE;
@@ -79,7 +77,6 @@ const storedSchema = z.object({
     .refine(isOwnBackgroundUrl)
     .nullable()
     .catch(D.customUrl),
-  auto: z.boolean().catch(D.auto),
   dim: z.number().int().min(0).max(80).catch(D.dim),
   blur: z.number().int().min(0).max(20).catch(D.blur),
 });
@@ -96,7 +93,6 @@ export const appearanceInput = z.object({
   mode: z.enum(["photo", "color"]),
   preset: z.enum(PRESET_OR_CUSTOM),
   color: z.string().regex(HEX),
-  auto: z.boolean(),
   dim: z.number().int().min(0).max(80),
   blur: z.number().int().min(0).max(20),
 });
