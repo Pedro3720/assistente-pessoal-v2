@@ -221,3 +221,15 @@ O projeto não tem testes automáticos e esta onda não cria essa estrutura.
 - Redesenho das outras telas no estilo do Dashboard.
 - Tema claro.
 - Controle do vidro dos cards pelo usuário.
+
+## 9. Ajuste pós-entrega (07/12/2026, aprovado pelo dono)
+
+| Decisão | Por quê | Descartado |
+|---|---|---|
+| Padrão do fundo passa a ser **escurecer 60%** e **desfoque 3px** (antes 38% e 0px) | O dono viu no app e prefere a foto mais escura e levemente desfocada, que deixa os cards mais legíveis | Manter 38/0 |
+| Vale para usuário novo e para quem nunca mexeu no fundo (`appearance = '{}'` ou campo ausente); quem já salvou valores fica com eles | Não sobrescrever escolha feita | Migração reescrevendo os valores de todo mundo |
+| **Sai a opção "Automático pela hora"** (painel Fundo e Perfil) | O dono não quer a opção | Manter escondida |
+| Campo `auto` sai do tipo e do schema; um `auto: true` já salvo no banco é ignorado e vale o `preset` salvo | Leitura tolerante já descarta chaves desconhecidas | Migração para apagar a chave |
+| Sai a lógica de hora do fundo (`autoPreset`, prop `hour` do `BackgroundLayer`, timer de 5 min) | Sem o automático ela não tem uso | Deixar código morto |
+
+Plano: (1) `schema.ts` sem `auto` e com `DEFAULT_APPEARANCE` 60/3; (2) `resolve.ts` sem `autoPreset` e sem `hour`; (3) `BackgroundLayer` sem hora; layout sem `spHour`; (4) picker sem a caixa "Automático pela hora" e sem `auto` nos `setAppearance`; provider e `uploadBackground` sem `auto`; (5) `npm run build`, conferência no app, HANDOFF.
