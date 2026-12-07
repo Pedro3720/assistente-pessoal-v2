@@ -208,8 +208,8 @@ export function CalendarView({
                       isToday
                         ? "bg-white text-[#0B1220]"
                         : weekend
-                          ? "text-white/60"
-                          : "text-foreground"
+                          ? "text-white/50"
+                          : "text-white"
                     }`}
                   >
                     {day}
