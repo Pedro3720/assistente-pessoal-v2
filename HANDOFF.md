@@ -1168,6 +1168,17 @@ visível ao usuário.
 
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 
+> **Roteiro combinado com o dono em 2026-12-07 (só começa quando ele mandar seguir):**
+> - **Redesign das demais áreas no padrão do Dashboard da Onda 22** (o dono gostou muito do Dashboard:
+>   relógio e saudação, cards de vidro sobre a foto, KPIs sem gráfico). Ordem: Calendário, Tarefas, Senhas,
+>   Sugestões, Perfil e telas de login; **Finanças por último**.
+> - **Finanças é um projeto à parte, não só visual.** Antes de desenhar: pesquisar outros apps e sites de
+>   finanças para ver como funcionam e qual a lógica deles; montar primeiro alguns exemplos de design já
+>   funcionando com base nessas inspirações; só depois seguir com a implementação. Vai ter bastante
+>   mudança de lógica, mas muita coisa da lógica atual (lançamentos, cartões, faturas, categorias com limite,
+>   Pluggy) pode ser aproveitada: mapear o que fica e o que muda antes de propor.
+> - Cada etapa passa pelo fluxo do CLAUDE.md (brainstorming, spec, plano, visualização, implementação).
+
 > **Atualização 2026-12-07 (Onda 22, fundo imersivo):**
 > - **Testar à mão o envio de foto própria** (Perfil > Aparência): enviar, recarregar, enviar outra e
 >   conferir que sobra um só arquivo em `storage.objects` do bucket `backgrounds`; voltar a um preset e
