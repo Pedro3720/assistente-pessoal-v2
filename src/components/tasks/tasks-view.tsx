@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Plus, Edit3, Trash2, Check, CalendarClock, GripVertical, Tags, Bell } from "lucide-react";
+import { Plus, Edit3, Trash2, Check, CalendarClock, GripVertical, Tags, Bell, ListTodo, Loader, AlarmClock, CheckCheck } from "lucide-react";
 import { toast } from "sonner";
 import {
   DndContext,
@@ -26,10 +26,13 @@ import { TaskModal } from "./task-modal";
 import { TaskDetailModal } from "./task-detail-modal";
 import { TaskCategoryManager } from "./task-category-manager";
 import { Reveal } from "@/components/effects/reveal";
-import { EmptyState } from "@/components/effects/empty-state";
+import { PageHero, HeroAction, StatStrip, StatCard, PillTabs, GlassCard, GlassEmpty, ROW, type Pill } from "@/components/immersive";
+import { BackgroundButton } from "@/components/appearance/background-button";
+import { taskSummary, taskStatusLine, isOverdue } from "@/lib/tasks/summary";
+import { cn } from "@/lib/utils";
 import type { Task, TaskCategory, TaskStatus } from "@/types/task";
 
-type Filter = "all" | TaskStatus;
+type Filter = "all" | TaskStatus | "overdue";
 
 const FILTERS: { value: Filter; label: string }[] = [
   { value: "all", label: "Todas" },
@@ -62,6 +65,11 @@ export function TasksView({ tasks, categories }: { tasks: Task[]; categories: Ta
     }
   }, [searchParams, router]);
 
+  const catItems: Pill<number | "all">[] = [
+    { value: "all", label: "Todas" },
+    ...categories.map((c) => ({ value: c.id, label: c.name, color: c.color })),
+  ];
+
   const counts = useMemo(
     () => ({
       all: tasks.length,
@@ -72,11 +80,19 @@ export function TasksView({ tasks, categories }: { tasks: Task[]; categories: Ta
     [tasks]
   );
 
+  const summary = useMemo(() => taskSummary(order, today), [order, today]);
+  const pick = (f: Filter) => setFilter((cur) => (cur === f ? "all" : f));
+
   const shown = useMemo(() => {
-    let list = filter === "all" ? order : order.filter((t) => t.status === filter);
+    let list =
+      filter === "all"
+        ? order
+        : filter === "overdue"
+          ? order.filter((t) => isOverdue(t, today))
+          : order.filter((t) => t.status === filter);
     if (catFilter !== "all") list = list.filter((t) => t.category_id === catFilter);
     return list;
-  }, [order, filter, catFilter]);
+  }, [order, filter, catFilter, today]);
 
   async function toggle(t: Task) {
     const next: TaskStatus = t.status === "completed" ? "pending" : "completed";
@@ -121,110 +137,86 @@ export function TasksView({ tasks, categories }: { tasks: Task[]; categories: Ta
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-foreground text-3xl md:text-4xl font-bold leading-none tracking-tighter" style={{ fontFamily: "var(--font-display)" }}>
-            Tarefas
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">Organize o que precisa ser feito</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setManageOpen(true)}
-            className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent"
-          >
-            <Tags className="h-4 w-4" /> Categorias
-          </button>
-          <button
-            onClick={() => { setEditing(null); setModalOpen(true); }}
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-          >
-            <Plus className="h-4 w-4" /> Nova Tarefa
-          </button>
-        </div>
-      </div>
+    <div className="mx-auto max-w-5xl space-y-5 text-white md:space-y-6">
+      <Reveal>
+        <PageHero
+          title="Tarefas"
+          status={taskStatusLine(summary)}
+          actions={
+            <>
+              <HeroAction icon={Tags} onClick={() => setManageOpen(true)}>Categorias</HeroAction>
+              <BackgroundButton />
+              <HeroAction icon={Plus} variant="solid" onClick={() => { setEditing(null); setModalOpen(true); }}>
+                Nova tarefa
+              </HeroAction>
+            </>
+          }
+        />
+      </Reveal>
 
-      {/* filtros de status */}
-      <div className="flex flex-wrap gap-2">
-        {FILTERS.map((f) => (
-          <button
-            key={f.value}
-            onClick={() => setFilter(f.value)}
-            className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-              filter === f.value ? "bg-primary text-primary-foreground" : "bg-accent text-muted-foreground hover:bg-accent/80"
-            }`}
-          >
-            {f.label} <span className="opacity-60">({counts[f.value]})</span>
-          </button>
-        ))}
-      </div>
+      <StatStrip>
+        <StatCard icon={ListTodo} label="Pendentes" value={summary.pending} onClick={() => pick("pending")} active={filter === "pending"} />
+        <StatCard icon={Loader} label="Em andamento" value={summary.inProgress} onClick={() => pick("in_progress")} active={filter === "in_progress"} />
+        <StatCard icon={AlarmClock} label="Atrasadas" value={summary.overdue} tone={summary.overdue > 0 ? "text-red-300" : "text-white"} onClick={() => pick("overdue")} active={filter === "overdue"} />
+        <StatCard icon={CheckCheck} label="Concluídas" value={summary.completed} onClick={() => pick("completed")} active={filter === "completed"} />
+      </StatStrip>
 
-      {/* filtros de categoria (2ª fileira) */}
-      {categories.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          <button
-            onClick={() => setCatFilter("all")}
-            className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-              catFilter === "all" ? "bg-primary text-primary-foreground" : "bg-accent text-muted-foreground hover:bg-accent/80"
-            }`}
-          >
-            Todas
-          </button>
-          {categories.map((c) => {
-            const active = catFilter === c.id;
-            return (
-              <button
-                key={c.id}
-                onClick={() => setCatFilter(c.id)}
-                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-                  active ? "bg-primary text-primary-foreground" : "bg-accent text-muted-foreground hover:bg-accent/80"
-                }`}
-              >
-                <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: c.color }} />
-                {c.name}
-              </button>
-            );
-          })}
-        </div>
-      )}
+      <div className="space-y-2">
+        <PillTabs
+          label="Situação"
+          value={filter === "overdue" ? "all" : filter}
+          onChange={(v) => setFilter(v)}
+          items={FILTERS.map((f) => ({ value: f.value, label: f.label, count: counts[f.value as keyof typeof counts] }))}
+        />
+        {categories.length > 0 && (
+          <PillTabs
+            label="Categoria"
+            value={catFilter}
+            onChange={setCatFilter}
+            items={catItems}
+          />
+        )}
+      </div>
 
       {/* lista */}
       {shown.length === 0 ? (
-        <Reveal stagger className="space-y-2">
-          <div className="glass rounded-2xl border border-border py-16 text-center">
-            <EmptyState lottie="/lottie/empty-tasks.lottie">
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-muted">
-                <Plus className="h-5 w-5 text-muted-foreground" />
-              </div>
-              <p className="text-sm text-muted-foreground">Nenhuma tarefa aqui.</p>
-            </EmptyState>
-          </div>
-        </Reveal>
+        <GlassCard body="none">
+          <GlassEmpty
+            lottie="/lottie/empty-tasks.lottie"
+            text="Nenhuma tarefa aqui."
+            action={
+              <HeroAction icon={Plus} variant="solid" onClick={() => { setEditing(null); setModalOpen(true); }}>
+                Nova tarefa
+              </HeroAction>
+            }
+          />
+        </GlassCard>
       ) : (
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-          <SortableContext items={shown.map((t) => t.id)} strategy={verticalListSortingStrategy}>
-            <div className="space-y-2">
-              {shown.map((t) => {
-                const done = t.status === "completed";
-                const overdue = Boolean(t.due_on && !done && t.due_on < today);
-                return (
-                  <SortableTask
-                    key={t.id}
-                    t={t}
-                    category={t.category_id ? catById.get(t.category_id) ?? null : null}
-                    done={done}
-                    overdue={overdue}
-                    onToggle={() => toggle(t)}
-                    onEdit={() => { setEditing(t); setModalOpen(true); }}
-                    onRemove={() => remove(t.id)}
-                    onOpen={() => setDetail(t)}
-                  />
-                );
-              })}
-            </div>
-          </SortableContext>
-        </DndContext>
+        <GlassCard body="list">
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+            <SortableContext items={shown.map((t) => t.id)} strategy={verticalListSortingStrategy}>
+              <div className="space-y-1">
+                {shown.map((t) => {
+                  const done = t.status === "completed";
+                  const overdue = isOverdue(t, today);
+                  return (
+                    <SortableTask
+                      key={t.id}
+                      t={t}
+                      category={t.category_id ? catById.get(t.category_id) ?? null : null}
+                      done={done}
+                      overdue={overdue}
+                      onToggle={() => toggle(t)}
+                      onEdit={() => { setEditing(t); setModalOpen(true); }}
+                      onRemove={() => remove(t.id)}
+                      onOpen={() => setDetail(t)}
+                    />
+                  );
+                })}
+              </div>
+            </SortableContext>
+          </DndContext>
+        </GlassCard>
       )}
 
       {detail && (
@@ -281,12 +273,12 @@ function SortableTask({
       role="button"
       tabIndex={0}
       title="Ver detalhes"
-      className="glass card-glow flex cursor-pointer items-start gap-3 rounded-2xl border border-border p-4"
+      className={cn(ROW, "cursor-pointer items-start px-3 py-3")}
     >
       <button
         type="button"
         onClick={(e) => e.stopPropagation()}
-        className="mt-0.5 cursor-grab touch-none text-muted-foreground/50 hover:text-foreground active:cursor-grabbing"
+        className="mt-0.5 cursor-grab touch-none text-white/40 hover:text-white active:cursor-grabbing"
         {...attributes}
         {...listeners}
         title="Arrastar para reordenar"
@@ -299,7 +291,7 @@ function SortableTask({
           onToggle();
         }}
         className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
-          done ? "border-emerald-500 bg-emerald-500 text-white" : "border-muted-foreground/40 hover:border-primary"
+          done ? "border-emerald-500 bg-emerald-500 text-white" : "border-white/40 hover:border-white"
         }`}
         title={done ? "Reabrir" : "Concluir"}
       >
@@ -309,11 +301,11 @@ function SortableTask({
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: PRIORITY_META[t.priority].dot }} title={`Prioridade ${PRIORITY_META[t.priority].label}`} />
-          <h3 className={`line-clamp-2 text-sm font-medium ${done ? "text-muted-foreground line-through" : "text-foreground"}`}>
+          <h3 className={`line-clamp-2 text-sm font-medium ${done ? "text-white/50 line-through" : "text-white"}`}>
             {t.title}
           </h3>
         </div>
-        {t.description && <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{t.description}</p>}
+        {t.description && <p className="mt-0.5 line-clamp-2 text-xs text-white/60">{t.description}</p>}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_META[t.status].color}`}>
             {STATUS_META[t.status].label}
@@ -331,7 +323,7 @@ function SortableTask({
             </span>
           )}
           {t.due_on && (
-            <span className={`flex items-center gap-1 text-[11px] ${overdue ? "font-medium text-red-600 dark:text-red-400" : "text-muted-foreground"}`}>
+            <span className={`flex items-center gap-1 text-[11px] ${overdue ? "font-medium text-red-300" : "text-white/60"}`}>
               <CalendarClock className="h-3 w-3" />
               <span className="num">
                 {formatDateBR(t.due_on)}
@@ -341,7 +333,7 @@ function SortableTask({
             </span>
           )}
           {t.reminder_minutes !== null && (
-            <span className="flex items-center text-muted-foreground" title={reminderLabel(t.reminder_minutes)}>
+            <span className="flex items-center text-white/60" title={reminderLabel(t.reminder_minutes)}>
               <Bell className="h-3 w-3" />
             </span>
           )}
@@ -349,10 +341,10 @@ function SortableTask({
       </div>
 
       <div className="flex shrink-0 items-center gap-1">
-        <button onClick={(e) => { e.stopPropagation(); onEdit(); }} className="rounded-lg p-2 text-muted-foreground hover:bg-accent">
+        <button onClick={(e) => { e.stopPropagation(); onEdit(); }} className="rounded-lg p-2 text-white/60 hover:bg-white/10">
           <Edit3 className="h-4 w-4" />
         </button>
-        <button onClick={(e) => { e.stopPropagation(); onRemove(); }} className="rounded-lg p-2 text-muted-foreground hover:bg-accent">
+        <button onClick={(e) => { e.stopPropagation(); onRemove(); }} className="rounded-lg p-2 text-white/60 hover:bg-white/10">
           <Trash2 className="h-4 w-4" />
         </button>
       </div>
