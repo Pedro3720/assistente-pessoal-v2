@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Bell, BellOff } from "lucide-react";
 import { toast } from "sonner";
+import { HERO_SOLID } from "@/components/immersive";
 import { pushSupported, subscribeToPush, unsubscribeFromPush, hasPushSubscription } from "@/lib/push/client";
 
 type UiState = "loading" | "unsupported" | "denied" | "on" | "off";
@@ -54,10 +55,10 @@ export function NotificationsSetup({ onChange }: { onChange?: () => void }) {
 
   if (state === "loading") return null;
   if (state === "unsupported")
-    return <p className="text-sm text-muted-foreground">Este navegador não suporta notificações push.</p>;
+    return <p className="text-sm text-white/65">Este navegador não suporta notificações push.</p>;
   if (state === "denied")
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-white/65">
         Notificações bloqueadas neste navegador. Reative no cadeado ao lado do endereço.
       </p>
     );
@@ -66,7 +67,7 @@ export function NotificationsSetup({ onChange }: { onChange?: () => void }) {
       <button
         onClick={disable}
         disabled={busy}
-        className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm hover:bg-accent disabled:opacity-50"
+        className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-sm text-white hover:bg-white/20 disabled:opacity-50"
       >
         <BellOff className="h-4 w-4" /> Desativar notificações neste dispositivo
       </button>
@@ -75,7 +76,7 @@ export function NotificationsSetup({ onChange }: { onChange?: () => void }) {
     <button
       onClick={enable}
       disabled={busy}
-      className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+      className={HERO_SOLID}
     >
       <Bell className="h-4 w-4" /> {busy ? "Ativando..." : "Ativar notificações neste dispositivo"}
     </button>

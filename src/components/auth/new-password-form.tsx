@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { updatePassword } from "@/lib/actions/auth";
 import { Input } from "@/components/ui/input";
+import { GLASS_FIELD, HERO_SOLID } from "@/components/immersive";
 
 export function NewPasswordForm({ mode }: { mode: "reset" | "change" }) {
   const router = useRouter();
@@ -48,7 +49,7 @@ export function NewPasswordForm({ mode }: { mode: "reset" | "change" }) {
   return (
     <form onSubmit={submit} className="space-y-4">
       <div className="space-y-1.5">
-        <label htmlFor="new-password" className="text-sm font-medium">Nova senha</label>
+        <label htmlFor="new-password" className="text-sm font-medium text-white/85">Nova senha</label>
         <Input
           id="new-password"
           type="password"
@@ -57,10 +58,11 @@ export function NewPasswordForm({ mode }: { mode: "reset" | "change" }) {
           onChange={(e) => setPassword(e.target.value)}
           placeholder="••••••••"
           required
+          className={GLASS_FIELD}
         />
       </div>
       <div className="space-y-1.5">
-        <label htmlFor="confirm-password" className="text-sm font-medium">Confirmar senha</label>
+        <label htmlFor="confirm-password" className="text-sm font-medium text-white/85">Confirmar senha</label>
         <Input
           id="confirm-password"
           type="password"
@@ -69,12 +71,13 @@ export function NewPasswordForm({ mode }: { mode: "reset" | "change" }) {
           onChange={(e) => setConfirm(e.target.value)}
           placeholder="••••••••"
           required
+          className={GLASS_FIELD}
         />
       </div>
       <button
         type="submit"
         disabled={saving}
-        className="w-full rounded-lg bg-primary py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+        className={`${HERO_SOLID} w-full justify-center`}
       >
         {saving ? "Salvando..." : mode === "reset" ? "Redefinir senha" : "Alterar senha"}
       </button>

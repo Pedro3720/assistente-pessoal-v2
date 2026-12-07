@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link2, Unlink } from "lucide-react";
 import { toast } from "sonner";
+import { HERO_SOLID } from "@/components/immersive";
 import type { UserIdentity } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 
@@ -91,13 +92,13 @@ export function GoogleIdentity() {
       typeof google.identity_data?.email === "string" ? google.identity_data.email : "conta Google";
     return (
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-foreground">
+        <p className="text-sm text-white">
           Vinculada: <span className="font-medium">{email}</span>
         </p>
         <button
           onClick={desvincular}
           disabled={busy}
-          className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm hover:bg-accent disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-sm text-white hover:bg-white/20 disabled:opacity-50"
         >
           <Unlink className="h-4 w-4" /> {busy ? "Desvinculando..." : "Desvincular"}
         </button>
@@ -109,7 +110,7 @@ export function GoogleIdentity() {
     <button
       onClick={vincular}
       disabled={busy}
-      className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+      className={HERO_SOLID}
     >
       <Link2 className="h-4 w-4" /> {busy ? "Abrindo o Google..." : "Vincular conta Google"}
     </button>

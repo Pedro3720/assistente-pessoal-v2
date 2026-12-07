@@ -59,17 +59,17 @@ export function AvatarPicker({
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-4">
-        <div className="h-16 w-16 overflow-hidden rounded-full border border-border bg-muted">
+        <div className="h-16 w-16 overflow-hidden rounded-full border border-white/20 bg-white/10">
           {preview ? (
             <Image src={preview} alt="Avatar" width={64} height={64} className="h-16 w-16 object-cover" unoptimized />
           ) : (
-            <div className="flex h-16 w-16 items-center justify-center text-xs text-muted-foreground">sem foto</div>
+            <div className="flex h-16 w-16 items-center justify-center text-xs text-white/65">sem foto</div>
           )}
         </div>
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm hover:bg-accent"
+          className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm text-white hover:bg-white/20"
         >
           <Upload className="h-4 w-4" /> Enviar foto
         </button>
