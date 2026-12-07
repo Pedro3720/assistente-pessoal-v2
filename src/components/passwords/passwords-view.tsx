@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Plus, Search, Eye, EyeOff, Copy, Edit3, Trash2, ExternalLink, KeyRound, User,
+  Plus, Globe, Eye, EyeOff, Copy, Edit3, Trash2, ExternalLink, KeyRound, User,
   Fingerprint, ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -17,6 +17,11 @@ import {
 import { PasswordModal } from "./password-modal";
 import { VaultLock } from "./vault-lock";
 import { Reveal } from "@/components/effects/reveal";
+import { BackgroundButton } from "@/components/appearance/background-button";
+import { cn } from "@/lib/utils";
+import {
+  PageHero, HeroAction, StatStrip, StatCard, GlassCard, GlassEmpty, SearchField, ROW,
+} from "@/components/immersive";
 import type { PasswordItem } from "@/types/password";
 
 export function PasswordsView({ passwords }: { passwords: PasswordItem[] }) {
@@ -57,6 +62,11 @@ export function PasswordsView({ passwords }: { passwords: PasswordItem[] }) {
   }
 
   const locked = ready && isProtected && !unlocked;
+
+  const withUrl = passwords.filter((p) => p.url).length;
+  const noSecret = passwords.filter((p) => !p.has_secret).length;
+  const n = passwords.length;
+  const statusLine = n === 0 ? "Nenhuma senha salva" : n === 1 ? "1 senha salva" : `${n} senhas salvas`;
 
   const shown = useMemo(() => {
     if (!search.trim()) return passwords;
@@ -118,142 +128,126 @@ export function PasswordsView({ passwords }: { passwords: PasswordItem[] }) {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-foreground text-3xl md:text-4xl font-bold leading-none tracking-tighter" style={{ fontFamily: "var(--font-display)" }}>
-            Senhas
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">Cofre criptografado das suas credenciais</p>
-        </div>
-        {!locked && (
-          <div className="flex items-center gap-2">
-            {bioAvailable && (
-              <button
-                onClick={toggleProtection}
-                title={isProtected ? "Proteção com Face ID ativa" : "Proteger o cofre com Face ID"}
-                className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
-                  isProtected
-                    ? "border-primary/40 text-primary"
-                    : "border-border text-muted-foreground hover:bg-accent"
-                }`}
-              >
-                {isProtected ? <ShieldCheck className="h-4 w-4" /> : <Fingerprint className="h-4 w-4" />}
-                <span className="hidden sm:inline">{isProtected ? "Protegido" : "Proteger"}</span>
-              </button>
-            )}
-            <button
-              onClick={() => { setEditing(null); setModalOpen(true); }}
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-            >
-              <Plus className="h-4 w-4" /> Nova Senha
-            </button>
-          </div>
-        )}
-      </div>
+    <div className="mx-auto max-w-5xl space-y-5 text-white md:space-y-6">
+      <Reveal>
+        <PageHero
+          title="Senhas"
+          status={statusLine}
+          actions={
+            !locked && (
+              <>
+                {bioAvailable && (
+                  <HeroAction
+                    icon={isProtected ? ShieldCheck : Fingerprint}
+                    onClick={toggleProtection}
+                    title={isProtected ? "Proteção com Face ID ativa" : "Proteger o cofre com Face ID"}
+                  >
+                    {isProtected ? "Protegido" : "Proteger"}
+                  </HeroAction>
+                )}
+                <BackgroundButton />
+                <HeroAction icon={Plus} variant="solid" onClick={() => { setEditing(null); setModalOpen(true); }}>
+                  Nova senha
+                </HeroAction>
+              </>
+            )
+          }
+        />
+      </Reveal>
 
       {!ready ? (
         // evita piscar a lista antes de saber se o cofre está protegido
         <div className="h-40" />
       ) : locked ? (
-        <VaultLock
-          onUnlock={() => setUnlocked(true)}
-          onDisable={() => {
-            setIsProtected(false);
-            setUnlocked(true);
-          }}
-        />
+        <GlassCard body="none">
+          <VaultLock
+            onUnlock={() => setUnlocked(true)}
+            onDisable={() => {
+              setIsProtected(false);
+              setUnlocked(true);
+            }}
+          />
+        </GlassCard>
       ) : (
         <>
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Pesquisar por título, usuário ou site..."
-          className="w-full rounded-lg border border-border bg-card py-2.5 pl-10 pr-4 text-sm outline-none focus:border-primary/50"
-        />
-      </div>
+          <StatStrip cols={3}>
+            <StatCard icon={KeyRound} label="Senhas salvas" value={n} />
+            <StatCard icon={Globe} label="Com site" value={withUrl} />
+            <StatCard icon={KeyRound} label="Sem senha guardada" value={noSecret} tone={noSecret > 0 ? "text-amber-300" : "text-white"} />
+          </StatStrip>
+          <SearchField value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Pesquisar por título, usuário ou site..." />
 
-      <Reveal stagger className="space-y-2">
-        {shown.length === 0 ? (
-          <div className="glass flex flex-col items-center justify-center rounded-2xl border border-border py-16 text-center">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-muted">
-              <KeyRound className="h-5 w-5 text-muted-foreground" />
-            </div>
-            <p className="text-sm text-muted-foreground">
-              {search ? "Nenhuma senha encontrada." : "Nenhuma senha salva ainda."}
-            </p>
-          </div>
-        ) : (
-          shown.map((p) => {
-            const value = revealed[p.id];
-            const isRevealed = value !== undefined;
-            return (
-              <div key={p.id} className="glass card-glow rounded-2xl border border-border p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1 space-y-2">
-                    <h3 className="truncate text-sm font-semibold">{p.title}</h3>
+          <GlassCard body="list">
+            {shown.length === 0 ? (
+              <GlassEmpty lottie="/lottie/empty-passwords.lottie" text={search ? "Nenhuma senha encontrada." : "Nenhuma senha salva ainda."} />
+            ) : (
+              shown.map((p) => {
+                const value = revealed[p.id];
+                const isRevealed = value !== undefined;
+                return (
+                  <div key={p.id} className={cn(ROW, "items-start px-3 py-3")}>
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/12"><KeyRound className="h-4 w-4 text-white" /></span>
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <h3 className="truncate text-sm font-semibold">{p.title}</h3>
 
-                    {p.username && (
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <User className="h-3.5 w-3.5 shrink-0" />
-                        <span className="truncate">{p.username}</span>
-                        <button onClick={() => copy(p.username!, "Usuário")} className="text-muted-foreground hover:text-foreground" title="Copiar usuário">
-                          <Copy className="h-3 w-3" />
-                        </button>
-                      </div>
-                    )}
-
-                    <div className="flex items-center gap-2 text-xs">
-                      <KeyRound className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                      {p.has_secret ? (
-                        <>
-                          <span className="num text-foreground">
-                            {isRevealed ? (value || "(vazia)") : "••••••••••"}
-                          </span>
-                          <button onClick={() => reveal(p.id)} className="text-muted-foreground hover:text-foreground" title={isRevealed ? "Ocultar" : "Revelar"}>
-                            {isRevealed ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                      {p.username && (
+                        <div className="flex items-center gap-2 text-xs text-white/60">
+                          <User className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate">{p.username}</span>
+                          <button onClick={() => copy(p.username!, "Usuário")} className="text-white/60 hover:text-white" title="Copiar usuário">
+                            <Copy className="h-3 w-3" />
                           </button>
-                          <button onClick={() => copyPassword(p.id)} className="text-muted-foreground hover:text-foreground" title="Copiar senha">
-                            <Copy className="h-3.5 w-3.5" />
-                          </button>
-                          {loadingId === p.id && <span className="text-[10px] text-muted-foreground">...</span>}
-                        </>
-                      ) : (
-                        <span className="text-muted-foreground">sem senha</span>
+                        </div>
                       )}
+
+                      <div className="flex items-center gap-2 text-xs">
+                        <KeyRound className="h-3.5 w-3.5 shrink-0 text-white/60" />
+                        {p.has_secret ? (
+                          <>
+                            <span className="num text-white">
+                              {isRevealed ? (value || "(vazia)") : "••••••••••"}
+                            </span>
+                            <button onClick={() => reveal(p.id)} className="text-white/60 hover:text-white" title={isRevealed ? "Ocultar" : "Revelar"}>
+                              {isRevealed ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                            </button>
+                            <button onClick={() => copyPassword(p.id)} className="text-white/60 hover:text-white" title="Copiar senha">
+                              <Copy className="h-3.5 w-3.5" />
+                            </button>
+                            {loadingId === p.id && <span className="text-[10px] text-white/60">...</span>}
+                          </>
+                        ) : (
+                          <span className="text-white/60">sem senha</span>
+                        )}
+                      </div>
+
+                      {p.url && (
+                        <a
+                          href={p.url.startsWith("http") ? p.url : `https://${p.url}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-1.5 text-xs text-sky-300 hover:underline"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate">{p.url}</span>
+                        </a>
+                      )}
+
+                      {p.notes && <p className="line-clamp-2 text-xs text-white/60">{p.notes}</p>}
                     </div>
 
-                    {p.url && (
-                      <a
-                        href={p.url.startsWith("http") ? p.url : `https://${p.url}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-1.5 text-xs text-primary hover:underline"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                        <span className="truncate">{p.url}</span>
-                      </a>
-                    )}
-
-                    {p.notes && <p className="line-clamp-2 text-xs text-muted-foreground">{p.notes}</p>}
+                    <div className="flex shrink-0 items-center gap-1">
+                      <button onClick={() => { setEditing(p); setModalOpen(true); }} className="rounded-lg p-2 text-white/60 hover:bg-white/10">
+                        <Edit3 className="h-4 w-4" />
+                      </button>
+                      <button onClick={() => remove(p.id)} className="rounded-lg p-2 text-white/60 hover:bg-white/10">
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
-
-                  <div className="flex shrink-0 items-center gap-1">
-                    <button onClick={() => { setEditing(p); setModalOpen(true); }} className="rounded-lg p-2 text-muted-foreground hover:bg-accent">
-                      <Edit3 className="h-4 w-4" />
-                    </button>
-                    <button onClick={() => remove(p.id)} className="rounded-lg p-2 text-muted-foreground hover:bg-accent">
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            );
-          })
-        )}
-      </Reveal>
+                );
+              })
+            )}
+          </GlassCard>
         </>
       )}
 

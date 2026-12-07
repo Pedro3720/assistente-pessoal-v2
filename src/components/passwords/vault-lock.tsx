@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Fingerprint } from "lucide-react";
 import { toast } from "sonner";
+import { HERO_SOLID } from "@/components/immersive";
 import { unlockWithBiometric, disableVaultProtection } from "@/lib/passwords/biometric";
 
 export function VaultLock({
@@ -35,18 +36,18 @@ export function VaultLock({
   }
 
   return (
-    <div className="glass flex flex-col items-center justify-center gap-4 rounded-2xl border border-border py-20 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-muted">
-        <Fingerprint className="h-7 w-7 text-primary" />
+    <div className="flex flex-col items-center justify-center gap-4 py-16 text-center text-white">
+      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/12">
+        <Fingerprint className="h-7 w-7 text-white" />
       </div>
       <div>
         <p className="text-base font-semibold">Cofre bloqueado</p>
-        <p className="mt-1 text-sm text-muted-foreground">Use o Face ID para ver suas senhas.</p>
+        <p className="mt-1 text-sm text-white/65">Use o Face ID para ver suas senhas.</p>
       </div>
       <button
         onClick={unlock}
         disabled={busy}
-        className="rounded-xl bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+        className={HERO_SOLID}
       >
         {busy ? "Aguardando..." : "Desbloquear com Face ID"}
       </button>
@@ -54,13 +55,13 @@ export function VaultLock({
       {!showHelp ? (
         <button
           onClick={() => setShowHelp(true)}
-          className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+          className="text-xs text-white/65 underline underline-offset-2 hover:text-white"
         >
           Problemas com o Face ID?
         </button>
       ) : (
         <div className="max-w-xs space-y-2">
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-white/65">
             Se a biometria não funcionar neste dispositivo, você pode desativar a proteção do cofre.
           </p>
           <button
