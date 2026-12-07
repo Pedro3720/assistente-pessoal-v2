@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Trash2, Check, RotateCcw, Mail } from "lucide-react";
+import { Trash2, Check, RotateCcw, Mail, Lightbulb } from "lucide-react";
 import { toast } from "sonner";
 import { adminSetSuggestionStatus, adminDeleteSuggestion } from "@/lib/actions/suggestion";
+import { GlassCard, GlassEmpty, PillTabs, ROW } from "@/components/immersive";
+import { cn } from "@/lib/utils";
 import { formatDateBR } from "@/lib/dates";
 import type { SuggestionWithAuthor } from "@/types/suggestion";
 
@@ -41,62 +43,69 @@ export function AdminSuggestionsView({ suggestions }: { suggestions: SuggestionW
   }
 
   return (
-    <div className="max-w-3xl space-y-4">
-      <div className="flex flex-wrap gap-2">
-        {(["todas", "aberto", "feito"] as const).map((f) => (
-          <button
-            key={f}
-            onClick={() => setFilter(f)}
-            className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-              filter === f ? "bg-primary text-primary-foreground" : "bg-accent text-muted-foreground hover:bg-accent/80"
-            }`}
-          >
-            {f === "todas" ? "Todas" : f === "aberto" ? "Abertas" : "Feitas"}
-          </button>
-        ))}
-      </div>
+    <div className="space-y-5">
+      <PillTabs
+        label="Filtrar sugestões"
+        value={filter}
+        onChange={setFilter}
+        items={[
+          { value: "todas", label: "Todas" },
+          { value: "aberto", label: "Abertas" },
+          { value: "feito", label: "Feitas" },
+        ]}
+      />
 
-      {shown.length === 0 ? (
-        <p className="text-center text-sm text-muted-foreground">Nenhuma sugestão.</p>
-      ) : (
-        shown.map((s) => (
-          <div key={s.id} className="glass card-glow rounded-2xl border border-border p-4">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${s.status === "feito" ? "bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-300" : "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"}`}>
-                    {s.status === "feito" ? "Feito" : "Aberto"}
+      <GlassCard title="Enviadas pelos usuários" body="list">
+        {shown.length === 0 ? (
+          <GlassEmpty lottie="/lottie/empty-suggestions.lottie" text="Nenhuma sugestão." />
+        ) : (
+          shown.map((s) => {
+            const imgs = imagesOf(s);
+            return (
+              <div key={s.id} className={cn(ROW, "flex-wrap items-start px-3 py-3")}>
+                {imgs.length > 0 ? (
+                  <Image src={imgs[0]} alt="" width={48} height={48} unoptimized className="h-12 w-12 shrink-0 rounded-xl object-cover" />
+                ) : (
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/12">
+                    <Lightbulb className="h-4 w-4" />
                   </span>
-                  <h3 className={`truncate font-medium ${s.status === "feito" ? "text-muted-foreground line-through" : ""}`}>{s.title}</h3>
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${s.status === "feito" ? "bg-emerald-400/15 text-emerald-300" : "bg-amber-400/15 text-amber-300"}`}>
+                      {s.status === "feito" ? "Feito" : "Aberto"}
+                    </span>
+                    <h3 className={`truncate text-sm font-medium ${s.status === "feito" ? "text-white/60 line-through" : ""}`}>{s.title}</h3>
+                  </div>
+                  {s.description && <p className="mt-1 break-words whitespace-pre-wrap text-sm text-white/60">{s.description}</p>}
+                  <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-white/60">
+                    <span className="inline-flex items-center gap-1"><Mail className="h-3 w-3" />{s.author_email}</span>
+                    {s.author_name && <span>· {s.author_name}</span>}
+                    <span>· {formatDateBR(s.created_at.slice(0, 10))}</span>
+                  </p>
                 </div>
-                {s.description && <p className="mt-1 break-words whitespace-pre-wrap text-sm text-muted-foreground">{s.description}</p>}
-                <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-                  <span className="inline-flex items-center gap-1"><Mail className="h-3 w-3" />{s.author_email}</span>
-                  {s.author_name && <span>· {s.author_name}</span>}
-                  <span>· {formatDateBR(s.created_at.slice(0, 10))}</span>
-                </p>
+                <div className="flex shrink-0 items-center gap-1">
+                  <button onClick={() => toggle(s)} className="rounded-lg p-2 text-white/60 hover:bg-white/10" title={s.status === "feito" ? "Reabrir" : "Marcar feito"}>
+                    {s.status === "feito" ? <RotateCcw className="h-4 w-4" /> : <Check className="h-4 w-4" />}
+                  </button>
+                  <button onClick={() => remove(s.id)} className="rounded-lg p-2 text-white/60 hover:bg-white/10" title="Excluir">
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+                {imgs.length > 0 && (
+                  <div className="flex w-full flex-wrap gap-2 pl-[60px]">
+                    {imgs.map((url, i) => (
+                      <a key={i} href={url} target="_blank" rel="noopener noreferrer" className="block">
+                        <Image src={url} alt={`print ${i + 1}`} width={64} height={64} unoptimized className="h-16 w-16 rounded-lg object-cover" />
+                      </a>
+                    ))}
+                  </div>
+                )}
               </div>
-              <div className="flex shrink-0 items-center gap-1">
-                <button onClick={() => toggle(s)} className="rounded-lg p-2 text-muted-foreground hover:bg-accent" title={s.status === "feito" ? "Reabrir" : "Marcar feito"}>
-                  {s.status === "feito" ? <RotateCcw className="h-4 w-4" /> : <Check className="h-4 w-4" />}
-                </button>
-                <button onClick={() => remove(s.id)} className="rounded-lg p-2 text-muted-foreground hover:bg-accent" title="Excluir">
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-            {imagesOf(s).length > 0 && (
-              <div className="mt-3 flex flex-wrap gap-2">
-                {imagesOf(s).map((url, i) => (
-                  <a key={i} href={url} target="_blank" rel="noopener noreferrer" className="block">
-                    <Image src={url} alt={`print ${i + 1}`} width={480} height={270} className="max-h-60 w-auto rounded-lg border border-border object-contain" unoptimized />
-                  </a>
-                ))}
-              </div>
-            )}
-          </div>
-        ))
-      )}
+            );
+          })
+        )}
+      </GlassCard>
     </div>
   );
 }
