@@ -15,6 +15,11 @@ export function weekEndISO(today: string): string {
   return dt.toISOString().slice(0, 10);
 }
 
+/** Ocorrência ainda por vir: depois de hoje, ou hoje (dia inteiro ou horário não passou). */
+export function isUpcoming(o: EventOccurrence, today: string, nowTime: string): boolean {
+  return o.date > today || (o.date === today && (o.event.all_day || o.time >= nowTime));
+}
+
 /**
  * Resumo sempre "de agora": hoje, de hoje até sábado, o mês atual inteiro e o próximo evento.
  * `current` = ocorrências do mês atual; `following` = do mês seguinte (vazio se não foi preciso).
@@ -28,7 +33,7 @@ export function calendarSummary(
   const weekEnd = weekEndISO(today);
   const all = [...current, ...following];
   const upcoming = all
-    .filter((o) => o.date > today || (o.date === today && (o.event.all_day || o.time >= nowTime)))
+    .filter((o) => isUpcoming(o, today, nowTime))
     .sort((a, b) => (a.date === b.date ? a.time.localeCompare(b.time) : a.date.localeCompare(b.date)));
   const first = upcoming[0];
   return {

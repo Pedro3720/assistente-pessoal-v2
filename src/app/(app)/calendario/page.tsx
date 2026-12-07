@@ -1,7 +1,7 @@
 import { getEventsForMonth, type EventOccurrence } from "@/lib/data/calendar";
 import { getGoogleConnection } from "@/lib/data/google";
 import { currentYearMonth, shiftMonth, todayISO, spDateParts } from "@/lib/dates";
-import { calendarSummary, weekEndISO, type CalendarSummary } from "@/lib/calendar/summary";
+import { calendarSummary, isUpcoming, weekEndISO, type CalendarSummary } from "@/lib/calendar/summary";
 import { CalendarView } from "@/components/calendar/calendar-view";
 import { GlassError } from "@/components/immersive";
 
@@ -25,7 +25,7 @@ export default async function CalendarioPage({
     const current = offset === 0 ? occurrences : await getEventsForMonth(cy, cm);
     const nm = shiftMonth(cy, cm, 1);
     const crosses = weekEndISO(today).slice(0, 7) !== today.slice(0, 7);
-    const noneLeft = !current.some((o) => o.date >= today);
+    const noneLeft = !current.some((o) => isUpcoming(o, today, nowTime));
     const following =
       crosses || noneLeft ? (offset === 1 ? occurrences : await getEventsForMonth(nm.year, nm.month)) : [];
     summary = calendarSummary(current, following, today, nowTime);
