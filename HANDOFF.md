@@ -119,7 +119,7 @@
   e (b) conferir as telas logado, que aqui não dá (o app exige login do Supabase). Efeito
   esperado e combinado: **as tarefas antigas pararam de receber o push das 08:00**, porque
   lembrete agora só existe com horário definido.
-- **Onda 22 (2026-12-07): COMPLETA no branch `onda22-fundo-imersivo`, aguardando merge na `main`, sem push**: fundo imersivo (foto ou cor) no app inteiro,
+- **Onda 22 (2026-12-07): COMPLETA na `main` (merge em 2026-12-07), sem push**: fundo imersivo (foto ou cor) no app inteiro,
   menu e tab bar de vidro, Dashboard novo, seção "Aparência" no Perfil. Migração `20260701000021_appearance.sql`
   **já aplicada** no Supabase (pelo conector). Tema claro removido.
 
