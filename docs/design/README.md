@@ -1,5 +1,11 @@
 # Direção visual do Zênite: "Smoked Navy Glass"
 
+> **Direção vigente desde 07/12/2026 (Onda 22): imersiva.** O app tem um fundo de foto ou de cor sólida
+> escolhido pelo usuário (Perfil > Aparência ou botão "Fundo"), sempre no tema escuro, com menu e tab bar
+> de vidro flutuante e o Dashboard em estilo tela de bloqueio do iPhone. Isso **substitui** a regra
+> "sem fundo chamativo" deste guia. O resto do guia (tipografia, cores de dado, espaçamento) continua valendo.
+> Spec: `docs/superpowers/specs/2026-12-07-onda22-fundo-imersivo-design.md`.
+
 > Estilo de design aprovado pelo dono em 22/10/2026 para as **próximas modificações visuais** do site.
 > As imagens em `conceitos/` são mockups gerados por IA (não são o site atual). Servem de alvo visual.
 > Implementar este estilo continua passando pelo fluxo do `CLAUDE.md` (brainstorming, spec, plano, visualização).

@@ -84,10 +84,11 @@
   depois.
 - A direção visual vigente está em `docs/superpowers/specs/` (spec de design mais recente).
   Leia antes de propor mudanças de estilo, para não brigar com o sistema já definido.
-- **Estilo-alvo para as próximas mudanças visuais: `docs/design/README.md`** ("Smoked Navy Glass",
-  aprovado em 22/10/2026), com imagens conceituais em `docs/design/conceitos/` e os prompts em
-  `docs/design/prompts.md`. Novas imagens conceituais (prompts para gerador de imagem) seguem esse
-  guia. O estilo ainda não foi implementado no código.
+- **Estilo-alvo para as próximas mudanças visuais: direção imersiva da Onda 22**
+  (`docs/superpowers/specs/2026-12-07-onda22-fundo-imersivo-design.md`): fundo de foto ou cor escolhido
+  pelo usuário, tema sempre escuro, menu e tab bar de vidro. O guia `docs/design/README.md` ("Smoked Navy
+  Glass") continua valendo no que não conflita; a regra "sem fundo chamativo" foi substituída. Referência
+  visual: protótipo em `D:\Projetos\Zenite\testes-design\imersivo\dashboard.html`.
 
 ## Regras de escrita (texto visível ao usuário)
 

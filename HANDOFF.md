@@ -1,7 +1,7 @@
 # ROTEIRO DE CONTINUIDADE — Zênite Assistente Pessoal (v2)
 
 > **Para o próximo chat:** leia este arquivo inteiro antes de agir. Ele diz onde o projeto está, o que já
-> foi feito, o que falta, e como continuar. **Atualizado: 2026-08-18.**
+> foi feito, o que falta, e como continuar. **Atualizado: 2026-12-07.**
 
 ---
 
@@ -25,7 +25,7 @@
 - Stack: Next 16.2.9 (App Router) · React 19 · TS strict · Tailwind v4 · @supabase/ssr + supabase-js · Zod ·
   GSAP + Three.js · lucide-react · sonner · @dnd-kit · sharp (gerar assets) · IBM Plex Mono (números).
 
-## 2. Estado atual (2026-08-18)
+## 2. Estado atual (2026-12-07)
 - **`main` = `origin/main`** (publicado na Vercel; Ondas 8 e 9 no ar, incluindo o fix #31 do modal de
   importar). Base anterior: `ccbef74`.
 - App renomeado para **"Zênite Assistente Pessoal"** com logo (`public/logo.png`) e favicon (`src/app/icon.png`).
@@ -119,6 +119,9 @@
   e (b) conferir as telas logado, que aqui não dá (o app exige login do Supabase). Efeito
   esperado e combinado: **as tarefas antigas pararam de receber o push das 08:00**, porque
   lembrete agora só existe com horário definido.
+- **Onda 22 (2026-12-07): COMPLETA no branch `onda22-fundo-imersivo`, aguardando merge na `main`, sem push**: fundo imersivo (foto ou cor) no app inteiro,
+  menu e tab bar de vidro, Dashboard novo, seção "Aparência" no Perfil. Migração `20260701000021_appearance.sql`
+  **já aplicada** no Supabase (pelo conector). Tema claro removido.
 
 ## 3. Histórico do que já foi entregue
 ### 3.1 Base + Melhorias v2/v3 (specs/planos `2026-07-02-melhorias-v2*` e `2026-07-03-melhorias-v3*`)
@@ -1138,6 +1141,19 @@ notificar** até você abrir cada uma e definir uma hora. Não houve migração 
 visível ao usuário.
 
 **Pendente de você (ver seção 4):** rodar a migração 0020 e conferir as telas logado.
+
+### 3.25 Onda 22: fundo imersivo e Dashboard novo
+- Spec `docs/superpowers/specs/2026-12-07-onda22-fundo-imersivo-design.md`, plano em `docs/superpowers/plans/2026-12-07-onda22-fundo-imersivo.md`.
+- Preferências em `profiles.appearance` (jsonb, validado por `src/lib/appearance/schema.ts`, padrão foto "Lago").
+- Foto própria no bucket `backgrounds` (`{user_id}/...`, a anterior é apagada ao trocar).
+- Fotos prontas em `public/backgrounds/` (Unsplash, WebP); a CSP não libera outros hosts de imagem.
+- `AppearanceProvider` no layout do app: prévia ao vivo e salvamento 500ms depois da última mexida.
+- `ThemeToggle` removido; `forcedTheme="dark"` no layout raiz.
+- Outras telas mantêm o `.glass` atual sobre o fundo; redesenho delas fica para uma próxima onda.
+- O botão de tema também saiu das 4 telas de entrada (login, cadastro, recuperar e redefinir senha).
+- O card de tarefas do Dashboard se chama "Tarefas pendentes" (mostra as pendentes mais urgentes, não só as de hoje).
+- Falha conhecida e antiga: `npm run lint` quebra antes de rodar ("Converting circular structure to JSON" no `eslint.config.mjs`); a validação desta onda foi pelo `npm run build`.
+- Envio de foto própria não foi testado no navegador (falta ferramenta de upload); testar à mão no Perfil > Aparência.
 
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 
