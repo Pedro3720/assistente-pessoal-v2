@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { parseAppearance } from "@/lib/appearance/schema";
 import type { Profile } from "@/types/profile";
 
 export async function getProfile(): Promise<Profile | null> {
@@ -10,7 +11,7 @@ export async function getProfile(): Promise<Profile | null> {
 
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, display_name, phone, avatar_url")
+    .select("id, display_name, phone, avatar_url, appearance")
     .eq("id", user.id)
     .maybeSingle();
   if (error) {
@@ -19,5 +20,6 @@ export async function getProfile(): Promise<Profile | null> {
     console.error("getProfile falhou:", error.message);
     return null;
   }
-  return (data as Profile | null) ?? null;
+  if (!data) return null;
+  return { ...(data as Omit<Profile, "appearance">), appearance: parseAppearance(data.appearance) };
 }
