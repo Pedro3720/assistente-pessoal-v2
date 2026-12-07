@@ -5,7 +5,7 @@ import { AppearancePicker } from "./appearance-picker";
 
 export function AppearanceSheet({ onClose }: { onClose: () => void }) {
   return (
-    <Modal title="Fundo" onClose={onClose}>
+    <Modal title="Fundo" onClose={onClose} backdrop="light">
       <AppearancePicker />
     </Modal>
   );

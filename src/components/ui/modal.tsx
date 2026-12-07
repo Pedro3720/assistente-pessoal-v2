@@ -21,11 +21,14 @@ export function Modal({
   title,
   children,
   size = "md",
+  backdrop = "default",
 }: {
   onClose: () => void;
   title?: string;
   children: React.ReactNode;
   size?: "md" | "full";
+  /** "light": sem desfoque e mais leve, para ver a prévia ao vivo atrás (ex.: Fundo). */
+  backdrop?: "default" | "light";
 }) {
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(true);
@@ -60,7 +63,9 @@ export function Modal({
           initial="hidden"
           animate="visible"
           exit="exit"
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+          className={`fixed inset-0 z-[100] flex items-center justify-center p-4 ${
+            backdrop === "light" ? "bg-black/20" : "bg-black/50 backdrop-blur-sm"
+          }`}
           data-portal-root
           onClick={close}
         >

@@ -105,6 +105,7 @@ export default async function Dashboard() {
               <Link
                 key={d.date}
                 href="/calendario"
+                aria-current={d.isToday ? "date" : undefined}
                 className="flex flex-col items-center gap-1.5 rounded-2xl py-2 text-center transition-colors hover:bg-white/10"
               >
                 <span className="text-[10px] font-semibold uppercase tracking-wide text-white/60">{weekdayOf(d.date)}</span>
@@ -158,7 +159,7 @@ export default async function Dashboard() {
               </EmptyState>
             ) : (
               data.upcoming.map((o) => (
-                <div key={o.key} className="flex items-center gap-3 rounded-2xl px-2 py-2.5 hover:bg-white/8">
+                <div key={o.key} className="flex items-center gap-3 rounded-2xl px-2 py-2.5">
                   <div className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl bg-white/12 leading-none">
                     <span className="text-[9px] font-semibold uppercase text-white/60">{weekdayOf(o.date)}</span>
                     <span className="mt-0.5 text-base font-bold">{Number(o.date.split("-")[2])}</span>

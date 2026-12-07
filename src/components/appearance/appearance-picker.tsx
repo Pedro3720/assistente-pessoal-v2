@@ -51,13 +51,12 @@ export function AppearancePicker() {
   return (
     // @container: 4 miniaturas no painel estreito, 7 na seção larga do Perfil.
     <div className="@container space-y-5">
-      <div role="radiogroup" aria-label="Tipo de fundo" className="grid grid-cols-2 rounded-xl bg-white/10 p-1 text-sm font-medium">
+      <div className="grid grid-cols-2 rounded-xl bg-white/10 p-1 text-sm font-medium">
         {(["photo", "color"] as const).map((m) => (
           <button
             key={m}
             type="button"
-            role="radio"
-            aria-checked={a.mode === m}
+            aria-pressed={a.mode === m}
             onClick={() => setAppearance({ mode: m })}
             className={cn(
               "rounded-lg py-2 transition-colors",
