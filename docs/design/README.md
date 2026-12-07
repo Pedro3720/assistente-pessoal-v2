@@ -97,6 +97,12 @@ de "Tarefas de hoje" no Dashboard mostrando hex. Os valores numéricos das image
 - Os tokens devem entrar em `src/app/globals.css`, convivendo com os atuais, e o tema claro precisa de
   versão própria (estas imagens só cobrem o escuro).
 
+## Peças imersivas (Onda 23)
+
+Em `src/components/immersive/`: `PageHero`, `HeroAction` (`HERO_GLASS`, `HERO_SOLID`), `StatStrip`/`StatCard`,
+`GlassCard`/`CardLink`, `PillTabs`, `ListRow` (`ROW`), `DateTile`, `GlassEmpty`, `GlassError`, `SearchField`
+(`GLASS_FIELD`). Regra: nova área usa `src/components/immersive`, sem recriar estas peças à mão.
+
 ## Como gerar novas imagens conceituais
 
 Prompts em inglês (geradores respondem melhor), texto da interface em português, dinheiro em `R$ 0,00`.

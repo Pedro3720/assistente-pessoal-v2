@@ -1,7 +1,7 @@
 # ROTEIRO DE CONTINUIDADE — Zênite Assistente Pessoal (v2)
 
 > **Para o próximo chat:** leia este arquivo inteiro antes de agir. Ele diz onde o projeto está, o que já
-> foi feito, o que falta, e como continuar. **Atualizado: 2026-12-07.**
+> foi feito, o que falta, e como continuar. **Atualizado: 07/12/2026.**
 
 ---
 
@@ -124,6 +124,9 @@
   **já aplicada** no Supabase (pelo conector). Tema claro removido.
 - **Dependências de segurança (2026-12-07): mesclado na `main` e enviado ao GitHub em 2026-12-07**
   (ver 3.26). `npm audit` caiu de 22 para 4 itens; os críticos sumiram. Decisão sua pendente: Zod 4.
+- **Onda 23 (07/12/2026): implementada no branch `onda23-areas-imersivas` (base `607f2e1`), ainda SEM merge na `main` e sem push.**
+  Calendário, Tarefas, Senhas, Sugestões, Perfil e telas de entrada no padrão imersivo do Dashboard (ver 3.27). Sem
+  migração. Falta a revisão final do branch e o OK do dono para o merge.
 
 ## 3. Histórico do que já foi entregue
 ### 3.1 Base + Melhorias v2/v3 (specs/planos `2026-07-02-melhorias-v2*` e `2026-07-03-melhorias-v3*`)
@@ -1168,12 +1171,28 @@ visível ao usuário.
 
 - Ajuste pós-entrega (2026-12-07, aprovado pelo dono): padrão do fundo agora é **escurecer 60% e desfoque 3px** (vale para usuário novo e para quem nunca mexeu, `appearance = '{}'`; quem salvou valores mantém). **Saiu a opção "Automático pela hora"**: campo `auto` removido do schema (um `auto: true` antigo no banco é ignorado e vale o preset salvo), `autoPreset` e a lógica de hora do `BackgroundLayer` removidos. Spec seção 9.
 
+### 3.27 Onda 23: áreas no padrão imersivo (branch `onda23-areas-imersivas`, sem merge)
+- Plano `docs/superpowers/plans/2026-12-07-onda23-areas-imersivas.md`, spec `docs/superpowers/specs/2026-12-07-onda23-areas-imersivas-design.md`. Base `607f2e1`, 8 commits de `a281b34` a `35ece79` (mais este de docs). `npm run build` limpo em cada task.
+- Peças novas em `src/components/immersive/` (import por `index.ts`): `PageHero`, `HeroAction` (`HERO_GLASS`, `HERO_SOLID`), `StatStrip`/`StatCard`, `GlassCard`/`CardLink`, `PillTabs`, `ListRow` (`ROW`), `DateTile`, `GlassEmpty`, `GlassError`, `SearchField` (`GLASS_FIELD`). O Dashboard passou a usá-las.
+- **Tarefas:** resumo (`src/lib/tasks/summary.ts`), cards de resumo e filtro de atrasadas por clique.
+- **Calendário:** resumo da semana e Próximo evento (`src/lib/calendar/summary.ts`), cores do número do dia na grade, botão Mês atual.
+- **Exceção de consulta do Calendário:** o resumo reaproveita `getEventsForMonth` para o mês atual ou o seguinte (`isUpcoming`, fix `8371d9b`: mês seguinte também quando não resta evento por vir hoje).
+- **Senhas:** visual imersivo com resumo (cofre, sem senha guardada); `vault-lock` restilizado.
+- **Sugestões** e **Admin de sugestões:** visual imersivo com resumo.
+- **Perfil:** seções em cards de vidro e topo imersivo. Além do plano, também trocou classes de tema claro em `avatar-picker`, `google-identity` e `notifications-setup`.
+- **Telas de entrada:** foto Lago e card de vidro em login, cadastro, recuperar e redefinir senha. Além do plano, `google-button` também foi restilizado.
+- **Fora da onda:** Finanças e os modais (`EventModal`, popups do Calendário e outros ainda com classes de tema claro). Sem migração.
+- **Conferido no navegador:** Dashboard, Tarefas (resumo 7/0/2/0, filtro por clique), Calendário (0/0/8/Rematrícula, igual em `?m=1`), Senhas (11/3/0), `/sugestoes`, Perfil, `/recuperar-senha` e `/cadastro`.
+- **Não conferido no navegador:** `/admin/sugestoes` (a conta do dono não é admin, redireciona) e `/login` e `/redefinir-senha` (o dono estava logado).
+- **Para o dono:** a lista de Senhas mostra as notas de cada senha em texto aberto (já era assim antes da onda); a entrada "Criptografia de Senhas" tem uma chave na nota. Vale mover o conteúdo sensível para o campo de senha.
+- **Pendências menores:** anel de foco duplo no `new-password-form` (`Input` ainda tem `focus:ring-primary` junto do `GLASS_FIELD`, vale para `/redefinir-senha`); ícone `KeyRound` repetido no resumo de Senhas; Próximo evento só olha o mês atual e o seguinte; `cn(GLASS_FIELD,'h-auto focus:ring-0')` repetido 9x.
+
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 
 > **Roteiro combinado com o dono em 2026-12-07 (só começa quando ele mandar seguir):**
 > - **Redesign das demais áreas no padrão do Dashboard da Onda 22** (o dono gostou muito do Dashboard:
->   relógio e saudação, cards de vidro sobre a foto, KPIs sem gráfico). Ordem: Calendário, Tarefas, Senhas,
->   Sugestões, Perfil e telas de login; **Finanças por último**.
+>   relógio e saudação, cards de vidro sobre a foto, KPIs sem gráfico). **Feito na Onda 23** (Calendário, Tarefas,
+>   Senhas, Sugestões, Perfil e telas de login, ver 3.27, aguardando merge). **Só Finanças continua pendente.**
 > - **Finanças é um projeto à parte, não só visual.** Antes de desenhar: pesquisar outros apps e sites de
 >   finanças para ver como funcionam e qual a lógica deles; montar primeiro alguns exemplos de design já
 >   funcionando com base nessas inspirações; só depois seguir com a implementação. Vai ter bastante
