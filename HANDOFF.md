@@ -111,7 +111,7 @@
   Recomendação: não classificar pagamento de fatura numa categoria com limite mensal, senão o
   limite estoura sozinho pela dupla contagem. A animação do leque de cartões segue sem resolver
   (ver 3.22).
-- **Onda 21 (2026-08-18): COMPLETA na `main`, sem push** — horário opcional e lembrete na
+- **Onda 21 (2026-08-18): COMPLETA na `main`, enviada ao GitHub em 2026-12-07** — horário opcional e lembrete na
   tarefa, e modal de detalhe ao clicar (ver 3.24). Seis commits, de `be493a2` a `ab93b38`,
   `npm run build` limpo em cada um. **Duas pendências suas:** (a) rodar a migração
   `20260701000020_task_time_reminder.sql` no SQL Editor, sem a qual hora e lembrete não são
@@ -119,7 +119,7 @@
   e (b) conferir as telas logado, que aqui não dá (o app exige login do Supabase). Efeito
   esperado e combinado: **as tarefas antigas pararam de receber o push das 08:00**, porque
   lembrete agora só existe com horário definido.
-- **Onda 22 (2026-12-07): COMPLETA na `main` (merge em 2026-12-07), sem push**: fundo imersivo (foto ou cor) no app inteiro,
+- **Onda 22 (2026-12-07): COMPLETA na `main` (merge e push em 2026-12-07)**: fundo imersivo (foto ou cor) no app inteiro,
   menu e tab bar de vidro, Dashboard novo, seção "Aparência" no Perfil. Migração `20260701000021_appearance.sql`
   **já aplicada** no Supabase (pelo conector). Tema claro removido.
 
