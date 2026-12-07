@@ -37,15 +37,15 @@ export function QuickActions({ onClose }: { onClose: () => void }) {
         <Drawer.Content
           aria-describedby={undefined}
           data-testid="quick-actions"
-          className="fixed inset-x-0 bottom-0 z-[100] rounded-t-3xl border-t border-border bg-popover p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] shadow-2xl outline-none"
+          className="fixed inset-x-0 bottom-0 z-[100] rounded-t-3xl imm-glass-strong text-white p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] shadow-2xl outline-none"
         >
-          <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-border" />
+          <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/30" />
           <div className="mb-2 flex items-center justify-between">
-            <Drawer.Title className="text-sm font-semibold">Criar</Drawer.Title>
+            <Drawer.Title className="font-display text-lg font-bold tracking-tight">Criar</Drawer.Title>
             <button
               onClick={() => setOpen(false)}
               aria-label="Fechar"
-              className="rounded-lg p-2 text-muted-foreground hover:bg-accent"
+              className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-white/10 text-white/80 hover:bg-white/20 hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -60,9 +60,9 @@ export function QuickActions({ onClose }: { onClose: () => void }) {
                       onClose();
                       router.push(a.href);
                     }}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium hover:bg-accent"
+                    className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium hover:bg-white/10"
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/12 text-white">
                       <Icon className="h-4 w-4" />
                     </span>
                     {a.label}

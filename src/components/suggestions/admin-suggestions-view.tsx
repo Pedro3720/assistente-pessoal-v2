@@ -6,7 +6,7 @@ import Image from "next/image";
 import { Trash2, Check, RotateCcw, Mail, Lightbulb } from "lucide-react";
 import { toast } from "sonner";
 import { adminSetSuggestionStatus, adminDeleteSuggestion } from "@/lib/actions/suggestion";
-import { GlassCard, GlassEmpty, PillTabs, ROW } from "@/components/immersive";
+import { GlassCard, GlassEmpty, PillTabs, ROW, useConfirm } from "@/components/immersive";
 import { cn } from "@/lib/utils";
 import { formatDateBR } from "@/lib/dates";
 import type { SuggestionWithAuthor } from "@/types/suggestion";
@@ -19,6 +19,7 @@ function imagesOf(s: SuggestionWithAuthor): string[] {
 
 export function AdminSuggestionsView({ suggestions }: { suggestions: SuggestionWithAuthor[] }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [filter, setFilter] = useState<"todas" | "aberto" | "feito">("todas");
 
   const shown = suggestions.filter((s) => filter === "todas" || s.status === filter);
@@ -33,7 +34,7 @@ export function AdminSuggestionsView({ suggestions }: { suggestions: SuggestionW
   }
 
   async function remove(id: number) {
-    if (!confirm("Excluir esta sugestão do usuário?")) return;
+    if (!(await confirm({ title: "Excluir esta sugestão do usuário?" }))) return;
     try {
       await adminDeleteSuggestion(id);
       router.refresh();
