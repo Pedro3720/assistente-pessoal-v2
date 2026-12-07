@@ -10,6 +10,7 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { cn } from "@/lib/utils";
 import { HERO_GLASS, HERO_SOLID } from "./hero-action";
+import { isConfirmOpen } from "./confirm-dialog";
 
 type Props = {
   title: string;
@@ -59,7 +60,7 @@ function DesktopSheet({ title, onClose, children, footer, size = "md", backdrop 
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeRef.current();
+      if (e.key === "Escape" && !isConfirmOpen()) closeRef.current();
     };
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
@@ -107,6 +108,11 @@ function DesktopSheet({ title, onClose, children, footer, size = "md", backdrop 
   );
 }
 
+function guardConfirm(e: Event) {
+  const t = (e as CustomEvent<{ originalEvent?: Event }>).detail?.originalEvent?.target ?? e.target;
+  if (isConfirmOpen() || (t instanceof Element && t.closest("[data-zenite-confirm]"))) e.preventDefault();
+}
+
 function MobileSheet({ title, onClose, children, footer, backdrop = "default" }: Props) {
   const [open, setOpen] = useState(true);
   return (
@@ -121,6 +127,11 @@ function MobileSheet({ title, onClose, children, footer, backdrop = "default" }:
         <Drawer.Overlay className={cn("fixed inset-0 z-[100]", OVERLAY[backdrop])} />
         <Drawer.Content
           aria-describedby={undefined}
+          onEscapeKeyDown={(e) => {
+            if (isConfirmOpen()) e.preventDefault();
+          }}
+          onPointerDownOutside={guardConfirm}
+          onInteractOutside={guardConfirm}
           className="imm-glass-strong fixed inset-x-0 bottom-0 z-[100] flex max-h-[92dvh] flex-col rounded-t-3xl text-white shadow-2xl outline-none"
         >
           <div className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-white/30" />
