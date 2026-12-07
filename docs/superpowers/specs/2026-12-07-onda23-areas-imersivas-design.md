@@ -60,7 +60,10 @@ Dashboard já faz.
 
 ## 5. Área por área
 
-Os números vêm dos dados que cada página já carrega; nenhuma consulta nova. Em todas, o botão branco é a
+Os números vêm dos dados que cada página já carrega; nenhuma consulta nova. Exceção no Calendário: a página só
+carrega o mês aberto, então o resumo (que vale sempre para agora) reaproveita a mesma `getEventsForMonth` para o
+mês atual quando outro mês está aberto, e para o mês seguinte quando a semana vira o mês ou não há próximo
+evento no mês atual. Em todas, o botão branco é a
 ação principal e o atalho Fundo aparece junto das ações.
 
 ### 5.1 Calendário (`/calendario`, `calendar-view.tsx`)
@@ -96,7 +99,8 @@ ação principal e o atalho Fundo aparece junto das ações.
 
 ### 5.5 Perfil (`/perfil`)
 - Topo: "Perfil"; estado com o nome e o e-mail. Sem resumo.
-- Corpo: `GlassCard` para Dados, Foto, Conta Google e Aparência (o `AppearancePicker` não muda).
+- Corpo: um `GlassCard` por seção que já existe: Dados (nome, telefone e foto), Aparência (o `AppearancePicker`
+  não muda), Trocar senha, Conta Google (só com o login Google ligado) e Notificações.
 
 ### 5.6 Telas de entrada (login, cadastro, recuperar senha, redefinir senha)
 - Fundo: foto Lago com escurecer 60% e desfoque 3px, usando o mesmo `resolveBackground`/visual do
@@ -112,7 +116,8 @@ ação principal e o atalho Fundo aparece junto das ações.
 ## 6. Erros e casos vazios
 
 - Erro ao carregar: `GlassError` no lugar da caixa amarela clara (Tarefas e as demais que tiverem).
-- Lista vazia: `GlassEmpty` com botão para criar o primeiro item.
+- Lista vazia: `GlassEmpty` com botão para criar o primeiro item. Os arquivos `.lottie` não existem em
+  `public/lottie`, então aparece só a frase e o botão (o `EmptyState` já faz isso sozinho).
 - Resumo sem dados: mostra 0, nunca some.
 
 ## 7. Ordem de implementação e conferência
