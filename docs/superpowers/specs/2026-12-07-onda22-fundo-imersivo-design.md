@@ -144,7 +144,7 @@ sem a camada de escurecer.
 | `src/lib/appearance/schema.ts` | Zod, tipos, padrões, listas de fotos e cores |
 | `src/lib/appearance/resolve.ts` | Função pura `resolveBackground(prefs, hora)`: devolve `{ kind: "image", src }` ou `{ kind: "color", css }` |
 | `src/lib/data/profile.ts` | `getProfile()` passa a trazer `appearance` já validado |
-| `src/app/(app)/perfil/appearance-actions.ts` | Server Actions `updateAppearance(prefs)` e `uploadBackground(formData)`, com sessão conferida, Zod e `revalidatePath("/", "layout")` |
+| `src/lib/actions/appearance.ts` | Server Actions `updateAppearance(prefs)` e `uploadBackground(formData)`, com sessão conferida (`requireUser`) e Zod, no padrão das outras actions do projeto |
 | `src/components/appearance/appearance-provider.tsx` | Contexto cliente com as preferências salvas e a prévia ao vivo. Mudanças aplicam na hora e salvam 500ms depois da última mexida |
 | `src/components/appearance/background-layer.tsx` | Camada fixa atrás de tudo: foto (ou cor), escurecer e desfoque. Cor de base `#0B0F17` enquanto a foto carrega |
 | `src/components/appearance/appearance-picker.tsx` | O seletor: Foto ou Cor, 6 fotos mais "Sua foto", 11 cores mais seletor livre, "Automático pela hora", Escurecer e Desfoque |
