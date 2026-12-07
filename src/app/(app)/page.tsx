@@ -1,6 +1,6 @@
 import { Link } from "next-view-transitions";
 import {
-  Wallet, Calendar, ListChecks, CreditCard, ArrowRight, Plus, TrendingUp, TrendingDown,
+  Wallet, Calendar, ListChecks, CreditCard, Plus, TrendingUp, TrendingDown,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getDashboardData, type DashboardData } from "@/lib/data/dashboard";
@@ -10,17 +10,9 @@ import { formatSPClock, formatSPLongDate, spHour } from "@/lib/clock";
 import { PRIORITY_META } from "@/lib/tasks/constants";
 import { Reveal } from "@/components/effects/reveal";
 import { AnimatedNumber } from "@/components/effects/animated-number";
-import { Pressable } from "@/components/effects/pressable";
-import { EmptyState } from "@/components/effects/empty-state";
+import { HeroAction, StatStrip, StatCard, GlassCard, CardLink, ListRow, DateTile, GlassEmpty, GlassError, weekdayShort } from "@/components/immersive";
 import { LiveClock } from "@/components/dashboard/live-clock";
 import { BackgroundButton } from "@/components/appearance/background-button";
-
-const WD = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-
-function weekdayOf(date: string): string {
-  const [y, m, d] = date.split("-").map(Number);
-  return WD[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
-}
 
 function nextDay(date: string): string {
   const [y, m, d] = date.split("-").map(Number);
@@ -86,12 +78,8 @@ export default async function Dashboard() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2 [text-shadow:none]">
-            <Link href="/calendario" className="inline-flex h-10 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 text-sm font-medium backdrop-blur-md hover:bg-white/20">
-              <Plus className="h-4 w-4" /> Evento
-            </Link>
-            <Link href="/tarefas" className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-[#0B1220] hover:bg-white/90">
-              <Plus className="h-4 w-4" /> Nova tarefa
-            </Link>
+            <HeroAction href="/calendario" icon={Plus}>Evento</HeroAction>
+            <HeroAction href="/tarefas" icon={Plus} variant="solid">Nova tarefa</HeroAction>
             <BackgroundButton />
           </div>
         </div>
@@ -108,7 +96,7 @@ export default async function Dashboard() {
                 aria-current={d.isToday ? "date" : undefined}
                 className="flex flex-col items-center gap-1.5 rounded-2xl py-2 text-center transition-colors hover:bg-white/10"
               >
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-white/60">{weekdayOf(d.date)}</span>
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-white/60">{weekdayShort(d.date)}</span>
                 <span className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold ${d.isToday ? "bg-white text-[#0B1220]" : "text-white"}`}>
                   {d.day}
                 </span>
@@ -120,60 +108,29 @@ export default async function Dashboard() {
       </Reveal>
 
       {/* indicadores, só valores */}
-      <Reveal stagger y={0} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {stats.map((s) => {
-          const Icon = s.icon;
-          return (
-            <Pressable key={s.label} hoverScale={1}>
-              <Link href={s.href} className="imm-glass flex h-full flex-col gap-4 rounded-3xl p-4 md:p-5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/12">
-                  <Icon className="h-4 w-4 text-white" strokeWidth={1.8} />
-                </span>
-                <div>
-                  <AnimatedNumber
-                    value={s.value}
-                    currency={s.currency}
-                    className={`block text-xl font-semibold leading-none tracking-tight md:text-2xl ${s.tone}`}
-                  />
-                  <p className="mt-1.5 text-xs text-white/65">{s.label}</p>
-                </div>
-              </Link>
-            </Pressable>
-          );
-        })}
-      </Reveal>
+      <StatStrip>
+        {stats.map((s) => (
+          <StatCard key={s.label} icon={s.icon} label={s.label} value={s.value} currency={s.currency} href={s.href} tone={s.tone} />
+        ))}
+      </StatStrip>
 
       <Reveal stagger className="grid grid-cols-1 gap-5 lg:grid-cols-5">
         {/* próximos eventos */}
-        <div className="imm-glass overflow-hidden rounded-3xl lg:col-span-3">
-          <div className="flex items-center justify-between px-5 pb-2 pt-5">
-            <h2 className={TITLE} style={{ fontFamily: "var(--font-display)" }}>Próximos eventos</h2>
-            <Link href="/calendario" className="flex items-center gap-1 text-xs text-white/60 hover:text-white">
-              Ver todos <ArrowRight className="h-3 w-3" />
-            </Link>
-          </div>
-          <div className="space-y-1 px-3 pb-3">
-            {data.upcoming.length === 0 ? (
-              <EmptyState lottie="/lottie/empty-events.lottie" className="px-6 py-10">
-                <p className="text-center text-sm text-white/70">Nenhum evento próximo.</p>
-              </EmptyState>
-            ) : (
-              data.upcoming.map((o) => (
-                <div key={o.key} className="flex items-center gap-3 rounded-2xl px-2 py-2.5">
-                  <div className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl bg-white/12 leading-none">
-                    <span className="text-[9px] font-semibold uppercase text-white/60">{weekdayOf(o.date)}</span>
-                    <span className="mt-0.5 text-base font-bold">{Number(o.date.split("-")[2])}</span>
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{o.event.title}</p>
-                    <p className="mt-0.5 text-xs text-white/60">{dayLabel(o.date)} · {o.time}</p>
-                  </div>
-                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: o.event.color }} />
-                </div>
-              ))
-            )}
-          </div>
-        </div>
+        <GlassCard title="Próximos eventos" headerRight={<CardLink href="/calendario">Ver todos</CardLink>} body="list" className="lg:col-span-3">
+          {data.upcoming.length === 0 ? (
+            <GlassEmpty lottie="/lottie/empty-events.lottie" text="Nenhum evento próximo." />
+          ) : (
+            data.upcoming.map((o) => (
+              <ListRow
+                key={o.key}
+                leading={<DateTile date={o.date} />}
+                title={o.event.title}
+                meta={`${dayLabel(o.date)} · ${o.time}`}
+                trailing={<span className="h-2 w-2 rounded-full" style={{ backgroundColor: o.event.color }} />}
+              />
+            ))
+          )}
+        </GlassCard>
 
         {/* finanças do mês */}
         <div className="imm-glass flex flex-col rounded-3xl p-5 lg:col-span-2">
@@ -220,23 +177,14 @@ export default async function Dashboard() {
 
       {/* tarefas */}
       <Reveal>
-        <div className="imm-glass overflow-hidden rounded-3xl">
-          <div className="flex items-center justify-between px-5 pb-2 pt-5">
-            <h2 className={TITLE} style={{ fontFamily: "var(--font-display)" }}>Tarefas pendentes</h2>
-            <Link href="/tarefas" className="flex items-center gap-1 text-xs text-white/60 hover:text-white">
-              Ver todas <ArrowRight className="h-3 w-3" />
-            </Link>
-          </div>
-          <div className="space-y-1 px-3 pb-3">
+        <GlassCard title="Tarefas pendentes" headerRight={<CardLink href="/tarefas">Ver todas</CardLink>} body="list">
             {data.topTasks.length === 0 ? (
-              <EmptyState lottie="/lottie/empty-tasks.lottie" className="px-6 py-10">
-                <p className="text-center text-sm text-white/70">Nada pendente por aqui.</p>
-              </EmptyState>
+              <GlassEmpty lottie="/lottie/empty-tasks.lottie" text="Nada pendente por aqui." />
             ) : (
               data.topTasks.map((t) => {
                 const overdue = t.due_on && t.due_on < data.today;
                 return (
-                  <Link key={t.id} href="/tarefas" className="flex items-center gap-3 rounded-2xl px-2 py-2.5 hover:bg-white/8">
+                  <Link key={t.id} href="/tarefas" className="flex items-center gap-3 rounded-2xl px-2 py-2.5 hover:bg-white/10">
                     <span className="h-5 w-5 shrink-0 rounded-full border-2" style={{ borderColor: PRIORITY_META[t.priority].dot }} />
                     <p className="min-w-0 flex-1 truncate text-sm font-medium">{t.title}</p>
                     {t.category && (
@@ -258,8 +206,7 @@ export default async function Dashboard() {
                 );
               })
             )}
-          </div>
-        </div>
+        </GlassCard>
       </Reveal>
     </div>
   );
@@ -267,18 +214,9 @@ export default async function Dashboard() {
 
 function DashboardError({ message }: { message: string }) {
   return (
-    <div className="mx-auto max-w-3xl text-white">
-      <h1 className="text-3xl md:text-4xl font-extrabold leading-none tracking-tighter" style={{ fontFamily: "var(--font-display)" }}>
-        Seu painel
-      </h1>
-      <div className="imm-glass mt-6 rounded-3xl p-6 text-sm">
-        <p className="font-semibold">Não foi possível montar o painel.</p>
-        <p className="mt-1 font-mono text-xs opacity-80">{message}</p>
-        <p className="mt-3 text-white/80">
-          O painel lê as tabelas de Finanças, Calendário e Tarefas. Verifique se as três migrações
-          já foram rodadas no SQL Editor do Supabase.
-        </p>
-      </div>
-    </div>
+    <GlassError title="Seu painel" heading="Não foi possível montar o painel." message={message}>
+      O painel lê as tabelas de Finanças, Calendário e Tarefas. Verifique se as três migrações já foram rodadas no
+      SQL Editor do Supabase.
+    </GlassError>
   );
 }
