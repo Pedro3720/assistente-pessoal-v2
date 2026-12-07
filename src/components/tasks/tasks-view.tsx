@@ -164,7 +164,7 @@ export function TasksView({ tasks, categories }: { tasks: Task[]; categories: Ta
       <div className="space-y-2">
         <PillTabs
           label="Situação"
-          value={filter === "overdue" ? "all" : filter}
+          value={filter}
           onChange={(v) => setFilter(v)}
           items={FILTERS.map((f) => ({ value: f.value, label: f.label, count: counts[f.value as keyof typeof counts] }))}
         />

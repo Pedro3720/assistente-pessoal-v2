@@ -18,22 +18,22 @@ export function CadastroForm({ error }: { error?: string }) {
 
       <div className="space-y-1.5">
         <label htmlFor="display_name" className="text-sm font-medium text-white/85">Como o assistente vai te chamar</label>
-        <Input id="display_name" name="display_name" placeholder="Seu nome" className={cn(GLASS_FIELD, "h-auto focus:ring-0")} required />
+        <Input id="display_name" name="display_name" placeholder="Seu nome" className={GLASS_FIELD} required />
       </div>
 
       <div className="space-y-1.5">
         <label htmlFor="email" className="text-sm font-medium text-white/85">E-mail</label>
-        <Input id="email" name="email" type="email" autoComplete="email" placeholder="voce@exemplo.com" className={cn(GLASS_FIELD, "h-auto focus:ring-0")} required />
+        <Input id="email" name="email" type="email" autoComplete="email" placeholder="voce@exemplo.com" className={GLASS_FIELD} required />
       </div>
 
       <div className="space-y-1.5">
         <label htmlFor="password" className="text-sm font-medium text-white/85">Senha</label>
-        <Input id="password" name="password" type="password" autoComplete="new-password" placeholder="••••••••" className={cn(GLASS_FIELD, "h-auto focus:ring-0")} required />
+        <Input id="password" name="password" type="password" autoComplete="new-password" placeholder="••••••••" className={GLASS_FIELD} required />
       </div>
 
       <div className="space-y-1.5">
         <label htmlFor="phone" className="text-sm font-medium text-white/85">Telefone (opcional)</label>
-        <Input id="phone" name="phone" placeholder="(00) 00000-0000" className={cn(GLASS_FIELD, "h-auto focus:ring-0")} />
+        <Input id="phone" name="phone" placeholder="(00) 00000-0000" className={GLASS_FIELD} />
       </div>
 
       <div className="space-y-1.5">

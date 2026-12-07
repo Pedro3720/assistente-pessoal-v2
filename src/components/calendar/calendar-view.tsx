@@ -155,7 +155,7 @@ export function CalendarView({
         />
       </StatStrip>
 
-      <SearchField value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Pesquisar eventos..." />
+      <SearchField value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Pesquisar eventos..." aria-label="Pesquisar eventos" />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
         <GlassCard
@@ -287,6 +287,7 @@ export function CalendarView({
                   title={o.event.title}
                   meta={<>{o.time}{o.event.repeat !== "none" && <span className="ml-1 uppercase opacity-70">· {repeatLabel(o.event.repeat)}</span>}</>}
                   trailing={<span className="h-2 w-2 rounded-full" style={{ backgroundColor: o.event.color }} />}
+                  trailingInteractive={false}
                 />
               ))}
             </div>

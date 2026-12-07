@@ -12,6 +12,7 @@ export function ListRow({
   title,
   meta,
   trailing,
+  trailingInteractive = true,
   onClick,
   href,
   className,
@@ -20,6 +21,7 @@ export function ListRow({
   title: ReactNode;
   meta?: ReactNode;
   trailing?: ReactNode;
+  trailingInteractive?: boolean;
   onClick?: () => void;
   href?: string;
   className?: string;
@@ -32,7 +34,7 @@ export function ListRow({
         {meta && <div className="mt-0.5 text-xs text-white/60">{meta}</div>}
       </div>
       {trailing && (
-        <div className="flex shrink-0 items-center gap-1" onClick={(e) => e.stopPropagation()}>
+        <div className="flex shrink-0 items-center gap-1" onClick={trailingInteractive ? (e) => e.stopPropagation() : undefined}>
           {trailing}
         </div>
       )}

@@ -175,7 +175,7 @@ export function PasswordsView({ passwords }: { passwords: PasswordItem[] }) {
             <StatCard icon={Globe} label="Com site" value={withUrl} />
             <StatCard icon={KeyRound} label="Sem senha guardada" value={noSecret} tone={noSecret > 0 ? "text-amber-300" : "text-white"} />
           </StatStrip>
-          <SearchField value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Pesquisar por título, usuário ou site..." />
+          <SearchField value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Pesquisar por título, usuário ou site..." aria-label="Pesquisar por título, usuário ou site" />
 
           <GlassCard body="list">
             {shown.length === 0 ? (

@@ -39,7 +39,7 @@ export default async function RecuperarSenhaPage({
           <form className="mt-6 space-y-4">
             <div className="space-y-1.5">
               <label htmlFor="email" className="text-sm font-medium text-white/85">E-mail</label>
-              <Input id="email" name="email" type="email" autoComplete="email" placeholder="voce@exemplo.com" className={cn(GLASS_FIELD, "h-auto focus:ring-0")} required />
+              <Input id="email" name="email" type="email" autoComplete="email" placeholder="voce@exemplo.com" className={GLASS_FIELD} required />
             </div>
             <button
               formAction={requestPasswordReset}

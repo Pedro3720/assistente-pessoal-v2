@@ -66,7 +66,7 @@ export function VaultLock({
           </p>
           <button
             onClick={disable}
-            className="text-xs font-medium text-red-500 underline underline-offset-2"
+            className="text-xs font-medium text-red-300 underline underline-offset-2"
           >
             Desativar proteção
           </button>
