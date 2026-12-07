@@ -163,6 +163,14 @@ main h1 + p {
     border: 1px solid rgb(255 255 255 / 0.14);
   }
 
+  /* Onda 24: vidro das janelas (mais opaco para leitura de formulário). */
+  .imm-glass-strong {
+    background: rgb(12 16 26 / 0.78);
+    backdrop-filter: blur(28px) saturate(150%);
+    -webkit-backdrop-filter: blur(28px) saturate(150%);
+    border: 1px solid rgb(255 255 255 / 0.14);
+  }
+
   /* Onda 18: profundidade por clareamento de fundo, sem deslocamento nem halo. */
   .card-glow {
     transition:

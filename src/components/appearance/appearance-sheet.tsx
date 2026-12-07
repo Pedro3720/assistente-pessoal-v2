@@ -1,12 +1,12 @@
 "use client";
 
-import { Modal } from "@/components/ui/modal";
+import { GlassSheet } from "@/components/immersive";
 import { AppearancePicker } from "./appearance-picker";
 
 export function AppearanceSheet({ onClose }: { onClose: () => void }) {
   return (
-    <Modal title="Fundo" onClose={onClose} backdrop="light">
+    <GlassSheet title="Fundo" onClose={onClose} backdrop="light">
       <AppearancePicker />
-    </Modal>
+    </GlassSheet>
   );
 }
