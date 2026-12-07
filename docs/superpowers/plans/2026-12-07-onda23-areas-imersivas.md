@@ -12,7 +12,7 @@ Spec: `docs/superpowers/specs/2026-12-07-onda23-areas-imersivas-design.md`.
 
 ## Global Constraints
 
-- Texto visível ao usuário em português, **sem travessão (U+2014) nem meia-risca (U+2013)**. Antes de cada commit: `rg "—|–" src` não pode mostrar texto de UI novo.
+- Texto visível ao usuário em português, **sem travessão (U+2014) nem meia-risca (U+2013)**. Antes de cada commit: `rg "\x{2014}|\x{2013}" src` não pode mostrar texto de UI novo.
 - **Não tocar**: `src/app/(app)/financas/**`, `src/components/finance/**`, `src/components/ui/modal.tsx`, e as peças `src/components/ui/{panel-header,segmented,data-table,meter}.tsx`.
 - **Nenhuma função muda**: criar, editar, excluir, filtrar, arrastar, revelar e copiar senha, cofre com Face ID, importação do Google e envio de sugestão continuam iguais.
 - Sem migração e sem consulta nova ao banco (exceção do Calendário descrita na Task 3).
@@ -504,7 +504,7 @@ export { SearchField, GLASS_FIELD } from "./search-field";
 
 Trocas exatas (o resto do arquivo fica igual):
 
-1. Imports: remover `Reveal`? Não, ele continua no topo e na semana. Remover os imports de `AnimatedNumber`? Não, continua em Finanças do mês. Remover `Pressable`, `EmptyState` e `ArrowRight` (passam a vir das peças) e acrescentar:
+1. Imports: `Reveal` e `AnimatedNumber` continuam (topo, semana e Finanças do mês). Remover `Pressable`, `EmptyState` e `ArrowRight` (passam a vir das peças) e acrescentar:
 ```tsx
 import { HeroAction, StatStrip, StatCard, GlassCard, CardLink, ListRow, DateTile, GlassEmpty, GlassError, weekdayShort } from "@/components/immersive";
 ```
@@ -687,7 +687,7 @@ function TasksLoadError({ message }: { message: string }) {
 
 - [ ] **Step 6: Build e commit**
 
-Run: `npm run build` → sem erro. Depois `rg "—|–" src/components/tasks src/lib/tasks "src/app/(app)/tarefas"` sem texto de UI.
+Run: `npm run build` → sem erro. Depois `rg "\x{2014}|\x{2013}" src/components/tasks src/lib/tasks "src/app/(app)/tarefas"` sem texto de UI.
 
 ```bash
 git add src/lib/tasks/summary.ts src/components/tasks/tasks-view.tsx "src/app/(app)/tarefas/page.tsx"
@@ -983,7 +983,7 @@ export default async function SugestoesPage() {
 - [ ] **Step 2: `suggestions-view.tsx`**
 
 - Raiz `div.max-w-3xl space-y-6` vira `div.space-y-5`.
-- O `form#sugg-form` deixa de ter a classe `glass ...`; fica `className="space-y-4"` dentro de `<GlassCard title="Nova sugestão">` (o `id="sugg-form"` vai para o `GlassCard`? Não: mantenha o `id` no `form` e acrescente `scroll-mt-24` à classe dele).
+- O `form#sugg-form` deixa de ter a classe `glass ...` e fica com `className="scroll-mt-24 space-y-4"` (o `id` continua no `form`, é o alvo do botão "Nova sugestão"), dentro de `<GlassCard title="Nova sugestão">`.
 - `Input` do título: `className={GLASS_FIELD}`; `textarea`: `className={GLASS_FIELD}`; labels `text-white/85`.
 - "Anexar prints": `className={cn(HERO_GLASS, "w-fit cursor-pointer")}`. Botão enviar: `className={HERO_SOLID}`.
 - Lista: `<GlassCard title="Registradas" body="list">`; vazio `<GlassEmpty lottie="/lottie/empty-suggestions.lottie" text="Nenhuma sugestão ainda." />`.
