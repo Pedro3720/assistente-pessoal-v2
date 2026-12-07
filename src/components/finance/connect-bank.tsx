@@ -3,7 +3,6 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useTheme } from "next-themes";
 import { Link2, Lock, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Modal } from "@/components/ui/modal";
@@ -27,7 +26,6 @@ type Etapa = "fechado" | "consentimento" | "widget";
  */
 export function ConnectBank() {
   const router = useRouter();
-  const { resolvedTheme } = useTheme();
   const [etapa, setEtapa] = useState<Etapa>("fechado");
   const [token, setToken] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(false);
@@ -131,7 +129,7 @@ export function ConnectBank() {
           connectToken={token}
           includeSandbox={process.env.NODE_ENV !== "production"}
           language="pt"
-          theme={resolvedTheme === "light" ? "light" : "dark"}
+          theme="dark"
           onSuccess={(dados: { item: { id: string } }) => aoConectar(dados.item.id)}
           onError={() => {
             toast.error("Não foi possível concluir a conexão.");
