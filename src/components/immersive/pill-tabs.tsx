@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
 export type Pill<T> = { value: T; label: string; count?: number; color?: string };
@@ -16,8 +17,20 @@ export function PillTabs<T extends string | number | null>({
   onChange: (v: T) => void;
   label: string;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  // No celular a fileira rola para o lado: traz a pílula ativa para a vista (só na horizontal).
+  useEffect(() => {
+    const box = ref.current;
+    const active = box?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!box || !active || box.scrollWidth <= box.clientWidth) return;
+    const left = active.offsetLeft - box.offsetLeft;
+    if (left < box.scrollLeft || left + active.offsetWidth > box.scrollLeft + box.clientWidth) {
+      box.scrollTo({ left: Math.max(0, left - 16) });
+    }
+  }, [value]);
   return (
     <div
+      ref={ref}
       role="group"
       aria-label={label}
       className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] md:flex-wrap md:overflow-visible"
