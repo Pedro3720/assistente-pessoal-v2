@@ -4,9 +4,9 @@ import { brDate, isoDate, parseBRL, textBetween } from "./text";
 const SHORT_DATE = /^(\d{2})\/(\d{2})$/;
 const CARD = /^\d{4} XXXX XXXX (\d{4})$/;
 
-/** Separa "kk/nn" do fim da descrição, mesmo grudado ("RIO G01/02"). */
+/** Separa "kk/nn" do fim da descrição, mesmo grudado ("RIO G01/02"), mas não no meio de um número ("2012/12"). */
 export function splitTrailingInstallment(desc: string): { description: string; installment: { no: number; total: number } | null } {
-  const m = /\s*(\d{2})\/(\d{2})$/.exec(desc);
+  const m = /\s*(?<![\d/])(\d{2})\/(\d{2})$/.exec(desc);
   if (m) {
     const no = Number(m[1]);
     const total = Number(m[2]);
@@ -55,6 +55,28 @@ export function parseBradescoCartao(lines: PdfLine[]): ParsedStatement {
   }
 
   const [dy, dm] = dueDate ? dueDate.split("-").map(Number) : [new Date().getFullYear(), 12];
+  const dueIdx = dy * 12 + dm;
+
+  /**
+   * Ano da data "dd/mm". A fatura não traz o ano, e a parcela k de n mantém a data da compra, que pode
+   * ter mais de um ano. Esperamos a compra perto de (vencimento - k meses) e nunca depois do vencimento.
+   */
+  const yearOf = (month: number, installmentNo: number) => {
+    const target = dueIdx - installmentNo;
+    let best = dy;
+    let bestDist = Infinity;
+    for (let y = dy; y >= dy - 4; y--) {
+      const idx = y * 12 + month;
+      if (idx > dueIdx) continue;
+      const dist = Math.abs(idx - target);
+      if (dist < bestDist) {
+        best = y;
+        bestDist = dist;
+      }
+    }
+    return best;
+  };
+
   const txs: StatementTx[] = [];
   for (const l of lines) {
     const first = l.cells[0];
@@ -65,9 +87,9 @@ export function parseBradescoCartao(lines: PdfLine[]): ParsedStatement {
     const v = parseBRL(valueCell.s)!;
     const day = Number(d[1]);
     const month = Number(d[2]);
-    const year = month > dm ? dy - 1 : dy;
     const raw = textBetween(l, 60, 195);
     const { description, installment } = splitTrailingInstallment(raw);
+    const year = yearOf(month, installment?.no ?? 1);
     txs.push({
       id: `bradesco-cartao-${txs.length}`,
       date: isoDate(year, month, day),

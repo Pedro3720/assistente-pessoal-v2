@@ -59,10 +59,14 @@ export function parseInterCartao(lines: PdfLine[]): ParsedStatement {
     let installment: StatementTx["installment"] = null;
     const p = PARCELA.exec(description);
     if (p) {
-      installment = { no: Number(p[1]), total: Number(p[2]) };
+      const no = Number(p[1]);
+      const total = Number(p[2]);
+      if (total >= 2 && no >= 1 && no <= total) installment = { no, total };
       description = description.replace(PARCELA, "").replace(/\s+/g, " ").trim();
     }
-    const isCredit = /^\+/.test(valueCell.s.trim());
+    // "+ R$" marca crédito; o "+" pode vir no mesmo pedaço do valor ou num pedaço só dele, logo antes.
+    const vi = l.cells.indexOf(valueCell);
+    const isCredit = /^\+/.test(valueCell.s.trim()) || (vi > 0 && l.cells[vi - 1].s.trim() === "+" && l.cells[vi - 1].x >= 360);
     txs.push({
       id: `inter-cartao-${txs.length}`,
       date: isoDate(Number(d[3]), month, Number(d[1])),

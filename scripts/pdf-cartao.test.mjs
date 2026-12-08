@@ -2,7 +2,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseStatementLines, UNKNOWN_FORMAT } from "../src/lib/parsers/pdf/detect.ts";
-import { splitTrailingInstallment } from "../src/lib/parsers/pdf/bradesco-cartao.ts";
+import { parseBradescoCartao, splitTrailingInstallment } from "../src/lib/parsers/pdf/bradesco-cartao.ts";
+import { parseInterCartao } from "../src/lib/parsers/pdf/inter-cartao.ts";
 import { L, BRADESCO_CONTA, INTER_CONTA, BRADESCO_CARTAO, INTER_CARTAO } from "./fixtures/import-fixtures.mjs";
 
 test("fatura Bradesco: ano pelo vencimento, parcela separada e grudada, crédito marcado", () => {
@@ -50,4 +51,31 @@ test("detect escolhe o modelo certo e recusa o desconhecido", () => {
   assert.equal(parseStatementLines(BRADESCO_CARTAO).layout, "bradesco-cartao");
   assert.equal(parseStatementLines(INTER_CARTAO).layout, "inter-cartao");
   assert.throws(() => parseStatementLines(L(1, "Banco Qualquer@10", "Extrato@10")), { message: UNKNOWN_FORMAT });
+});
+
+test("fatura Bradesco: parcela longa volta mais de um ano e número no fim não vira parcela", () => {
+  const st = parseBradescoCartao([
+    ...BRADESCO_CARTAO,
+    ...L(2,
+      "04/01@45 | LOJA LONGA 13/18@67 | JOINVILLE@205 | 50,00@326",
+      "05/01@45 | LOJA 2012/12@67 | JOINVILLE@205 | 10,00@326",
+    ),
+  ]);
+  const [longa, numero] = st.txs.slice(-2);
+  assert.deepEqual([longa.date, longa.installment], ["2026-01-04", { no: 13, total: 18 }]);
+  assert.deepEqual([numero.date, numero.description, numero.installment], ["2027-01-05", "LOJA 2012/12", null]);
+});
+
+test("fatura Inter: + num pedaço separado é crédito e parcela inválida é ignorada", () => {
+  const lines = INTER_CARTAO.map((l) => l);
+  const at = lines.findIndex((l) => l.cells[0]?.s === "Total CARTÃO");
+  lines.splice(at, 0, ...L(3,
+    "12 de nov. 2026@24 | ESTORNO LOJA@77 | -@300 | +@380 | R$ 20,00@392",
+    "13 de nov. 2026@24 | LOJA X@77 | (Parcela 03 de 02)@138 | -@300 | R$ 7,00@392",
+  ));
+  const novos = parseInterCartao(lines).txs.filter((t) => t.date === "2026-11-12" || t.date === "2026-11-13");
+  assert.deepEqual(novos.map((t) => [t.amount, t.description, t.installment]), [
+    [20, "ESTORNO LOJA", null],
+    [-7, "LOJA X", null],
+  ]);
 });
