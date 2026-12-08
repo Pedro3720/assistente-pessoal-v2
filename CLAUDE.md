@@ -116,7 +116,7 @@
 
 Ver `HANDOFF.md` seção 5 ("Regras de ouro") para arquitetura (Server Components leem /
 Server Actions mutam, RLS `own_rows`, datas via `src/lib/dates.ts`, dinheiro via
-`src/lib/money.ts`, modais via `components/ui/modal.tsx`, etc.).
+`src/lib/money.ts`, janelas via `GlassSheet` de `@/components/immersive`, etc.).
 
 - Validação de cada mudança: **`npm run build`** (não há framework de testes) + verificação
   manual no app. A CLI do Supabase é bloqueada nesta máquina: migrações são rodadas
