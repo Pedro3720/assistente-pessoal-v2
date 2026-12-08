@@ -26,6 +26,7 @@
   GSAP + Three.js · lucide-react · sonner · @dnd-kit · sharp (gerar assets) · IBM Plex Mono (números).
 
 ## 2. Estado atual (2026-12-08)
+- **Onda 28 (importação de extrato e fatura em PDF) pronta no branch `onda28-importacao-pdf`**, sem migração, testes 36/36 e build ok. Falta o OK do dono para mesclar e enviar (ver 3.32).
 - **Onda 27 (seletores de vidro e detalhes) mesclada na `main` (fast-forward) e enviada ao GitHub em 08/12/2026**, build ok, sem migração (ver 3.31).
 - **Onda 26 (Zerar Finanças) mesclada na `main` (fast-forward até `b5a6334`) e enviada ao GitHub em 08/12/2026**, build ok,
   migração `0026` já rodada (ver 3.30).
@@ -1271,6 +1272,25 @@ visível ao usuário.
 - **Menores aceitos:** ordem de Tab do painel no PC (no body), `HeroAction` só ícone exige texto como filho, "Sem lembrete" volta a 15 min ao trocar a hora (igual antes).
 - **Dica de dev:** depois de `npm run build` com o `npm run dev` aberto, o dev pode servir código velho. Pare o dev, apague `.next/dev` e suba de novo.
 - **Commits:** `3b026bc` + `8bebf6f` docs, `5b288ff` datas, `ab21e9f` painel e gaveta, `078e7d7` componentes, `d285d8b` tarefas e agenda, `242f4fb` finanças, `f7141b0` detalhes, `7471612` + `891b36f` correções da revisão final.
+
+### 3.32 Onda 28: importação de extrato e fatura em PDF (branch `onda28-importacao-pdf`, aguardando OK para merge)
+- Spec `docs/superpowers/specs/2026-12-08-onda28-importacao-pdf-design.md`, plano `docs/superpowers/plans/2026-12-08-onda28-importacao-pdf.md`. Visual aprovado pelo dono antes de codar.
+- **Por quê:** o dono só tem a fatura do cartão em PDF e queria importar extrato e fatura, com a categoria vinda do que ele já categorizou antes e marcando o que falta revisar. Tudo grátis: o PDF é lido no navegador com o pdf.js, nada vai para servidor de terceiros.
+- **Leitura do PDF (`src/lib/parsers/pdf/`):** `pdfjs-dist` 4.10.38 fixo; o worker é copiado para `public/pdf.worker.min.mjs` por `scripts/copy-pdf-worker.mjs` (predev e prebuild, arquivo fora do git). `isEvalSupported: false` por causa do CSP. Quatro modelos, escolhidos por `detect.ts`: extrato Bradesco, extrato Inter, fatura Bradesco, fatura Inter. PDF com lixo antes do `%PDF` (veio numa fatura do Inter) é cortado antes de abrir.
+  - Bradesco extrato: várias linhas por lançamento, data herdada, coluna do valor pela borda direita, cabeçalho de página ignorado.
+  - Fatura Bradesco: ano pela data de vencimento e pelo número da parcela (parcela 13/18 volta mais de um ano).
+- **Categoria (`src/lib/finance/categorize.ts`):** regra do usuário, depois histórico (mesma loja ou pessoa pela `merchantKey`, categoria mais usada, empate para a mais recente), depois lista de palavras, depois nenhuma. Regra, histórico e escolha manual entram revisados; palavra e nenhuma ficam em "Para revisar". Histórico só com lançamentos até hoje e uma vez por compra parcelada.
+- **Regras de importação:** parcelada vira esta e as futuras, cada uma no fechamento da sua fatura, com `purchase_group`; Pix para o próprio nome (palavra por palavra, nome cortado pelo banco a partir de 20 letras) vira transferência; pagamento de fatura no extrato vira `is_card_payment`; o pagamento da fatura anterior dentro da própria fatura fica de fora. "Já existe" por valor, tipo e data (±1 dia), parcela por número e total (até 1 centavo por parcela de diferença, perto da data da fatura), casamento máximo. Insert único (tudo ou nada), `source = 'ofx'`.
+- **Janela "Importar extrato" (`import-modal.tsx`, `GlassSheet size="xl"`):** aceita PDF, OFX e CSV; destino pré-escolhido só se o nome do banco bater (senão o usuário escolhe e Importar fica desabilitado); Importar só depois de conferir duplicados; aviso quando a soma não bate com o total da fatura; tela final com "Ver para revisar" (`/financas?aba=lancamentos&filtro=revisar`).
+- **Revisão de parcela (`reviewTransaction`):** a categoria escolhida vai para as parcelas seguintes da mesma compra que ainda estão com a categoria antiga ou sem nenhuma.
+- **Segurança:** `importStatement` recusa conta, cartão e categoria que não sejam do usuário (a FK não passa pela RLS), limita 500 linhas e 2000 gravações, valida datas reais e centavos.
+- **Conferência com os PDFs reais (sem importar):** extrato Bradesco 13 lançamentos com total igual ao do extrato; extrato Inter 8, todos "Já existem"; fatura Bradesco R$ 1.330,28 e fatura Inter R$ 1.662,64 batendo com o total.
+- **Para usar:** o dono só tem a conta "Inter" cadastrada. Para importar o extrato do Bradesco e as faturas, cadastrar conta Bradesco e os cartões (com os 4 últimos dígitos) em "Contas e cartões", ou escolher o destino na janela.
+- **Testes:** `npm test` (`node --test` com `scripts/ts-hooks.mjs`), 36 testes em `scripts/*.test.mjs`. Os PDFs reais nunca entram no repositório.
+- **Decisão pendente do dono:** estorno na fatura do cartão entra como receita do mês e não abate a fatura dentro do app (a fatura fica maior que o PDF pelo valor do estorno). Os PDFs reais atuais não têm estorno.
+- **Menores aceitos:** fatura sem vencimento com parcelas falha no servidor; não dá para transformar transferência ou pagamento de fatura em lançamento comum na janela; mensagem de erro de server action pode virar genérica em produção; Esc fecha a janela durante a importação; testar no celular (WebView antiga pode não abrir o pdf.js moderno).
+- **Revisões:** uma por task (todas com correções e re-revisão) e uma final (opus), com 4 importantes: 3 corrigidos e 1 (estorno) para decisão do dono.
+- **Commits:** `ba6a451`, `e77b4c6`, `e9135ce` docs; `5e7737b` base; `44a0a36` + `57c678b` extratos; `366732f` + `b74f012` + `6ed0337` faturas; `7e27b30` + `259bed5` + `ce8314e` categoria; `7891fbe` + `e3db6ef` + `0a96f53` linhas e duplicados; `f0b4b1b` + `f201575` servidor; `dd41260` + `542a831` + `352e2d5` + `c6347fb` janela; `ebbcb55` correções da revisão final.
 
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 
