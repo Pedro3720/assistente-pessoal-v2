@@ -122,7 +122,7 @@ Arquivos puros (sem React, sem Supabase, só imports relativos) para rodar em `n
 | `src/lib/parsers/pdf/types.ts` | `PdfCell { x: number; s: string }`, `PdfLine { page: number; cells: PdfCell[] }`, `StatementTx { id: string; date: string; description: string; amount: number; installment: { no: number; total: number } \| null }` (amount positivo entrada, negativo saída), `ParsedStatement { layout: "bradesco-conta" \| "inter-conta" \| "bradesco-cartao" \| "inter-cartao"; kind: "conta" \| "cartao"; bank: "Bradesco" \| "Inter"; holder: string \| null; cardLast4: string[]; dueDate: string \| null; total: number \| null; txs: StatementTx[] }`. |
 | `src/lib/parsers/pdf/detect.ts` | `parseStatementLines(lines: PdfLine[]): ParsedStatement`: escolhe o modelo pelas marcas de texto acima e chama o leitor. Modelo desconhecido lança `"Formato não reconhecido. Aceitos: extrato e fatura do Bradesco e do Inter em PDF, ou OFX e CSV de qualquer banco."` |
 | `src/lib/parsers/pdf/{bradesco-conta,inter-conta,bradesco-cartao,inter-cartao}.ts` | Um leitor por modelo, `(lines: PdfLine[]) => ParsedStatement`. |
-| `src/lib/parsers/pdf/money.ts` | `parseBRL("1.330,28") === 1330.28`, aceita "R$", "-R$", "+ R$" e " -" no fim. |
+| `src/lib/parsers/pdf/text.ts` | Utilitários: `groupLines`, `parseBRL("1.330,28") === 1330.28` (aceita "R$", "-R$", "+ R$" e " -" no fim), datas e nomes de mês. |
 | `src/lib/finance/merchant-key.ts` | `merchantKey(desc)`: `normalizeText`, tira números soltos, datas, "parcela k de n", sufixo "kk/nn", prefixos de adquirente (`dl`, `ifd`, `ebn`, `pg`, `pag`, `mp`, `jim com`, `infpay`), palavras de tipo do Pix ("pix enviado", "pix recebido", "rem", "des", "cp") e as stopwords "de", "da", "do". Exemplo: `"DL *UberRides"` e `"DL*UberRides"` viram `"uberrides"`. |
 | `src/lib/finance/categorize.ts` | `suggestCategory(desc, type, ctx): { categoryId: number \| null; source: "rule" \| "history" \| "keyword" \| "none" }`. Ordem: `matchRule` com as regras do usuário; histórico (`ctx.history[merchantKey]`, categoria do mesmo `type` mais usada, empate pela mais recente); lista fixa de palavras (movida de `import-modal.tsx`, sem o fallback "Outros"/"Outras Receitas", com "99" trocado por "99app" e "99 pop"); senão `none`. Também `isCardPaymentText(desc)` com as palavras de pagamento de fatura de hoje. |
 | `src/lib/finance/own-transfer.ts` | `isOwnTransfer(desc, holder)`: o nome do Pix (depois de "DES:", "REM:" ou do Pix do Inter) é prefixo do titular ou o titular é prefixo dele, comparando `normalizeText`, com no mínimo 12 letras em comum (o Bradesco corta o nome em 20 caracteres). |
@@ -130,10 +130,7 @@ Arquivos puros (sem React, sem Supabase, só imports relativos) para rodar em `n
 | `src/lib/actions/import.ts` | Server actions `findImportDuplicates` e `importStatement` (abaixo). `bulkCreateTransactions` passa a delegar para `importStatement`. |
 | `src/components/finance/import-modal.tsx` | Aceita `.pdf`, mostra o cabeçalho do que foi detectado, destino, linhas com origem da categoria, filtro e duplicados. Continua aceitando OFX e CSV. |
 
-Dependência nova: `pdfjs-dist` (versão 4, build `legacy` para o worker). O worker é carregado com
-`new URL("pdfjs-dist/legacy/build/pdf.worker.min.mjs", import.meta.url)`; a CSP já tem
-`worker-src 'self' blob:`. Se o Turbopack não servir o worker assim, copiar o arquivo para `public/` num
-script `postinstall` é a alternativa.
+Dependência nova: `pdfjs-dist` 4.10.38. O worker é copiado de `node_modules` para `public/pdf.worker.min.mjs` por `scripts/copy-pdf-worker.mjs` (scripts `predev` e `prebuild`) e carregado de lá; a CSP já tem `worker-src 'self' blob:`. O pdf.js roda com `isEvalSupported: false` por causa da CSP de produção.
 
 ## Fluxo de dados
 
@@ -192,8 +189,7 @@ script `postinstall` é a alternativa.
 
 - PDF com senha, escaneado, formato desconhecido: mensagens da tabela de arquitetura, na etapa Arquivo.
 - PDF lido sem nenhum lançamento: "Nenhum lançamento encontrado neste PDF."
-- Falha ao gravar: a importação é um insert por grupo; se um falhar, mensagem com o erro e nada mais é
-  enviado (as linhas já gravadas aparecem como "Já existe" ao tentar de novo).
+- Falha ao gravar: tudo vai num insert só, então ou entra tudo ou nada; a mensagem de erro aparece no rodapé.
 
 ## Testes
 
