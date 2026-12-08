@@ -141,7 +141,7 @@ function Form({ banks, cards, categories, defaultDate }: { banks: BankWithBalanc
           </div>
           {fatura && (
             <p className="text-xs text-white/60">
-              Cai na fatura de <span className="capitalize">{fatura}</span>
+              Cai na fatura de {fatura.charAt(0).toUpperCase() + fatura.slice(1)}
               {nParcelas > 1 && value > 0 ? `, ${nParcelas}x de ${formatBRL(value / nParcelas)}` : ""}.
             </p>
           )}

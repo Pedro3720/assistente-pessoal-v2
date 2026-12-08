@@ -142,7 +142,7 @@ export function SelectMenu({
             // painel antes de o onClick da opção disparar.
             data-portal-root
             style={{ top: pos.top, left: pos.left, width: pos.width }}
-            className="imm-glass-strong fixed z-[110] max-h-80 overflow-y-auto rounded-2xl border border-white/15 p-1 text-white shadow-2xl"
+            className={cn("imm-glass-strong fixed z-[110] max-h-80 overflow-y-auto rounded-2xl border border-white/15 p-1 text-white shadow-2xl", "bg-[rgb(12_16_26/0.97)]")}
           >
             {comBusca && (
               <input

@@ -23,7 +23,7 @@ export function CardForecast({ rows }: { rows: ForecastRow[] }) {
       <DataTable>
         {rows.map((r, i) => (
           <DataTableRow key={i}>
-            <span className="min-w-0 flex-1 capitalize">{r.label}</span>
+            <span className="min-w-0 flex-1">{r.label.charAt(0).toUpperCase() + r.label.slice(1)}</span>
             <Money value={r.total} className="w-28 shrink-0 text-right font-medium" />
           </DataTableRow>
         ))}

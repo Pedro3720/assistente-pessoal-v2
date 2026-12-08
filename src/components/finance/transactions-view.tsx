@@ -47,6 +47,11 @@ export function TransactionsView({
   const [cat, setCat] = useState("");
   const [open, setOpen] = useState<Transaction | null>(null);
 
+  const allTx = useMemo(() => {
+    const m = new Map<number, Transaction>();
+    for (const t of [...transactions, ...pending]) m.set(t.id, t);
+    return [...m.values()];
+  }, [transactions, pending]);
   const catById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
   const bankId = conta?.startsWith("b") ? Number(conta.slice(1)) : null;
   const cardId = conta?.startsWith("c") ? Number(conta.slice(1)) : null;
@@ -100,7 +105,7 @@ export function TransactionsView({
 
   function origin(t: Transaction): string {
     if (t.is_transfer) {
-      const other = transactions.find((x) => x.transfer_group === t.transfer_group && x.id !== t.id);
+      const other = allTx.find((x) => x.transfer_group === t.transfer_group && x.id !== t.id);
       const a = banks.find((b) => b.id === t.bank_id)?.name ?? "?";
       const b = banks.find((x) => x.id === other?.bank_id)?.name ?? "?";
       return t.type === "expense" ? `De ${a} para ${b}` : `De ${b} para ${a}`;
@@ -200,7 +205,7 @@ export function TransactionsView({
         })
       )}
 
-      {open && <TransactionSheet tx={open} all={transactions} categories={categories} banks={banks} cards={cards} onClose={() => setOpen(null)} />}
+      {open && <TransactionSheet tx={open} all={allTx} categories={categories} banks={banks} cards={cards} onClose={() => setOpen(null)} />}
     </div>
   );
 }

@@ -11,6 +11,11 @@ function formatCentavos(cents: number): string {
   });
 }
 
+/** Valor numérico → string no formato que o MoneyInput produz ("1.234,50"). */
+export function toMoneyInput(value: number): string {
+  return formatCentavos(Math.round(Number(value) * 100));
+}
+
 /**
  * Campo de dinheiro (BRL) com máscara automática: o usuário digita só números
  * e o valor aparece formatado da direita p/ a esquerda (12345 → "123,45",

@@ -8,11 +8,12 @@ import { GlassSheet, SheetFooter, GLASS_FIELD, useConfirm, useSheetClose } from 
 import {
   updateTransaction, deleteTransaction, deleteTransferGroup, deleteTransactionGroup, renameInstallmentGroup,
 } from "@/lib/actions/finance";
-import { reviewTransaction } from "@/lib/actions/review";
+import { reviewTransaction, markReviewed } from "@/lib/actions/review";
+import { normalizeText } from "@/lib/finance/text";
 import { suggestPattern } from "@/lib/finance/rules";
 import { formatBRL, parseBRL } from "@/lib/money";
 import { formatDateBR } from "@/lib/dates";
-import { MoneyInput } from "./money-input";
+import { MoneyInput, toMoneyInput } from "./money-input";
 import { CategorySelect } from "./category-select";
 import type { BankWithBalance, CardWithInvoice, Category, Transaction } from "@/types/finance";
 
@@ -72,7 +73,24 @@ function Footer({ tx, label }: { tx: Transaction; label: string }) {
       toast.error(e instanceof Error ? e.message : "Erro ao excluir");
     }
   }
-  if (tx.is_transfer) return <SheetFooter danger={{ label: "Excluir", icon: Trash2, onClick: remove }} primary={{ label: "Fechar", onClick: close }} />;
+  async function markDone() {
+    try {
+      await markReviewed([tx.id]);
+      toast.success("Revisado.");
+      router.refresh();
+      close();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Erro ao revisar");
+    }
+  }
+  if (tx.is_transfer) {
+    return (
+      <SheetFooter
+        danger={{ label: "Excluir", icon: Trash2, onClick: remove }}
+        primary={tx.reviewed ? { label: "Fechar", onClick: close } : { label: "Marcar revisado", icon: Check, onClick: markDone }}
+      />
+    );
+  }
   return (
     <SheetFooter
       danger={{ label: "Excluir", icon: Trash2, onClick: remove }}
@@ -86,12 +104,14 @@ function Body({ tx, all, categories, banks, cards }: { tx: Transaction; all: Tra
   const router = useRouter();
   const close = useSheetClose();
   const [description, setDescription] = useState(tx.description);
-  const [amount, setAmount] = useState(String(tx.amount).replace(".", ","));
+  const [amount, setAmount] = useState(toMoneyInput(Number(tx.amount)));
   const [date, setDate] = useState(tx.occurred_on);
   const [categoryId, setCategoryId] = useState<number | null>(tx.category_id);
   const [ruleOn, setRuleOn] = useState(false);
   const [pattern, setPattern] = useState(suggestPattern(tx.description));
   const [saving, setSaving] = useState(false);
+  const [renaming, setRenaming] = useState(false);
+  const [newName, setNewName] = useState(tx.description.replace(/\s*\(\d+\/\d+\)\s*$/, ""));
 
   const bank = banks.find((b) => b.id === tx.bank_id);
   const card = cards.find((c) => c.id === tx.card_id);
@@ -116,6 +136,7 @@ function Body({ tx, all, categories, banks, cards }: { tx: Transaction; all: Tra
     e.preventDefault();
     const value = parseBRL(amount);
     if (!description.trim() || !value || value <= 0) return toast.error("Preencha a descrição e um valor válido.");
+    if (pending && canRule && ruleOn && normalizeText(pattern).length < 2) return toast.error("Texto da regra muito curto.");
     setSaving(true);
     try {
       await updateTransaction(tx.id, {
@@ -137,10 +158,9 @@ function Body({ tx, all, categories, banks, cards }: { tx: Transaction; all: Tra
 
   async function rename() {
     if (!tx.purchase_group) return;
-    const novo = window.prompt("Novo nome da compra (todas as parcelas):", description.replace(/\s*\(\d+\/\d+\)\s*$/, ""));
-    if (!novo?.trim()) return;
+    if (!newName.trim()) return toast.error("Digite o novo nome.");
     try {
-      await renameInstallmentGroup(tx.purchase_group, novo.trim());
+      await renameInstallmentGroup(tx.purchase_group, newName.trim());
       router.refresh();
       close();
     } catch (e) {
@@ -176,9 +196,18 @@ function Body({ tx, all, categories, banks, cards }: { tx: Transaction; all: Tra
         </div>
       )}
       {tx.purchase_group && (
-        <button type="button" onClick={rename} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-white/75 hover:bg-white/10 hover:text-white">
-          <Pencil className="h-3.5 w-3.5" /> Renomear a compra parcelada
-        </button>
+        <div className="space-y-2">
+          <button type="button" onClick={() => setRenaming((v) => !v)} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-white/75 hover:bg-white/10 hover:text-white">
+            <Pencil className="h-3.5 w-3.5" /> Renomear a compra parcelada
+          </button>
+          {renaming && (
+            <div className="flex flex-wrap items-center gap-2">
+              <input className={`${GLASS_FIELD} min-w-0 flex-1`} value={newName} onChange={(e) => setNewName(e.target.value)} aria-label="Novo nome da compra" />
+              <button type="button" onClick={rename} className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/25">Salvar nome</button>
+              <button type="button" onClick={() => setRenaming(false)} className="rounded-full px-3 py-1.5 text-xs font-medium text-white/75 hover:bg-white/10">Cancelar</button>
+            </div>
+          )}
+        </div>
       )}
     </form>
   );
