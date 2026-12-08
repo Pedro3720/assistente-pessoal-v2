@@ -127,7 +127,7 @@
 - **Onda 23 (07/12/2026): COMPLETA na `main` (merge fast-forward até `d7dc382` em 07/12/2026, build ok), enviada ao GitHub em 07/12/2026.**
   Calendário, Tarefas, Senhas, Sugestões, Perfil e telas de entrada no padrão imersivo do Dashboard (ver 3.27). Sem
   migração. Revisão final feita e corrigida (`12615ed`). Branch apagado.
-- **Onda 24 (07/12/2026): mesclada na `main` em 07/12/2026 (merge `4f3f285`), ainda não enviada ao GitHub.** Janelas de Tarefas, Calendário, Senhas, painel Fundo e gavetas Criar/Mais no padrão imersivo, com `GlassSheet`; `useConfirm` no lugar de `confirm()` (inclusive em Sugestões) (ver 3.28). Sem migração.
+- **Onda 24 (07/12/2026): mesclada na `main` (merge `4f3f285`) e enviada ao GitHub em 07/12/2026.** Janelas de Tarefas, Calendário, Senhas, painel Fundo e gavetas Criar/Mais no padrão imersivo, com `GlassSheet`; `useConfirm` no lugar de `confirm()` (inclusive em Sugestões) (ver 3.28). Sem migração.
 
 ## 3. Histórico do que já foi entregue
 ### 3.1 Base + Melhorias v2/v3 (specs/planos `2026-07-02-melhorias-v2*` e `2026-07-03-melhorias-v3*`)
@@ -1189,7 +1189,7 @@ visível ao usuário.
 - **Revisão final (With fixes, 0 Critical) e correções em `12615ed`:** lupa do `SearchField` acima do campo (`z-10`) e com `aria-label`; `GLASS_FIELD` agora traz `h-auto focus:ring-0` e foco de teclado `focus-visible:ring-white/40`, sem desfoque próprio (só o `SearchField` tem, por ficar direto sobre a foto), e as cópias locais do override saíram; em Tarefas, nenhuma pílula fica ativa com o filtro de Atrasadas e a linha de estado diz "N em andamento" quando não há pendentes; `ListRow` ganhou `trailingInteractive` (o ponto de cor da Agenda deixa o clique abrir o evento); "Desativar proteção" em `red-300`. Lupa conferida no navegador.
 - **Pendências menores:** ícone `KeyRound` repetido no resumo de Senhas; Próximo evento só olha o mês atual e o seguinte; popups do Calendário com classes de tema claro; Perfil chama `auth.getUser()` duas vezes; ordem do botão Fundo varia entre Dashboard e as áreas.
 
-### 3.28 Onda 24: janelas no padrão imersivo (mesclada na `main` em 07/12/2026, ainda não enviada)
+### 3.28 Onda 24: janelas no padrão imersivo (mesclada na `main` e enviada ao GitHub em 07/12/2026)
 - Spec `docs/superpowers/specs/2026-12-07-onda24-janelas-imersivas-design.md`. Commits: `ce8fdbf` (peças base), `029280f` (correção da confirmação sobre janela), `7dbe4fb` (Tarefas), `ba953e8` (Calendário), `7ded7b5` (Senhas), `8ab7514` (Sugestões e gavetas Criar/Mais). Sem migração.
 - **Peças novas:** `GlassSheet` (janela de vidro: diálogo no PC, gaveta no celular), `SheetFooter` (rodapé de ações), `ConfirmProvider`/`useConfirm` (confirmação de vidro, devolve Promise de boolean), `useIsMobile`, classe `.imm-glass-strong` e o painel Fundo no padrão novo.
 - **Confirmação sobre janela:** `isConfirmOpen()` é exportado por `confirm-dialog.tsx`. Com uma confirmação aberta, o `GlassSheet` de baixo ignora Esc e toque fora (atributo marcador `data-zenite-confirm`), então Cancelar ou Esc fecham só a confirmação. Uma Promise pendente é resolvida com `false` se a confirmação for fechada de fora.
