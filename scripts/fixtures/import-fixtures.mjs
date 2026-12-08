@@ -57,7 +57,7 @@ export const BRADESCO_CARTAO = [
     "Número do Cartão@40 | 4532 XXXX XXXX 1111@130",
     "Data@45 | Histórico de Lançamentos@67 | Cidade@204 | US$@253 | R$@332 | Limites@365",
     "06/12@45 | PAG BOLETO BANCARIO@74 | 1.225,59 -@321 | Total@401",
-    "MARIA TITULAR@45 | Cartão@210 | 4532 XXXX XXXX 2222@232",
+    "MARIA TITULAR@45 | Cartão@210 | 4532 XXXX XXXX 1111@232",
     "04/03@45 | LOJA EXEMPLO@67 | 09/10@115 | JOINVILLE@205 | 298,95@326 | Compras@364 | R$ 8.300,00@401",
     "31/12@45 | CEA MODAS 0247 RIO G01/02@67 | DE DO SUL@205 | 65,00@329",
     "02/01@45 | 99@67 | SAO PAULO@205 | 7,20@332",
