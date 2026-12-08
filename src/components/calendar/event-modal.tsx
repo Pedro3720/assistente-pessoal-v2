@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { GlassSheet, SheetFooter, GLASS_FIELD } from "@/components/immersive";
+import { DateField } from "@/components/ui/date-field";
+import { TimeField } from "@/components/ui/time-field";
+import { SelectMenu } from "@/components/ui/select-menu";
 import { createEvent, updateEvent } from "@/lib/actions/calendar";
 import { composeSP, spDateParts, todayISO } from "@/lib/dates";
 import { EVENT_CATEGORIES, REPEAT_OPTIONS, REMINDER_OPTIONS } from "@/lib/calendar/constants";
@@ -38,6 +41,10 @@ export function EventModal({
   async function save() {
     if (!title.trim()) {
       toast.error("O título é obrigatório.");
+      return;
+    }
+    if (!startTime || !endTime) {
+      toast.error("Informe a hora de início e de fim.");
       return;
     }
     setSaving(true);
@@ -114,13 +121,13 @@ export function EventModal({
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <label className="text-sm font-medium text-white/85">Início</label>
-            <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className={GLASS_FIELD} />
-            <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className={GLASS_FIELD} />
+            <DateField value={startDate} onChange={setStartDate} aria-label="Data de início" />
+            <TimeField value={startTime} onChange={setStartTime} aria-label="Hora de início" />
           </div>
           <div className="space-y-1.5">
             <label className="text-sm font-medium text-white/85">Fim</label>
-            <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className={GLASS_FIELD} />
-            <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className={GLASS_FIELD} />
+            <DateField value={endDate} onChange={setEndDate} aria-label="Data de fim" />
+            <TimeField value={endTime} onChange={setEndTime} aria-label="Hora de fim" />
           </div>
         </div>
 
@@ -144,17 +151,11 @@ export function EventModal({
 
         <div className="space-y-1.5">
           <label className="text-sm font-medium text-white/85">Lembrete</label>
-          <select
+          <SelectMenu
             value={reminder === null ? "" : String(reminder)}
-            onChange={(e) => setReminder(e.target.value === "" ? null : Number(e.target.value))}
-            className={GLASS_FIELD}
-          >
-            {REMINDER_OPTIONS.map((opt) => (
-              <option key={String(opt.value)} value={opt.value === null ? "" : String(opt.value)}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+            options={REMINDER_OPTIONS.map((o) => ({ value: o.value === null ? "" : String(o.value), label: o.label }))}
+            onChange={(v) => setReminder(v === "" ? null : Number(v))}
+          />
         </div>
 
         <div className="space-y-1.5">

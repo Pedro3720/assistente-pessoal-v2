@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { GlassSheet, SheetFooter, GLASS_FIELD } from "@/components/immersive";
+import { DateField } from "@/components/ui/date-field";
+import { TimeField } from "@/components/ui/time-field";
+import { SelectMenu } from "@/components/ui/select-menu";
 import { createTask, updateTask } from "@/lib/actions/task";
 import { formatTimeBR } from "@/lib/dates";
 import {
@@ -142,48 +145,41 @@ export function TaskModal({
 
         <div className="space-y-1">
           <label className="text-sm font-medium text-white/85">Categoria</label>
-          <select
-            value={categoryId ?? ""}
-            onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : null)}
-            className={GLASS_FIELD}
-          >
-            <option value="">Sem categoria</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+          <SelectMenu
+            value={categoryId === null ? "" : String(categoryId)}
+            options={[
+              { value: "", label: "Sem categoria" },
+              ...categories.map((c) => ({ value: String(c.id), label: c.name, color: c.color })),
+            ]}
+            onChange={(v) => setCategoryId(v ? Number(v) : null)}
+          />
         </div>
 
         <div className="space-y-1">
           <label className="text-sm font-medium text-white/85">Prazo (opcional)</label>
           <div className="grid grid-cols-2 gap-3">
-            <input
-              type="date"
+            <DateField
               value={dueOn}
-              onChange={(e) => {
-                const v = e.target.value;
+              clearable
+              aria-label="Data do prazo"
+              onChange={(v) => {
                 setDueOn(v);
                 if (!v) {
                   setDueTime("");
                   setReminder(null);
                 }
               }}
-              className={GLASS_FIELD}
             />
-            <input
-              type="time"
+            <TimeField
               value={dueTime}
               disabled={!dueOn}
               title={dueOn ? "Horário da tarefa" : "Escolha uma data primeiro"}
-              onChange={(e) => {
-                const v = e.target.value;
+              aria-label="Horário do prazo"
+              onChange={(v) => {
                 setDueTime(v);
                 // ao ganhar hora, já sugere 15 minutos antes; ao perder, zera
                 setReminder(v ? (reminder ?? 15) : null);
               }}
-              className={cn(GLASS_FIELD, "disabled:opacity-50")}
             />
           </div>
         </div>
@@ -191,17 +187,14 @@ export function TaskModal({
         {dueOn && dueTime && (
           <div className="space-y-1">
             <label className="text-sm font-medium text-white/85">Lembrete</label>
-            <select
+            <SelectMenu
               value={reminder === null ? "" : String(reminder)}
-              onChange={(e) => setReminder(e.target.value === "" ? null : Number(e.target.value))}
-              className={GLASS_FIELD}
-            >
-              {TASK_REMINDER_OPTIONS.map((opt) => (
-                <option key={String(opt.value)} value={opt.value === null ? "" : String(opt.value)}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+              options={TASK_REMINDER_OPTIONS.map((o) => ({
+                value: o.value === null ? "" : String(o.value),
+                label: o.label,
+              }))}
+              onChange={(v) => setReminder(v === "" ? null : Number(v))}
+            />
           </div>
         )}
       </div>
