@@ -48,6 +48,10 @@ export async function loadImportContext(): Promise<ImportContext> {
 }
 
 /** Lançamentos já gravados no destino e no período, para marcar "Já existe" na revisão. */
+const DUP_LIMIT = 5000;
+/** Teto de linhas gravadas numa importação, contando as parcelas futuras. */
+const MAX_INSERTS = 2000;
+
 export async function findImportDuplicates(raw: unknown): Promise<ExistingTx[]> {
   const { bankId, cardId, from, to } = importRangeInput.parse(raw);
   if ((bankId === null) === (cardId === null)) throw new Error("Escolha a conta ou o cartão de destino.");
@@ -57,10 +61,13 @@ export async function findImportDuplicates(raw: unknown): Promise<ExistingTx[]> 
     .select("id,amount,type,occurred_on,is_transfer,installments,installment_no")
     .gte("occurred_on", from)
     .lte("occurred_on", to)
-    .limit(2000);
+    .order("occurred_on")
+    .limit(DUP_LIMIT);
   q = cardId !== null ? q.eq("card_id", cardId).eq("is_card_payment", false) : q.eq("bank_id", bankId as number);
   const { data, error } = await q;
   if (error) throw new Error(error.message);
+  // cortar a lista em silêncio deixaria duplicados passarem
+  if ((data ?? []).length >= DUP_LIMIT) throw new Error("Período grande demais para conferir duplicados. Importe um extrato menor.");
   return (data ?? []).map((r) => ({
     id: r.id as number,
     amount: Number(r.amount),
@@ -89,9 +96,27 @@ export async function importStatement(raw: unknown): Promise<ImportResult> {
   const { supabase, userId } = await requireUser();
   await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");
 
-  const { data: bankRows, error: bankErr } = await supabase.from("banks").select("id,name");
-  if (bankErr) throw new Error(bankErr.message);
-  const bankName = (id: number) => ((bankRows ?? []).find((b) => b.id === id)?.name as string | undefined) ?? "outra conta";
+  // Todo id que vem do navegador precisa ser do usuário: a chave estrangeira não passa pela RLS.
+  const [bankRes, cardRes, catRes] = await Promise.all([
+    supabase.from("banks").select("id,name").eq("user_id", userId),
+    supabase.from("credit_cards").select("id").eq("user_id", userId),
+    supabase.from("categories").select("id,kind").eq("user_id", userId),
+  ]);
+  if (bankRes.error) throw new Error(bankRes.error.message);
+  if (cardRes.error) throw new Error(cardRes.error.message);
+  if (catRes.error) throw new Error(catRes.error.message);
+  const banks = new Map((bankRes.data ?? []).map((b) => [b.id as number, b.name as string]));
+  const cardIds = new Set((cardRes.data ?? []).map((c) => c.id as number));
+  const catKind = new Map((catRes.data ?? []).map((c) => [c.id as number, c.kind as string]));
+  const bankName = (id: number) => {
+    const name = banks.get(id);
+    if (name === undefined) throw new Error("Conta não encontrada.");
+    return name;
+  };
+  const checkCat = (id: number | null, type: string) => {
+    if (id !== null && catKind.get(id) !== type) throw new Error("Categoria não encontrada.");
+  };
+  if (bankId !== null) bankName(bankId);
 
   let card: { closing_day: number | null; due_day: number | null } | null = null;
   if (cardId !== null) {
@@ -119,12 +144,14 @@ export async function importStatement(raw: unknown): Promise<ImportResult> {
 
   for (const r of rows) {
     if (r.kind === "normal") {
+      checkCat(r.categoryId, r.type);
       inserts.push({ ...blank, description: r.description, amount: r.amount, type: r.type, category_id: r.categoryId, occurred_on: r.date, reviewed: r.reviewed });
       result.imported += 1;
       if (!r.reviewed) result.pending += 1;
     } else if (r.kind === "installment") {
       if (!card || !dueDate) throw new Error("Parcelas só entram pela fatura do cartão, com vencimento.");
       if (r.no > r.total) throw new Error("Parcela inválida.");
+      checkCat(r.categoryId, "expense");
       const dates = installmentDates(card, dueDate, r.no, r.total);
       const group = randomUUID();
       dates.forEach((date, i) => {
@@ -148,6 +175,7 @@ export async function importStatement(raw: unknown): Promise<ImportResult> {
     } else if (r.kind === "transfer") {
       if (bankId === null) throw new Error("Transferência só entra pelo extrato de uma conta.");
       if (r.otherBankId === bankId) throw new Error("A transferência precisa ir para outra conta.");
+      bankName(r.otherBankId);
       const from = r.direction === "out" ? bankId : r.otherBankId;
       const to = r.direction === "out" ? r.otherBankId : bankId;
       const t = {
@@ -164,12 +192,14 @@ export async function importStatement(raw: unknown): Promise<ImportResult> {
       result.transfers += 1;
     } else {
       if (bankId === null) throw new Error("Pagamento de fatura só entra pelo extrato de uma conta.");
+      if (!cardIds.has(r.cardId)) throw new Error("Cartão não encontrado.");
       inserts.push({ ...blank, description: r.description, amount: r.amount, type: "expense", card_id: r.cardId, is_card_payment: true, occurred_on: r.date, reviewed: false });
       result.imported += 1;
       result.pending += 1;
     }
   }
 
+  if (inserts.length > MAX_INSERTS) throw new Error("Importação grande demais. Divida o arquivo.");
   const { data, error } = await supabase.from("transactions").insert(inserts).select("id");
   if (error) throw new Error(error.message);
   await autoLinkBills(supabase, userId, (data ?? []).map((x) => x.id as number));

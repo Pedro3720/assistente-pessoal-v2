@@ -30,21 +30,33 @@ export async function reviewTransaction(
   const { supabase, userId } = await requireUser();
   await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");
 
+  // lido antes de gravar: a categoria antiga diz quais parcelas futuras ainda são cópia desta
+  const { data: own } = await supabase
+    .from("transactions")
+    .select("purchase_group,installment_no,category_id")
+    .eq("id", rowId)
+    .eq("user_id", userId)
+    .maybeSingle();
+
   const { error } = await supabase
     .from("transactions")
     .update({ category_id: catId, reviewed: true })
     .eq("id", rowId);
   if (error) throw new Error(error.message);
 
-  // Parcela importada: as parcelas futuras da mesma compra ficam com a mesma categoria.
-  const { data: own } = await supabase.from("transactions").select("purchase_group").eq("id", rowId).single();
+  // Parcela: as parcelas seguintes da mesma compra que ainda estão com a categoria antiga (ou sem
+  // nenhuma) recebem a nova. Parcela anterior e parcela que o usuário já trocou ficam como estão.
   const group = (own?.purchase_group as string | null) ?? null;
-  if (group) {
-    const { error: groupErr } = await supabase
+  if (group && catId !== null) {
+    const oldCat = (own?.category_id as number | null) ?? null;
+    let q = supabase
       .from("transactions")
       .update({ category_id: catId })
+      .eq("user_id", userId)
       .eq("purchase_group", group)
-      .neq("id", rowId);
+      .gt("installment_no", Number(own?.installment_no) || 1);
+    q = oldCat === null ? q.is("category_id", null) : q.or(`category_id.is.null,category_id.eq.${oldCat}`);
+    const { error: groupErr } = await q;
     if (groupErr) throw new Error(groupErr.message);
   }
 
