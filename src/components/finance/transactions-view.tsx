@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { financeHref } from "./finance-tabs";
 import { TransactionSheet } from "./transaction-sheet";
 import { cardLabel } from "@/lib/finance/card-label";
+import { isCardCredit } from "@/lib/finance/card-credit";
 import type { BankStatement } from "@/lib/data/finance";
 import type { BankWithBalance, CardWithInvoice, Category, Transaction } from "@/types/finance";
 
@@ -200,7 +201,7 @@ export function TransactionsView({
                     title={t.description}
                     meta={
                       <>
-                        {t.is_transfer ? "Transferência" : t.is_card_payment ? "Pagamento de fatura" : isPending && c ? `regra: ${c.name}` : c?.name ?? "Sem categoria"}
+                        {t.is_transfer ? "Transferência" : t.is_card_payment ? "Pagamento de fatura" : `${isCardCredit(t) ? "Estorno · " : ""}${isPending && c ? `regra: ${c.name}` : c?.name ?? "Sem categoria"}`}
                         {" · "}
                         {origin(t)}
                       </>

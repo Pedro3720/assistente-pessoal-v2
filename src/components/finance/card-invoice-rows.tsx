@@ -10,6 +10,7 @@ import { SelectMenu, type SelectOption } from "@/components/ui/select-menu";
 import { ROW } from "@/components/immersive";
 import { formatBRL } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { isCardCredit } from "@/lib/finance/card-credit";
 import type { Category, Transaction } from "@/types/finance";
 
 /** "DD/MM" a partir de um "YYYY-MM-DD". */
@@ -20,7 +21,7 @@ function ddmm(iso: string): string {
 
 /**
  * Movimentações da fatura em foco na carteira de cartões (Onda 19, Task 9):
- * lista as compras que compõem `fatura_mes` do cartão aberto, com a categoria
+ * lista as compras e os estornos que compõem `fatura_mes` do cartão aberto, com a categoria
  * editável na própria linha.
  *
  * A cor da categoria aqui é neutra (sem paleta por ranking de gasto), igual
@@ -93,6 +94,7 @@ export function CardInvoiceRows({
             const cat = catId ? (catById.get(catId) ?? null) : null;
             const salvando = savingId === t.id;
             const editando = editingId === t.id;
+            const credit = isCardCredit(t);
 
             // controle de categoria: o mesmo estado de edição e o mesmo
             // SelectMenu aparecem em dois lugares (coluna dedicada em sm+,
@@ -130,7 +132,10 @@ export function CardInvoiceRows({
                 <BrandAvatar name={t.description} size={28} className="hidden sm:flex" />
 
                 <div className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">{t.description}</span>
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className="truncate text-sm font-medium">{t.description}</span>
+                    {credit && <span className="shrink-0 rounded-full bg-sky-400/15 px-2 py-0.5 text-[11px] font-medium text-sky-200">Estorno</span>}
+                  </span>
                   {/* abaixo de sm a categoria é controle: clicar abre o seletor e salva na hora */}
                   <div className="sm:hidden">{categoriaControl}</div>
                 </div>
@@ -138,8 +143,8 @@ export function CardInvoiceRows({
                 {/* em sm+ a categoria volta a ser coluna dedicada de 160px */}
                 <span className="hidden w-40 shrink-0 sm:block">{categoriaControl}</span>
 
-                <span className="w-28 shrink-0 text-right text-sm font-semibold tabular-nums text-white">
-                  {formatBRL(-Number(t.amount))}
+                <span className={cn("w-28 shrink-0 text-right text-sm font-semibold tabular-nums", credit ? "text-emerald-300" : "text-white")}>
+                  {credit ? `+${formatBRL(Number(t.amount))}` : formatBRL(-Number(t.amount))}
                 </span>
               </div>
             );

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { GlassSheet, SheetFooter, PillTabs, GLASS_FIELD, useSheetClose } from "@/components/immersive";
 import { DateField } from "@/components/ui/date-field";
 import { SelectMenu } from "@/components/ui/select-menu";
+import { GlassCheckbox } from "@/components/ui/glass-checkbox";
 import { createTransaction, createInstallmentPurchase, createTransfer } from "@/lib/actions/finance";
 import { cycleWindow } from "@/lib/finance/billing-cycle";
 import { shiftMonth, monthLabel } from "@/lib/dates";
@@ -63,6 +64,7 @@ function Form({ banks, cards, categories, defaultDate }: { banks: BankWithBalanc
   const [toBankId, setToBankId] = useState("");
   const [cardId, setCardId] = useState(cards[0] ? String(cards[0].id) : "");
   const [parcelas, setParcelas] = useState("1");
+  const [estorno, setEstorno] = useState(false);
   const [saving, setSaving] = useState(false);
   const busy = useRef(false);
 
@@ -85,8 +87,9 @@ function Form({ banks, cards, categories, defaultDate }: { banks: BankWithBalanc
         await createTransfer({ description: description.trim(), amount: value, from_bank_id: Number(bankId), to_bank_id: Number(toBankId), occurred_on: date });
       } else if (tipo === "card") {
         if (!cardId) throw new Error("Escolha o cartão.");
-        const input = { description: description.trim(), amount: value, type: "expense" as const, category_id: categoryId, bank_id: null, card_id: Number(cardId), is_card_payment: false, occurred_on: date };
-        if (nParcelas > 1) await createInstallmentPurchase({ ...input, installments: nParcelas });
+        // estorno: crédito no cartão (entrada com card_id), sempre à vista
+        const input = { description: description.trim(), amount: value, type: estorno ? ("income" as const) : ("expense" as const), category_id: categoryId, bank_id: null, card_id: Number(cardId), is_card_payment: false, occurred_on: date };
+        if (!estorno && nParcelas > 1) await createInstallmentPurchase({ ...input, installments: nParcelas });
         else await createTransaction(input);
       } else {
         await createTransaction({ description: description.trim(), amount: value, type: tipo, category_id: categoryId, bank_id: bankId ? Number(bankId) : null, card_id: null, is_card_payment: false, occurred_on: date });
@@ -107,7 +110,7 @@ function Form({ banks, cards, categories, defaultDate }: { banks: BankWithBalanc
       <PillTabs<Tipo>
         label="Tipo de lançamento"
         value={tipo}
-        onChange={(v) => { setTipo(v); setCategoryId(null); }}
+        onChange={(v) => { setTipo(v); setCategoryId(null); setEstorno(false); }}
         items={[
           { value: "expense", label: "Despesa" },
           { value: "income", label: "Receita" },
@@ -121,7 +124,7 @@ function Form({ banks, cards, categories, defaultDate }: { banks: BankWithBalanc
       </label>
       <div className="grid grid-cols-2 gap-3">
         <label className="block space-y-1.5">
-          <span className={LABEL}>{tipo === "card" && nParcelas > 1 ? "Valor total" : "Valor"}</span>
+          <span className={LABEL}>{tipo === "card" && !estorno && nParcelas > 1 ? "Valor total" : "Valor"}</span>
           <MoneyInput value={amount} onChange={setAmount} />
         </label>
         <div className="space-y-1.5">
@@ -137,17 +140,24 @@ function Form({ banks, cards, categories, defaultDate }: { banks: BankWithBalanc
         </div>
       ) : tipo === "card" ? (
         <>
-          <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-3">
+          <div className={estorno ? "space-y-1.5" : "grid grid-cols-[minmax(0,1fr)_6rem] gap-3"}>
             <div className="space-y-1.5"><span className={LABEL}>Cartão</span><SelectMenu value={cardId} options={cards.map((c) => ({ value: String(c.id), label: c.name }))} onChange={setCardId} placeholder="Cartão" /></div>
-            <label className="block space-y-1.5">
-              <span className={LABEL}>Parcelas</span>
-              <input type="number" min={1} max={48} className={GLASS_FIELD} value={parcelas} onChange={(e) => setParcelas(e.target.value)} />
-            </label>
+            {!estorno && (
+              <label className="block space-y-1.5">
+                <span className={LABEL}>Parcelas</span>
+                <input type="number" min={1} max={48} className={GLASS_FIELD} value={parcelas} onChange={(e) => setParcelas(e.target.value)} />
+              </label>
+            )}
           </div>
+          <label className="flex items-center gap-2 text-sm text-white/85">
+            <GlassCheckbox checked={estorno} onChange={setEstorno} />
+            É estorno (a loja devolveu e o valor abate a fatura)
+          </label>
           {fatura && (
             <p className="text-xs text-white/60">
-              Cai na fatura de {fatura.charAt(0).toUpperCase() + fatura.slice(1)}
-              {nParcelas > 1 && value > 0 ? `, ${nParcelas}x de ${formatBRL(value / nParcelas)}` : ""}.
+              {estorno ? "Abate a fatura de " : "Cai na fatura de "}
+              {fatura.charAt(0).toUpperCase() + fatura.slice(1)}
+              {!estorno && nParcelas > 1 && value > 0 ? `, ${nParcelas}x de ${formatBRL(value / nParcelas)}` : ""}.
             </p>
           )}
         </>

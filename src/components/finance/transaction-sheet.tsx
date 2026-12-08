@@ -13,6 +13,7 @@ import {
 import { reviewTransaction, markReviewed } from "@/lib/actions/review";
 import { normalizeText } from "@/lib/finance/text";
 import { suggestPattern } from "@/lib/finance/rules";
+import { isCardCredit, categoryKindOf } from "@/lib/finance/card-credit";
 import { formatBRL, parseBRL } from "@/lib/money";
 import { formatDateBR } from "@/lib/dates";
 import { MoneyInput, toMoneyInput } from "./money-input";
@@ -43,7 +44,7 @@ export function TransactionSheet({
   const footerLabel = pending ? "Salvar e marcar revisado" : "Salvar";
   return (
     <GlassSheet
-      title={tx.is_transfer ? "Transferência" : tx.is_card_payment ? "Pagamento de fatura" : "Lançamento"}
+      title={tx.is_transfer ? "Transferência" : tx.is_card_payment ? "Pagamento de fatura" : isCardCredit(tx) ? "Estorno" : "Lançamento"}
       onClose={onClose}
       footer={<Footer tx={tx} label={footerLabel} />}
     >
@@ -189,7 +190,7 @@ function Body({ tx, all, categories, banks, cards }: { tx: Transaction; all: Tra
       {!tx.is_card_payment && (
         <div className="space-y-1.5">
           <span className={LABEL}>Categoria</span>
-          <CategorySelect value={categoryId} categories={categories} kind={tx.type} onChange={setCategoryId} />
+          <CategorySelect value={categoryId} categories={categories} kind={categoryKindOf(tx)} onChange={setCategoryId} />
         </div>
       )}
       {canRule && (
