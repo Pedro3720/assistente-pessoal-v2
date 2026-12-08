@@ -26,8 +26,8 @@
   GSAP + Three.js · lucide-react · sonner · @dnd-kit · sharp (gerar assets) · IBM Plex Mono (números).
 
 ## 2. Estado atual (2026-12-08)
-- **Onda 26 (Zerar Finanças) PRONTA na branch `onda26-zerar-financas`, sem merge e sem push** (ver 3.30). Antes do
-  merge o dono precisa dar o OK para rodar a migração `0026`; sem ela o botão Zerar tudo dá erro (o resto de Finanças funciona).
+- **Onda 26 (Zerar Finanças) mesclada na `main` (fast-forward até `b5a6334`) e enviada ao GitHub em 08/12/2026**, build ok,
+  migração `0026` já rodada (ver 3.30).
 - **Onda 25 (Finanças repensada) mesclada na `main` (fast-forward até `bea0f16`) e enviada ao GitHub em 08/12/2026**,
   build ok (ver 3.29). Migrações `0023`, `0024` e `0025` já rodadas no banco em 08/12/2026.
 - **`main` = `origin/main`** (publicado na Vercel; Ondas 8 e 9 no ar, incluindo o fix #31 do modal de
@@ -1229,10 +1229,10 @@ visível ao usuário.
 - **Pendências menores (não corrigidas):** regra de categoria ignora o tipo (receita x despesa); palavras comuns ("conta", "pix", "boleto") bastam para o pago automático casar; Saldo previsto desconta do banco contas pagas no cartão e usa o saldo de hoje em outros meses; "Adicionar" candidato não liga lançamentos que já existem; `autoLinkBills` com lote grande pode passar do tamanho da URL; `allTx` em `getFinanceData` sem paginação (corte de 1000 linhas no PostgREST); contagem de pendentes trava em 200; fatura de abertura (`opening_invoice`) não aparece em Próximos; valores da fatura sem cor; WASM do dotlottie bloqueado pela CSP (erros no console onde aparece `GlassEmpty`, já existia).
 - **Commits:** `5b1b74e` migrações, `a85c7fc` tipos e funções puras, `d7ce45b` revisão e regras, `6656e87` + `d410d9e` contas a pagar, `b5e47d3` + `6527c02` topo e Resumo, `251c944` + `34208b4` + `c7ca8a8` Lançamentos, `3fd3027` + `0f31870` Contas e cartões, `d2f554b` + `aa740cc` Próximos, `a2e9dc8` categorias, importar e limpeza, `c3fb273` + `60555a5` revisão final, `0c5e3d4` pílula no celular.
 
-### 3.30 Onda 26: Zerar Finanças (branch `onda26-zerar-financas`, 08/12/2026, NÃO mesclada, sem push)
+### 3.30 Onda 26: Zerar Finanças (mesclada na `main` e enviada ao GitHub em 08/12/2026)
 - Spec `docs/superpowers/specs/2026-12-08-zerar-financas-design.md`, plano `docs/superpowers/plans/2026-12-08-zerar-financas.md`, prévia `...-zerar-financas-previa.png` (aprovada).
 - **O que faz:** item "Zerar Finanças" (vermelho, no fim do menu "Mais ações", que agora aparece também no PC) abre uma janela de vidro com a contagem do que some e só libera "Zerar tudo" depois de digitar ZERAR (maiúsculas ou minúsculas). Apaga lançamentos, Próximos (`bills`, `bill_payments`), cartões, contas bancárias, conexões Pluggy e as tabelas antigas `subscriptions` e `planned_items`. **Categorias e regras ficam.**
-- **Banco:** migração `20260701000026_reset_finance.sql`, função `reset_finance()` (`security invoker`, RLS de quem chama, `execute` só para `authenticated`) que apaga tudo numa transação e devolve os `item_id` Pluggy apagados. **NÃO RODADA** (depende do OK do dono). Testada no banco real dentro de transação desfeita: zera só o usuário, mantém categorias, não toca em outro usuário.
+- **Banco:** migração `20260701000026_reset_finance.sql`, função `reset_finance()` (`security invoker`, RLS de quem chama, `execute` só para `authenticated`) que apaga tudo numa transação e devolve os `item_id` Pluggy apagados. **Rodada em 08/12/2026** com o OK do dono (conferido: `anon` não executa, `authenticated` executa, dados intactos). Testada no banco real dentro de transação desfeita: zera só o usuário, mantém categorias, não toca em outro usuário.
 - **Servidor:** `src/lib/actions/finance-reset.ts` (`getFinanceResetCounts`, `resetFinance` com rate limit e ZERAR conferido de novo). Desliga as conexões no Pluggy em paralelo depois do banco; falha lá só gera aviso ("Confira no painel do Pluggy"), sem desfazer.
 - **Tela:** `src/components/finance/reset-finance-sheet.tsx` (rodapé próprio com botão vermelho; erro ao contar mostra "Tentar de novo") e `finance-header.tsx`.
 - **Conferido no navegador, sem zerar:** contagens reais (0 lançamentos, 11 contas de Próximos, 4 cartões, 5 contas bancárias), botão travado com "zera" e liberado com "zerar", menu no PC e no celular.
