@@ -82,3 +82,63 @@ export function spDateParts(iso: string): { date: string; time: string } {
   }).format(d);
   return { date, time };
 }
+
+/** Soma n dias a 'YYYY-MM-DD' (conta em UTC, sem fuso): ("2026-12-31", 1) → "2027-01-01". */
+export function addDaysISO(iso: string, n: number): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + n));
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
+}
+
+/** As 42 datas (6 semanas, começando no domingo) da grade de um mês. */
+export function monthGrid(year: number, month: number): string[] {
+  const first = `${year}-${String(month).padStart(2, "0")}-01`;
+  const weekday = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+  const start = addDaysISO(first, -weekday);
+  return Array.from({ length: 42 }, (_, i) => addDaysISO(start, i));
+}
+
+/** Título do mês para o calendário: (2026, 12) → "Dezembro 2026". */
+export function monthTitle(year: number, month: number): string {
+  const label = monthLabel(year, month).replace(" de ", " ");
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+/**
+ * Normaliza uma hora digitada: "9" → "09:00", "930" → "09:30", "1430" → "14:30",
+ * "14:3" → "14:30", "14h" → "14:00", "" → "" (sem hora). Inválida → null.
+ */
+export function parseTime(text: string): string | null {
+  const t = text.trim().toLowerCase();
+  if (t === "") return "";
+  let h: number;
+  let m: number;
+  const sep = t.match(/^(\d{1,2})\s*[:h]\s*(\d{0,2})$/);
+  if (sep) {
+    h = Number(sep[1]);
+    m = sep[2] === "" ? 0 : Number(sep[2].length === 1 ? `${sep[2]}0` : sep[2]);
+  } else if (/^\d{1,4}$/.test(t)) {
+    h = Number(t.length <= 2 ? t : t.slice(0, -2));
+    m = t.length <= 2 ? 0 : Number(t.slice(-2));
+  } else {
+    return null;
+  }
+  if (h > 23 || m > 59) return null;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+/** Índice (0 a 95) do horário de 15 em 15 minutos mais próximo de "HH:MM" (23:53 em diante volta a 0). */
+export function slotIndex(hhmm: string): number {
+  const [h, m] = hhmm.split(":").map(Number);
+  return Math.round((h * 60 + m) / 15) % 96;
+}
+
+/** Hora atual em São Paulo, "HH:MM". */
+export function nowTimeSP(): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: TZ,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(new Date());
+}
