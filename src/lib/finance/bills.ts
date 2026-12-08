@@ -93,7 +93,7 @@ export function invoiceOccurrence(
     kind: "invoice",
     bill_id: null,
     card_id: card.id,
-    description: `Fatura ${card.name}`,
+    description: `Fatura ${card.name.replace(/^cart[ãa]o\s+/i, "")}`,
     amount: card.fatura_mes,
     type: "expense",
     date: card.cycle_due,

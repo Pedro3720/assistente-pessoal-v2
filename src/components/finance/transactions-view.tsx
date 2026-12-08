@@ -14,6 +14,7 @@ import { normalizeText } from "@/lib/finance/text";
 import { cn } from "@/lib/utils";
 import { financeHref } from "./finance-tabs";
 import { TransactionSheet } from "./transaction-sheet";
+import { cardLabel } from "@/lib/finance/card-label";
 import type { BankStatement } from "@/lib/data/finance";
 import type { BankWithBalance, CardWithInvoice, Category, Transaction } from "@/types/finance";
 
@@ -85,7 +86,7 @@ export function TransactionsView({
   const contaOptions = [
     { value: "", label: "Todas as contas e cartões" },
     ...banks.map((b) => ({ value: `b${b.id}`, label: b.name, icon: b.icon })),
-    ...cards.map((c) => ({ value: `c${c.id}`, label: `Cartão ${c.name}` })),
+    ...cards.map((c) => ({ value: `c${c.id}`, label: cardLabel(c.name) })),
   ];
   const catOptions = [
     { value: "", label: "Todas as categorias" },
@@ -110,7 +111,7 @@ export function TransactionsView({
       const b = banks.find((x) => x.id === other?.bank_id)?.name ?? "?";
       return t.type === "expense" ? `De ${a} para ${b}` : `De ${b} para ${a}`;
     }
-    const where = t.card_id ? `Cartão ${cards.find((c) => c.id === t.card_id)?.name ?? ""}` : banks.find((b) => b.id === t.bank_id)?.name ?? "";
+    const where = t.card_id ? cardLabel(cards.find((c) => c.id === t.card_id)?.name ?? "") : banks.find((b) => b.id === t.bank_id)?.name ?? "";
     return t.installments > 1 ? `${where} · parcela ${t.installment_no}/${t.installments}` : where;
   }
 

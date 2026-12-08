@@ -8,6 +8,7 @@ import { deleteCard } from "@/lib/actions/finance";
 import { formatBRL } from "@/lib/money";
 import { formatDateBR } from "@/lib/dates";
 import { cn } from "@/lib/utils";
+import { cardLabel } from "@/lib/finance/card-label";
 import type { InvoiceEstado } from "@/lib/finance/invoice-status";
 import type { CardWithInvoice } from "@/types/finance";
 
@@ -38,7 +39,7 @@ export function CardSheet({
   children: React.ReactNode;
 }) {
   return (
-    <GlassSheet title={`Cartão ${card.name}`} size="lg" onClose={onClose} footer={<Footer card={card} onEdit={onEdit} />}>
+    <GlassSheet title={cardLabel(card.name)} size="lg" onClose={onClose} footer={<Footer card={card} onEdit={onEdit} />}>
       <div className="space-y-6">
         <div className="rounded-2xl bg-white/8 p-4">
           <div className="flex items-start justify-between gap-3">

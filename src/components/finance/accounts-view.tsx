@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Link2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import { GlassCard, GlassEmpty, ListRow, HERO_GLASS } from "@/components/immersive";
 import { EntityIcon } from "@/components/ui/entity-icon";
 import { formatBRL } from "@/lib/money";

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getFinanceData, getCardPayments, getBankStatement, getInstallmentRows } from "@/lib/data/finance";
+import { getFinanceData, getCardPayments, getBankStatement, getInstallmentRows, getRecurringCandidates } from "@/lib/data/finance";
 import { getPluggyItems } from "@/lib/data/pluggy";
 import { getBillsMonth } from "@/lib/data/bills";
 import { pluggyConfigurada } from "@/lib/pluggy/client";
@@ -7,6 +7,7 @@ import { buildInstallmentGroups } from "@/lib/finance/installments";
 import { buildCardForecast } from "@/lib/finance/forecast";
 import { getPendingReview, getCategoryRules } from "@/lib/data/review";
 import { currentYearMonth, shiftMonth, monthLabel, monthBounds, todayISO } from "@/lib/dates";
+import { invoiceOccurrence } from "@/lib/finance/bills";
 import { invoiceStatus } from "@/lib/finance/invoice-status";
 import { categoryTotals } from "@/lib/finance/category-totals";
 import { GlassError } from "@/components/immersive";
@@ -15,6 +16,7 @@ import { FinanceTabs, type Aba } from "@/components/finance/finance-tabs";
 import { SummaryView } from "@/components/finance/summary-view";
 import { TransactionsView } from "@/components/finance/transactions-view";
 import { AccountsView } from "@/components/finance/accounts-view";
+import { UpcomingView } from "@/components/finance/upcoming-view";
 
 const ABAS: readonly Aba[] = ["resumo", "lancamentos", "contas", "proximos"];
 /** Endereços antigos (Onda 19 a 24) continuam funcionando. */
@@ -97,6 +99,34 @@ export default async function FinancasPage({
         statement={statement}
         conta={conta}
         offset={offset}
+      />
+    );
+  } else if (aba === "proximos") {
+    const [billsMonth, cardPayments] = await Promise.all([
+      getBillsMonth(year, month, today),
+      getCardPayments(year, month).catch(() => []),
+    ]);
+    const candidates = await getRecurringCandidates(year, month, billsMonth.bills.map((b) => b.description));
+    const invoices = data.cards
+      .map((c) =>
+        invoiceOccurrence(c, invoiceStatus(c, cardPayments.filter((t) => t.card_id === c.id), today).estado === "paga", today)
+      )
+      .filter((o): o is NonNullable<typeof o> => o !== null);
+    const occurrences = [...billsMonth.occurrences, ...invoices].sort(
+      (a, b) => a.date.localeCompare(b.date) || a.description.localeCompare(b.description)
+    );
+    body = (
+      <UpcomingView
+        occurrences={occurrences}
+        bills={billsMonth.bills}
+        candidates={candidates}
+        balanceToday={now.banks.reduce((s, b) => s + b.balance, 0)}
+        categories={data.categories}
+        banks={data.banks}
+        cards={data.cards}
+        year={year}
+        month={month}
+        defaultDate={defaultDate}
       />
     );
   } else {
