@@ -42,3 +42,6 @@ next-env.d.ts
 
 # superpowers: mockups e estado da sessão de brainstorming visual, não versionar
 /.superpowers/
+
+# worker do pdf.js, copiado de node_modules por scripts/copy-pdf-worker.mjs
+/public/pdf.worker.min.mjs
