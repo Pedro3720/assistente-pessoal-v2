@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 import { toast } from "sonner";
@@ -40,12 +40,15 @@ function Form({ card, banks, defaultAmount }: { card: CardWithInvoice; banks: Ba
   const [bankId, setBankId] = useState(String(card.bank_id ?? banks[0]?.id ?? ""));
   const [date, setDate] = useState(todayISO());
   const [saving, setSaving] = useState(false);
+  const busy = useRef(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const value = parseBRL(amount);
     if (!value || value <= 0) return toast.error("Informe um valor válido.");
     if (!bankId) return toast.error("Escolha a conta que paga a fatura.");
+    if (busy.current) return;
+    busy.current = true;
     setSaving(true);
     try {
       await createTransaction({
@@ -58,6 +61,7 @@ function Form({ card, banks, defaultAmount }: { card: CardWithInvoice; banks: Ba
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao pagar");
     } finally {
+      busy.current = false;
       setSaving(false);
     }
   }

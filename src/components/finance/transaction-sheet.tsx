@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Trash2, Pencil } from "lucide-react";
 import { toast } from "sonner";
@@ -37,7 +37,7 @@ export function TransactionSheet({
   cards: CardWithInvoice[];
   onClose: () => void;
 }) {
-  const pending = !tx.reviewed;
+  const pending = tx.reviewed === false;
   const footerLabel = pending ? "Salvar e marcar revisado" : "Salvar";
   return (
     <GlassSheet
@@ -87,7 +87,7 @@ function Footer({ tx, label }: { tx: Transaction; label: string }) {
     return (
       <SheetFooter
         danger={{ label: "Excluir", icon: Trash2, onClick: remove }}
-        primary={tx.reviewed ? { label: "Fechar", onClick: close } : { label: "Marcar revisado", icon: Check, onClick: markDone }}
+        primary={tx.reviewed !== false ? { label: "Fechar", onClick: close } : { label: "Marcar revisado", icon: Check, onClick: markDone }}
       />
     );
   }
@@ -110,12 +110,13 @@ function Body({ tx, all, categories, banks, cards }: { tx: Transaction; all: Tra
   const [ruleOn, setRuleOn] = useState(false);
   const [pattern, setPattern] = useState(suggestPattern(tx.description));
   const [saving, setSaving] = useState(false);
+  const busy = useRef(false);
   const [renaming, setRenaming] = useState(false);
   const [newName, setNewName] = useState(tx.description.replace(/\s*\(\d+\/\d+\)\s*$/, ""));
 
   const bank = banks.find((b) => b.id === tx.bank_id);
   const card = cards.find((c) => c.id === tx.card_id);
-  const pending = !tx.reviewed;
+  const pending = tx.reviewed === false;
   const canRule = pending && !tx.is_card_payment && categoryId !== null;
 
   if (tx.is_transfer) {
@@ -137,6 +138,8 @@ function Body({ tx, all, categories, banks, cards }: { tx: Transaction; all: Tra
     const value = parseBRL(amount);
     if (!description.trim() || !value || value <= 0) return toast.error("Preencha a descrição e um valor válido.");
     if (pending && canRule && ruleOn && normalizeText(pattern).length < 2) return toast.error("Texto da regra muito curto.");
+    if (busy.current) return;
+    busy.current = true;
     setSaving(true);
     try {
       await updateTransaction(tx.id, {
@@ -152,6 +155,7 @@ function Body({ tx, all, categories, banks, cards }: { tx: Transaction; all: Tra
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao salvar");
     } finally {
+      busy.current = false;
       setSaving(false);
     }
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 import { toast } from "sonner";
@@ -58,6 +58,7 @@ function Form({ banks, card }: { banks: BankWithBalance[]; card?: CardWithInvoic
   const router = useRouter();
   const close = useSheetClose();
   const [saving, setSaving] = useState(false);
+  const busy = useRef(false);
   const [name, setName] = useState(card?.name ?? "");
   const [bankId, setBankId] = useState<string>(card?.bank_id ? String(card.bank_id) : "");
   const [limit, setLimit] = useState(card?.credit_limit ? toMoneyInput(card.credit_limit) : "");
@@ -73,6 +74,8 @@ function Form({ banks, card }: { banks: BankWithBalance[]; card?: CardWithInvoic
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) return toast.error("Dê um nome ao cartão.");
+    if (busy.current) return;
+    busy.current = true;
     setSaving(true);
     const input = {
       name: name.trim(),
@@ -96,6 +99,7 @@ function Form({ banks, card }: { banks: BankWithBalance[]; card?: CardWithInvoic
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao salvar cartão");
     } finally {
+      busy.current = false;
       setSaving(false);
     }
   }

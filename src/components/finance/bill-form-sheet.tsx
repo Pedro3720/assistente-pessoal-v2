@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -80,11 +80,14 @@ function Form({ bill, draft, defaultDate, categories, banks, cards }: { bill?: B
   const [payWith, setPayWith] = useState(src.card_id ? `c${src.card_id}` : src.bank_id ? `b${src.bank_id}` : "");
   const [active, setActive] = useState(src.active ?? true);
   const [saving, setSaving] = useState(false);
+  const busy = useRef(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const value = parseBRL(amount);
     if (!description.trim() || !value || value <= 0) return toast.error("Preencha a descrição e um valor válido.");
+    if (busy.current) return;
+    busy.current = true;
     setSaving(true);
     try {
       const input = {
@@ -101,6 +104,7 @@ function Form({ bill, draft, defaultDate, categories, banks, cards }: { bill?: B
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao salvar");
     } finally {
+      busy.current = false;
       setSaving(false);
     }
   }

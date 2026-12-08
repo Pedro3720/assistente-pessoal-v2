@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth/session";
+import { enforceRate } from "@/lib/ratelimit";
 import { idParam, categoryIdParam } from "@/lib/validation/common";
 import { rulePatternInput } from "@/lib/validation/finance";
 import { normalizeText } from "@/lib/finance/text";
@@ -27,6 +28,7 @@ export async function reviewTransaction(
   const rowId = idParam.parse(id);
   const catId = categoryIdParam.parse(categoryId);
   const { supabase, userId } = await requireUser();
+  await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");
 
   const { error } = await supabase
     .from("transactions")
@@ -67,7 +69,9 @@ const idsParam = z.array(idParam).min(1).max(500);
 /** Marca como revisados (botão "Revisado" da linha e "Marcar tudo como revisado"). */
 export async function markReviewed(ids: number[]) {
   const rowIds = idsParam.parse(ids);
-  const { supabase } = await requireUser();
+  const { supabase, userId } = await requireUser();
+  await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");
+
   const { error } = await supabase.from("transactions").update({ reviewed: true }).in("id", rowIds);
   if (error) throw new Error(error.message);
   revalidate();
@@ -75,7 +79,9 @@ export async function markReviewed(ids: number[]) {
 
 export async function deleteCategoryRule(id: number) {
   const rowId = idParam.parse(id);
-  const { supabase } = await requireUser();
+  const { supabase, userId } = await requireUser();
+  await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");
+
   const { error } = await supabase.from("category_rules").delete().eq("id", rowId);
   if (error) throw new Error(error.message);
   revalidate();

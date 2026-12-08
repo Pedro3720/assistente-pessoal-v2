@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Pencil, Trash2, Check, X } from "lucide-react";
 import { toast } from "sonner";
@@ -21,12 +21,15 @@ export function CategoriesRulesSheet({ categories, rules, onClose }: { categorie
   const [tab, setTab] = useState<Tab>("expense");
   const [editing, setEditing] = useState<Editing>(null);
   const [saving, setSaving] = useState(false);
+  const busy = useRef(false);
   const catById = new Map(categories.map((c) => [c.id, c]));
   const list = tab === "rules" ? [] : categories.filter((c) => c.kind === tab).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
 
   async function save() {
     if (!editing || tab === "rules") return;
     if (!editing.name.trim()) return toast.error("Dê um nome à categoria.");
+    if (busy.current) return;
+    busy.current = true;
     setSaving(true);
     try {
       const input = { name: editing.name.trim(), icon: editing.icon || "tag", kind: tab };
@@ -37,6 +40,7 @@ export function CategoriesRulesSheet({ categories, rules, onClose }: { categorie
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao salvar");
     } finally {
+      busy.current = false;
       setSaving(false);
     }
   }

@@ -62,7 +62,14 @@ export const transferInput = z
   });
 export type TransferInput = z.infer<typeof transferInput>;
 
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data inválida");
+const isoDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Data inválida")
+  .refine((s) => {
+    const [y, m, d] = s.split("-").map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+  }, "Data inválida");
 
 export const billInput = z.object({
   description: z.string().trim().min(1, "Descrição obrigatória").max(120),

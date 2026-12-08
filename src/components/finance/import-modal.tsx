@@ -112,6 +112,7 @@ export function ImportModal({
   const [importedCount, setImportedCount] = useState(0);
   const [bankId, setBankId] = useState<number | null>(banks.length === 1 ? banks[0].id : null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const importBusy = useRef(false);
 
   const resolveCat = useCallback(
     (name: string | null, type: TxType) =>
@@ -156,7 +157,8 @@ export function ImportModal({
   const toImport = rows.filter((r) => !r.skip);
 
   const handleImport = useCallback(async () => {
-    if (!toImport.length) return;
+    if (!toImport.length || importBusy.current) return;
+    importBusy.current = true;
     setImporting(true);
     setParseError(null);
     try {
@@ -178,6 +180,7 @@ export function ImportModal({
     } catch (e) {
       setParseError(e instanceof Error ? e.message : "Erro ao importar.");
     } finally {
+      importBusy.current = false;
       setImporting(false);
     }
   }, [toImport, bankId, router]);

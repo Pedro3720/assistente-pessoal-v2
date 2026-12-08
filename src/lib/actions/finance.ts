@@ -190,9 +190,23 @@ export async function updateTransactionCategory(id: number, categoryId: number |
   revalidate();
 }
 
+/** Apaga os pagamentos automáticos de contas ligados aos lançamentos que vão ser apagados. Falha em silêncio (tabela pode não existir ainda). */
+async function unlinkAutoBillPayments(
+  supabase: Awaited<ReturnType<typeof requireUser>>["supabase"],
+  txIds: number[]
+) {
+  if (txIds.length === 0) return;
+  try {
+    await supabase.from("bill_payments").delete().eq("auto", true).in("transaction_id", txIds);
+  } catch {
+    /* ignora */
+  }
+}
+
 export async function deleteTransaction(id: number) {
   const rowId = idParam.parse(id);
   const { supabase } = await requireUser();
+  await unlinkAutoBillPayments(supabase, [rowId]);
   const { error } = await supabase.from("transactions").delete().eq("id", rowId);
   if (error) throw new Error(error.message);
   revalidate();
@@ -296,6 +310,8 @@ export async function renameInstallmentGroup(purchaseGroup: string, titulo: stri
 export async function deleteTransactionGroup(group: string) {
   const g = uuidParam.parse(group);
   const { supabase } = await requireUser();
+  const { data: grp } = await supabase.from("transactions").select("id").eq("purchase_group", g);
+  await unlinkAutoBillPayments(supabase, (grp ?? []).map((r) => r.id as number));
   const { error } = await supabase.from("transactions").delete().eq("purchase_group", g);
   if (error) throw new Error(error.message);
   revalidate();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Pencil, Trash2, RefreshCw, Upload, List } from "lucide-react";
 import { toast } from "sonner";
@@ -111,9 +111,12 @@ function BankForm({ bank }: { bank?: BankWithBalance }) {
   const [icon, setIcon] = useState(bank?.icon ?? "");
   const [opening, setOpening] = useState(bank ? toMoneyInput(bank.opening_balance) : "");
   const [saving, setSaving] = useState(false);
+  const busy = useRef(false);
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) return toast.error("Dê um nome à conta.");
+    if (busy.current) return;
+    busy.current = true;
     setSaving(true);
     try {
       const input = { name: name.trim(), icon: icon || "landmark", opening_balance: parseBRL(opening) || 0 };
@@ -125,6 +128,7 @@ function BankForm({ bank }: { bank?: BankWithBalance }) {
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao salvar");
     } finally {
+      busy.current = false;
       setSaving(false);
     }
   }

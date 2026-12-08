@@ -33,6 +33,11 @@ export function occurrenceDate(
   return `${year}-${pad(month)}-${pad(Math.min(bd, lastDay(year, month)))}`;
 }
 
+/** Primeiro dia do mês de uma data (YYYY-MM-DD). O pagamento de uma conta vale para o mês, não para o dia. */
+export function monthStart(date: string): string {
+  return `${date.slice(0, 7)}-01`;
+}
+
 /** Dias de a até b (positivo quando b é depois). Datas YYYY-MM-DD, sem fuso. */
 export function daysBetween(a: string, b: string): number {
   const toUTC = (s: string) => {
@@ -62,7 +67,7 @@ export function billOccurrences(
   for (const b of bills) {
     const date = occurrenceDate(b, year, month);
     if (!date) continue;
-    const payment = payments.find((p) => p.bill_id === b.id && p.period === date) ?? null;
+    const payment = payments.find((p) => p.bill_id === b.id && p.period.slice(0, 7) === date.slice(0, 7)) ?? null;
     out.push({
       key: `bill-${b.id}-${date}`,
       kind: "bill",

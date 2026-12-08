@@ -167,7 +167,7 @@ export function TransactionsView({
             >
               {list.map((t) => {
                 const c = t.category_id ? catById.get(t.category_id) : undefined;
-                const isPending = !t.reviewed;
+                const isPending = t.reviewed === false;
                 return (
                   <ListRow
                     key={t.id}

@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { shiftMonth } from "@/lib/dates";
-import { occurrenceDate, isPaymentCandidate, type TxForMatch } from "./bills";
+import { occurrenceDate, isPaymentCandidate, monthStart, type TxForMatch } from "./bills";
 import type { Bill } from "@/types/finance";
 
 /**
@@ -42,19 +42,19 @@ export async function autoLinkBills(db: SupabaseClient, userId: string, txIds: n
       .eq("user_id", userId)
       .gte("period", minPeriod);
     if (payErr) return 0;
-    const paid = new Set((payData ?? []).map((p) => `${p.bill_id}|${p.period}`));
+    const paid = new Set((payData ?? []).map((p) => `${p.bill_id}|${String(p.period).slice(0, 7)}`));
     const usedTx = new Set((payData ?? []).map((p) => p.transaction_id).filter((v): v is number => v != null));
 
     const inserts: { user_id: string; bill_id: number; period: string; transaction_id: number; auto: boolean }[] = [];
     for (const { year, month } of months.values()) {
       for (const b of bills) {
         const date = occurrenceDate(b, year, month);
-        if (!date || paid.has(`${b.id}|${date}`)) continue;
+        if (!date || paid.has(`${b.id}|${date.slice(0, 7)}`)) continue;
         const occ = { description: b.description, amount: Number(b.amount), type: b.type, date };
         const cands = txs.filter((t) => !usedTx.has(t.id) && isPaymentCandidate(occ, t));
         if (cands.length !== 1) continue;
-        inserts.push({ user_id: userId, bill_id: b.id, period: date, transaction_id: cands[0].id, auto: true });
-        paid.add(`${b.id}|${date}`);
+        inserts.push({ user_id: userId, bill_id: b.id, period: monthStart(date), transaction_id: cands[0].id, auto: true });
+        paid.add(`${b.id}|${date.slice(0, 7)}`);
         usedTx.add(cands[0].id);
       }
     }

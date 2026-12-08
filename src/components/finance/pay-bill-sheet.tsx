@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -16,19 +16,28 @@ type Choice = { kind: "link"; id: number } | { kind: "create" } | { kind: "none"
 /** "Paguei" / "Recebi": liga a um lançamento, lança agora ou só marca. */
 export function PayBillSheet({ occ, onClose }: { occ: BillOccurrence; onClose: () => void }) {
   const verbo = occ.type === "income" ? "Recebi" : "Paguei";
+  const [cands, setCands] = useState<Transaction[] | null>(null);
   return (
-    <GlassSheet title={`${verbo}: ${occ.description}`} onClose={onClose} footer={<SheetFooter secondary={{ label: "Cancelar" }} primary={{ label: "Confirmar", icon: Check, type: "submit", form: "pay-bill" }} />}>
-      <Body occ={occ} />
+    <GlassSheet title={`${verbo}: ${occ.description}`} onClose={onClose} footer={<SheetFooter secondary={{ label: "Cancelar" }} primary={{ label: "Confirmar", icon: Check, type: "submit", form: "pay-bill", disabled: cands === null }} />}>
+      <Body occ={occ} cands={cands} setCands={setCands} />
     </GlassSheet>
   );
 }
 
-function Body({ occ }: { occ: BillOccurrence }) {
+function Body({
+  occ,
+  cands,
+  setCands,
+}: {
+  occ: BillOccurrence;
+  cands: Transaction[] | null;
+  setCands: (c: Transaction[]) => void;
+}) {
   const router = useRouter();
   const close = useSheetClose();
-  const [cands, setCands] = useState<Transaction[] | null>(null);
   const [choice, setChoice] = useState<Choice>({ kind: "create" });
   const [saving, setSaving] = useState(false);
+  const busy = useRef(false);
 
   useEffect(() => {
     if (occ.bill_id === null) return;
@@ -43,6 +52,8 @@ function Body({ occ }: { occ: BillOccurrence }) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (occ.bill_id === null) return;
+    if (busy.current) return;
+    busy.current = true;
     setSaving(true);
     try {
       const mode: PayMode = choice.kind === "link" ? { kind: "link", transactionId: choice.id } : choice;
@@ -53,6 +64,7 @@ function Body({ occ }: { occ: BillOccurrence }) {
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao salvar");
     } finally {
+      busy.current = false;
       setSaving(false);
     }
   }
