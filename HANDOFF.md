@@ -26,9 +26,9 @@
   GSAP + Three.js · lucide-react · sonner · @dnd-kit · sharp (gerar assets) · IBM Plex Mono (números).
 
 ## 2. Estado atual (2026-12-08)
-- **Onda 25 (Finanças repensada) mesclada na `main` (fast-forward até `bea0f16`) em 08/12/2026, build ok, SEM push**
-  (ver 3.29). Migrações `0023`, `0024` e `0025` já rodadas no banco em 08/12/2026. Falta o OK do dono para o push.
-- **`main` à frente de `origin/main` só pela Onda 25** (publicado na Vercel; Ondas 8 e 9 no ar, incluindo o fix #31 do modal de
+- **Onda 25 (Finanças repensada) mesclada na `main` (fast-forward até `bea0f16`) e enviada ao GitHub em 08/12/2026**,
+  build ok (ver 3.29). Migrações `0023`, `0024` e `0025` já rodadas no banco em 08/12/2026.
+- **`main` = `origin/main`** (publicado na Vercel; Ondas 8 e 9 no ar, incluindo o fix #31 do modal de
   importar). Base anterior: `ccbef74`.
 - App renomeado para **"Zênite Assistente Pessoal"** com logo (`public/logo.png`) e favicon (`src/app/icon.png`).
 - **Config de produção OK (feito pelo usuário):** #9 Google (env `GOOGLE_REDIRECT_URI` na Vercel + redirect no
@@ -1208,7 +1208,7 @@ visível ao usuário.
 - **Pegadinha:** o `next dev` (Turbopack) chegou a servir CSS e JS velhos mesmo depois de reiniciar. Resolver parando o servidor e apagando `.next/dev`.
 - **Pré-existente, fora da onda:** aviso de hidratação do dnd-kit em `/tarefas` (`aria-describedby` DndDescribedBy-0 contra -1). Conserto provável: `id` fixo no `DndContext`.
 
-### 3.29 Onda 25: Finanças repensada (mesclada na `main` em 08/12/2026, fast-forward até `bea0f16`, sem push)
+### 3.29 Onda 25: Finanças repensada (mesclada na `main` e enviada ao GitHub em 08/12/2026)
 - Pesquisa `docs/superpowers/specs/2026-12-07-onda25-financas-pesquisa.md`, spec `...-onda25-financas-design.md` (aprovado; seção 9 com ajustes), plano `docs/superpowers/plans/2026-12-07-onda25-financas.md` (10 tasks, executado por SDD com revisão por task e revisão final).
 - **Quatro abas por URL:** Resumo, Lançamentos, Contas e cartões, Próximos (`?aba=`). Endereços antigos (`visao`, `transacoes`, `cartoes`, `agendadas`, `recorrentes`) redirecionam. Topo com mês, Novo lançamento, Categorias e regras e Importar.
 - **Regra da Onda 20 desfeita: "só a compra conta".** Pagamento de fatura e transferência saem de Saiu, do gasto por categoria e do total do dia. A compra no cartão conta uma vez, na data da compra.
@@ -1233,7 +1233,7 @@ visível ao usuário.
 > - **Redesign das demais áreas no padrão do Dashboard da Onda 22** (o dono gostou muito do Dashboard:
 >   relógio e saudação, cards de vidro sobre a foto, KPIs sem gráfico). **Feito na Onda 23** (Calendário, Tarefas,
 >   Senhas, Sugestões, Perfil e telas de login, ver 3.27, na `main`). **Finanças feita na Onda 25 (ver 3.29),
->   mesclada na `main` com as migrações rodadas; falta só o push.**
+>   mesclada na `main` e enviada ao GitHub, com as migrações rodadas.**
 > - **Finanças é um projeto à parte, não só visual.** Antes de desenhar: pesquisar outros apps e sites de
 >   finanças para ver como funcionam e qual a lógica deles; montar primeiro alguns exemplos de design já
 >   funcionando com base nessas inspirações; só depois seguir com a implementação. Vai ter bastante
