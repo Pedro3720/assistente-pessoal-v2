@@ -11,6 +11,7 @@ import { formatBRL } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { cardLabel } from "@/lib/finance/card-label";
 import { BillFormSheet, type BillDraft } from "./bill-form-sheet";
+import { financeHref } from "./finance-tabs";
 import { PayBillSheet } from "./pay-bill-sheet";
 import { PayInvoiceSheet } from "./pay-invoice-sheet";
 import type { Bill, BillOccurrence, BankWithBalance, CardWithInvoice, Category, OccurrenceStatus, RecurringCandidate } from "@/types/finance";
@@ -40,6 +41,7 @@ export function UpcomingView({
   cards,
   year,
   month,
+  offset,
   defaultDate,
 }: {
   occurrences: BillOccurrence[];
@@ -51,12 +53,15 @@ export function UpcomingView({
   cards: CardWithInvoice[];
   year: number;
   month: number;
+  /** meses de distância do mês atual (para manter o mês nos links) */
+  offset: number;
   /** hoje no mês atual; dia 01 nos outros meses (mesma regra do Novo lançamento) */
   defaultDate: string;
 }) {
   const router = useRouter();
   const confirm = useConfirm();
   const [open, setOpen] = useState<Open>(null);
+  const [busyKeys, setBusyKeys] = useState<Set<string>>(new Set());
   const mm = String(month).padStart(2, "0");
 
   const pendentes = occurrences.filter((o) => o.status !== "paid");
@@ -76,6 +81,8 @@ export function UpcomingView({
   }
 
   async function addCandidate(c: RecurringCandidate) {
+    if (busyKeys.has(c.key)) return;
+    setBusyKeys((s) => new Set(s).add(c.key));
     const last = new Date(year, month, 0).getDate();
     try {
       await createBill({
@@ -87,11 +94,20 @@ export function UpcomingView({
       router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao adicionar");
+    } finally {
+      setBusyKeys((s) => {
+        const n = new Set(s);
+        n.delete(c.key);
+        return n;
+      });
     }
   }
 
   function originOf(o: BillOccurrence): string {
-    if (o.card_id) return cardLabel(cards.find((c) => c.id === o.card_id)?.name ?? "");
+    if (o.card_id) {
+      const name = cards.find((c) => c.id === o.card_id)?.name;
+      return name ? cardLabel(name) : "Cartão";
+    }
     return banks.find((b) => b.id === o.bank_id)?.name ?? "";
   }
 
@@ -119,8 +135,11 @@ export function UpcomingView({
               <ListRow
                 key={o.key}
                 onClick={() => {
-                  if (o.kind === "invoice") router.push("/financas?aba=contas");
-                  else setOpen({ kind: "form", bill: bills.find((b) => b.id === o.bill_id) });
+                  if (o.kind === "invoice") router.push(financeHref("contas", offset));
+                  else {
+                    const bill = bills.find((b) => b.id === o.bill_id);
+                    if (bill) setOpen({ kind: "form", bill });
+                  }
                 }}
                 leading={
                   <div className="flex items-center gap-2">
@@ -154,8 +173,10 @@ export function UpcomingView({
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          if (card) setOpen({ kind: "invoice", card });
-                          else setOpen({ kind: "pay", occ: o });
+                          if (o.kind === "invoice") {
+                            if (card) setOpen({ kind: "invoice", card });
+                            else toast.error("Cartão da fatura não encontrado.");
+                          } else setOpen({ kind: "pay", occ: o });
                         }}
                         className="inline-flex items-center gap-1 rounded-full bg-white/12 px-2.5 py-1 text-xs font-medium text-white hover:bg-white/25"
                       >
@@ -184,7 +205,7 @@ export function UpcomingView({
               trailing={
                 <div className="flex items-center gap-2">
                   <span className="text-sm tabular-nums text-white/80">{formatBRL(c.amount)}</span>
-                  <button type="button" onClick={() => addCandidate(c)} className="inline-flex items-center gap-1 rounded-full bg-white/12 px-2.5 py-1 text-xs font-medium text-white hover:bg-white/25">
+                  <button type="button" disabled={busyKeys.has(c.key)} onClick={() => addCandidate(c)} className="inline-flex items-center gap-1 rounded-full bg-white/12 px-2.5 py-1 text-xs font-medium text-white hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-50">
                     <Plus className="h-3.5 w-3.5" /> Adicionar
                   </button>
                 </div>

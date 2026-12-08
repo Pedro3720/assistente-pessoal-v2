@@ -126,6 +126,7 @@ export default async function FinancasPage({
         cards={data.cards}
         year={year}
         month={month}
+        offset={offset}
         defaultDate={defaultDate}
       />
     );

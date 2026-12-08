@@ -1,5 +1,6 @@
 import { monthBounds } from "@/lib/dates";
 import { words } from "./text";
+import { stripCardPrefix } from "./card-label";
 import type {
   Bill,
   BillOccurrence,
@@ -93,7 +94,7 @@ export function invoiceOccurrence(
     kind: "invoice",
     bill_id: null,
     card_id: card.id,
-    description: `Fatura ${card.name.replace(/^cart[ãa]o\s+/i, "")}`,
+    description: `Fatura ${stripCardPrefix(card.name)}`,
     amount: card.fatura_mes,
     type: "expense",
     date: card.cycle_due,
