@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeftRight, CreditCard, Check, CheckCheck } from "lucide-react";
 import { toast } from "sonner";
 import { GlassCard, GlassEmpty, ListRow, PillTabs, SearchField } from "@/components/immersive";
@@ -43,7 +43,10 @@ export function TransactionsView({
   offset: number;
 }) {
   const router = useRouter();
-  const [pill, setPill] = useState<Pill>(pending.length > 0 && transactions.length === 0 ? "review" : "all");
+  const searchParams = useSearchParams();
+  const [pill, setPill] = useState<Pill>(
+    searchParams.get("filtro") === "revisar" || (pending.length > 0 && transactions.length === 0) ? "review" : "all"
+  );
   const [search, setSearch] = useState("");
   const [cat, setCat] = useState("");
   const [open, setOpen] = useState<Transaction | null>(null);

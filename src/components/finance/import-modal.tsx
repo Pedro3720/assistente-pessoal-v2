@@ -1,96 +1,97 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Upload, ChevronRight, Check, AlertCircle, RefreshCw } from "lucide-react";
-import { parseFile, type ParsedTx } from "@/lib/parsers/ofx";
-import { bulkCreateTransactions } from "@/lib/actions/finance";
+import { Upload, ChevronRight, Check, AlertCircle, AlertTriangle, RefreshCw } from "lucide-react";
+import { parseFile } from "@/lib/parsers/ofx";
+import type { ParsedStatement } from "@/lib/parsers/pdf/types";
+import { findImportDuplicates, importStatement, loadImportContext, type ImportResult } from "@/lib/actions/import";
+import { classifyRows, defaultBankId, defaultCardId, dupCandidates, isPending, toPayloadRows, type ImportRow } from "@/lib/finance/import-rows";
+import { findDuplicateIds } from "@/lib/finance/import-plan";
+import type { CategorizeContext } from "@/lib/finance/categorize";
+import { addDaysISO, formatDateBR } from "@/lib/dates";
 import { formatBRL } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import { SelectMenu } from "@/components/ui/select-menu";
-import { GlassSheet, SheetFooter, useSheetClose } from "@/components/immersive";
 import { GlassCheckbox } from "@/components/ui/glass-checkbox";
+import { GlassSheet, PillTabs, SheetFooter, useSheetClose } from "@/components/immersive";
 import { cardLabel } from "@/lib/finance/card-label";
+import { financeHref } from "./finance-tabs";
 import { CategorySelect } from "./category-select";
-import type { BankWithBalance, CardWithInvoice, Category, TxType } from "@/types/finance";
-
-// ── Auto-categorização por palavra-chave ──────────────────────────────────
-type Rule = [kw: string, category: string | null, type: TxType, cardPayment?: boolean];
-
-const RULES: Rule[] = [
-  ["pagamento de fatura", null, "expense", true],
-  ["pagto fatura", null, "expense", true],
-  ["pagamento cartao", null, "expense", true],
-  ["pag cartao", null, "expense", true],
-  ["fatura cartao", null, "expense", true],
-  ["supermercado", "Alimentação", "expense"],
-  ["mercado", "Alimentação", "expense"],
-  ["padaria", "Alimentação", "expense"],
-  ["restaurante", "Alimentação", "expense"],
-  ["lanchonete", "Alimentação", "expense"],
-  ["ifood", "Alimentação", "expense"],
-  ["rappi", "Alimentação", "expense"],
-  ["acougue", "Alimentação", "expense"],
-  ["hortifruti", "Alimentação", "expense"],
-  ["uber", "Transporte", "expense"],
-  ["99", "Transporte", "expense"],
-  ["cabify", "Transporte", "expense"],
-  ["posto ", "Transporte", "expense"],
-  ["gasolina", "Transporte", "expense"],
-  ["combustivel", "Transporte", "expense"],
-  ["estacionamento", "Transporte", "expense"],
-  ["pedagio", "Transporte", "expense"],
-  ["aluguel", "Moradia", "expense"],
-  ["condominio", "Moradia", "expense"],
-  ["iptu", "Moradia", "expense"],
-  ["energia", "Moradia", "expense"],
-  ["enel", "Moradia", "expense"],
-  ["internet", "Moradia", "expense"],
-  ["vivo ", "Moradia", "expense"],
-  ["claro ", "Moradia", "expense"],
-  ["farmacia", "Saúde", "expense"],
-  ["drogaria", "Saúde", "expense"],
-  ["hospital", "Saúde", "expense"],
-  ["clinica", "Saúde", "expense"],
-  ["unimed", "Saúde", "expense"],
-  ["academia", "Saúde", "expense"],
-  ["faculdade", "Educação", "expense"],
-  ["escola", "Educação", "expense"],
-  ["mensalidade", "Educação", "expense"],
-  ["curso", "Educação", "expense"],
-  ["cinema", "Lazer", "expense"],
-  ["shopping", "Lazer", "expense"],
-  ["netflix", "Assinaturas", "expense"],
-  ["spotify", "Assinaturas", "expense"],
-  ["amazon prime", "Assinaturas", "expense"],
-  ["disney", "Assinaturas", "expense"],
-  ["salario", "Salário", "income"],
-  ["vencimento", "Salário", "income"],
-  ["pix recebido", "Outras Receitas", "income"],
-  ["transf recebida", "Outras Receitas", "income"],
-  ["rendimento", "Investimentos", "income"],
-  ["dividendo", "Investimentos", "income"],
-  ["resgate", "Investimentos", "income"],
-];
-
-function autoCateg(desc: string, amount: number): { type: TxType; categoryName: string | null; isCardPayment: boolean } {
-  const norm = desc.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  for (const [kw, cat, type, cardPay] of RULES) {
-    if (norm.includes(kw)) return { type, categoryName: cat, isCardPayment: !!cardPay };
-  }
-  return amount > 0
-    ? { type: "income", categoryName: "Outras Receitas", isCardPayment: false }
-    : { type: "expense", categoryName: "Outros", isCardPayment: false };
-}
-
-interface ImportRow extends ParsedTx {
-  type: TxType;
-  categoryId: number | null;
-  isCardPayment: boolean;
-  cardId: number | null;
-  skip: boolean;
-}
+import type { BankWithBalance, CardWithInvoice, Category } from "@/types/finance";
 
 type Step = "upload" | "categorize" | "done";
+type Filter = "all" | "pending" | "dup";
+type Tone = "ok" | "warn" | "info" | "muted";
+
+const LAYOUT_LABEL: Record<ParsedStatement["layout"], string> = {
+  "bradesco-conta": "Extrato Bradesco",
+  "inter-conta": "Extrato Inter",
+  "bradesco-cartao": "Fatura Bradesco",
+  "inter-cartao": "Fatura Inter",
+  arquivo: "Extrato",
+};
+
+const TONE: Record<Tone, string> = {
+  ok: "bg-emerald-400/15 text-emerald-200",
+  warn: "bg-amber-400/15 text-amber-200",
+  info: "bg-sky-400/15 text-sky-200",
+  muted: "bg-white/10 text-white/70",
+};
+
+/** Lê PDF (Bradesco e Inter) ou OFX/CSV e devolve no mesmo formato. */
+async function readStatement(file: File): Promise<ParsedStatement> {
+  if (/\.pdf$/i.test(file.name) || file.type === "application/pdf") {
+    const { extractPdfLines } = await import("@/lib/parsers/pdf/extract");
+    const { parseStatementLines } = await import("@/lib/parsers/pdf/detect");
+    const st = parseStatementLines(await extractPdfLines(file));
+    if (st.txs.length === 0) throw new Error("Nenhum lançamento encontrado neste PDF.");
+    return st;
+  }
+  const parsed = await parseFile(file);
+  if (parsed.length === 0) throw new Error("Nenhuma transação encontrada. Verifique se é um OFX ou CSV válido do seu banco.");
+  return {
+    layout: "arquivo",
+    kind: "conta",
+    bank: null,
+    holder: null,
+    cardLast4: [],
+    dueDate: null,
+    total: null,
+    txs: parsed.map((t) => ({ ...t, installment: null })),
+  };
+}
+
+function summary(st: ParsedStatement, fileName: string): string {
+  const parts = [st.layout === "arquivo" ? `Extrato "${fileName}"` : LAYOUT_LABEL[st.layout]];
+  if (st.dueDate) parts.push(`vencimento ${formatDateBR(st.dueDate)}`);
+  else {
+    const ds = st.txs.map((t) => t.date).sort();
+    parts.push(`${formatDateBR(ds[0])} a ${formatDateBR(ds[ds.length - 1])}`);
+  }
+  parts.push(`${st.txs.length} lançamento${st.txs.length === 1 ? "" : "s"}`);
+  if (st.total !== null) parts.push(`total ${formatBRL(st.total)}`);
+  return parts.join(" · ");
+}
+
+/** Selos da linha: o que ela é e de onde veio a categoria. */
+function badges(r: ImportRow): { label: string; tone: Tone }[] {
+  const out: { label: string; tone: Tone }[] = [];
+  if (r.duplicate) out.push({ label: r.installment ? "Já lançada" : "Já existe", tone: "muted" });
+  if (r.kind === "invoice_payment") return [...out, { label: "Pagamento da fatura anterior", tone: "muted" }];
+  if (r.kind === "transfer") return [...out, { label: "Transferência", tone: "info" }];
+  if (r.kind === "card_payment") return [...out, { label: "Pagamento de fatura", tone: "warn" }];
+  if (r.installment) out.push({ label: `Parcela ${r.installment.no} de ${r.installment.total}`, tone: "info" });
+  const src: Record<ImportRow["source"], { label: string; tone: Tone }> = {
+    rule: { label: "Regra", tone: "ok" },
+    history: { label: "Histórico", tone: "ok" },
+    manual: { label: "Escolhida", tone: "ok" },
+    keyword: { label: "Sugestão", tone: "warn" },
+    none: { label: "Sem categoria", tone: "warn" },
+  };
+  out.push(src[r.source]);
+  return out;
+}
 
 export function ImportModal({
   banks,
@@ -105,123 +106,160 @@ export function ImportModal({
 }) {
   const router = useRouter();
   const [step, setStep] = useState<Step>("upload");
+  const [st, setSt] = useState<ParsedStatement | null>(null);
   const [rows, setRows] = useState<ImportRow[]>([]);
   const [fileName, setFileName] = useState("");
-  const [parseError, setParseError] = useState<string | null>(null);
+  const [bankId, setBankId] = useState<number | null>(null);
+  const [cardId, setCardId] = useState<number | null>(null);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [error, setError] = useState<string | null>(null);
+  const [reading, setReading] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [importing, setImporting] = useState(false);
-  const [importedCount, setImportedCount] = useState(0);
-  const [bankId, setBankId] = useState<number | null>(banks.length === 1 ? banks[0].id : null);
+  const [result, setResult] = useState<ImportResult | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const importBusy = useRef(false);
 
-  const resolveCat = useCallback(
-    (name: string | null, type: TxType) =>
-      name ? categories.find((c) => c.kind === type && c.name === name)?.id ?? null : null,
-    [categories]
-  );
+  const isCard = st?.kind === "cartao";
+  const otherBanks = banks.filter((b) => b.id !== bankId);
+  const defaultOther = otherBanks.length === 1 ? otherBanks[0].id : null;
 
   const handleFile = useCallback(
     async (file: File) => {
-      setParseError(null);
+      setError(null);
       setFileName(file.name);
+      setReading(true);
       try {
-        const parsed = await parseFile(file);
-        if (parsed.length === 0) {
-          setParseError("Nenhuma transação encontrada. Verifique se é um OFX ou CSV válido do seu banco.");
-          return;
+        const [statement, server] = await Promise.all([readStatement(file), loadImportContext()]);
+        const ctx: CategorizeContext = { ...server, categories };
+        setSt(statement);
+        setRows(classifyRows(statement, ctx, banks, cards));
+        if (statement.kind === "cartao") {
+          setCardId(defaultCardId(statement, cards, banks));
+          setBankId(null);
+        } else {
+          setBankId(defaultBankId(statement, banks));
+          setCardId(null);
         }
-        const imported: ImportRow[] = parsed.map((tx) => {
-          const { type, categoryName, isCardPayment } = autoCateg(tx.description, tx.amount);
-          return {
-            ...tx,
-            type,
-            categoryId: resolveCat(categoryName, type),
-            isCardPayment,
-            cardId: null,
-            skip: false,
-          };
-        });
-        setRows(imported);
+        setFilter("all");
         setStep("categorize");
       } catch (e) {
-        setParseError(e instanceof Error ? e.message : "Erro ao processar o arquivo.");
+        setError(e instanceof Error ? e.message : "Erro ao ler o arquivo.");
+      } finally {
+        setReading(false);
       }
     },
-    [resolveCat]
+    [banks, cards, categories]
   );
+
+  // Marca "Já existe" contra o que está gravado no destino escolhido.
+  useEffect(() => {
+    if (step !== "categorize" || !st) return;
+    const target = st.kind === "cartao" ? cardId : bankId;
+    if (target === null) return;
+    const dates = st.txs.map((t) => t.date).concat(st.dueDate ? [st.dueDate] : []).sort();
+    let alive = true;
+    findImportDuplicates({
+      bankId: st.kind === "cartao" ? null : bankId,
+      cardId: st.kind === "cartao" ? cardId : null,
+      from: addDaysISO(dates[0], -1),
+      to: addDaysISO(dates[dates.length - 1], 45),
+    })
+      .then((existing) => {
+        if (!alive) return;
+        setRows((prev) => {
+          const dup = findDuplicateIds(dupCandidates(prev), existing);
+          return prev.map((r) => {
+            const d = dup.has(r.id);
+            return d === r.duplicate ? r : { ...r, duplicate: d, skip: d || r.kind === "invoice_payment" };
+          });
+        });
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [step, st, bankId, cardId]);
 
   const update = useCallback((id: string, changes: Partial<ImportRow>) => {
     setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...changes } : r)));
   }, []);
 
-  const toImport = rows.filter((r) => !r.skip);
+  const selectable = rows.filter((r) => r.kind !== "invoice_payment");
+  const selected = selectable.filter((r) => !r.skip);
+  const pendingCount = selected.filter(isPending).length;
+  const dupCount = rows.filter((r) => r.duplicate).length;
+  const visible = rows.filter((r) => (filter === "pending" ? !r.skip && isPending(r) : filter === "dup" ? r.duplicate : true));
+
+  const mismatch = useMemo(() => {
+    if (!st || st.kind !== "cartao" || st.total === null) return null;
+    const read = rows.filter((r) => r.type === "expense").reduce((s, r) => s + r.amount, 0);
+    return Math.abs(read - st.total) > 0.05 ? read : null;
+  }, [rows, st]);
 
   const handleImport = useCallback(async () => {
-    if (!toImport.length || importBusy.current) return;
+    if (!st || importBusy.current) return;
+    if (isCard ? cardId === null : bankId === null) {
+      setError(isCard ? "Escolha o cartão desta fatura." : "Escolha a conta deste extrato.");
+      return;
+    }
+    const payload = toPayloadRows(rows, defaultOther);
+    if (payload.error) {
+      setError(payload.error);
+      return;
+    }
+    if (payload.rows.length === 0) return;
     importBusy.current = true;
     setImporting(true);
-    setParseError(null);
+    setError(null);
     try {
-      await bulkCreateTransactions(
-        toImport.map((r) => ({
-          description: r.description,
-          amount: Math.abs(r.amount),
-          type: r.type,
-          category_id: r.isCardPayment ? null : r.categoryId,
-          bank_id: bankId,
-          card_id: r.isCardPayment ? r.cardId : null,
-          is_card_payment: r.isCardPayment,
-          occurred_on: r.date,
-        }))
-      );
-      setImportedCount(toImport.length);
+      const res = await importStatement({
+        bankId: isCard ? null : bankId,
+        cardId: isCard ? cardId : null,
+        dueDate: st.dueDate,
+        rows: payload.rows,
+      });
+      setResult(res);
       setStep("done");
       router.refresh();
     } catch (e) {
-      setParseError(e instanceof Error ? e.message : "Erro ao importar.");
+      setError(e instanceof Error ? e.message : "Erro ao importar.");
     } finally {
       importBusy.current = false;
       setImporting(false);
     }
-  }, [toImport, bankId, router]);
+  }, [st, isCard, cardId, bankId, rows, defaultOther, router]);
 
   const STEPS: Step[] = ["upload", "categorize", "done"];
   const LABELS: Record<Step, string> = { upload: "Arquivo", categorize: "Revisar", done: "Concluído" };
   const stepIdx = STEPS.indexOf(step);
 
-  const subtitle =
-    step === "upload"
-      ? "Selecione um arquivo OFX ou CSV do seu banco"
-      : step === "categorize"
-        ? `${rows.length} transações em "${fileName}": revise e importe`
-        : `${importedCount} transações importadas`;
-
   const footer =
     step === "categorize" ? (
       <div className="space-y-2">
-        {parseError && (
-          <p className="flex items-center gap-1 text-xs text-red-300"><AlertCircle className="h-3 w-3" />{parseError}</p>
+        {error && (
+          <p className="flex items-center gap-1 text-xs text-red-300">
+            <AlertCircle className="h-3 w-3" />
+            {error}
+          </p>
         )}
         <SheetFooter
-          secondary={{ label: "Trocar arquivo", onClick: () => { setStep("upload"); setRows([]); } }}
+          secondary={{ label: "Trocar arquivo", onClick: () => { setStep("upload"); setRows([]); setSt(null); setError(null); } }}
           primary={{
-            label: importing ? "Importando..." : `Importar ${toImport.length}`,
+            label: importing ? "Importando..." : `Importar ${selected.length}`,
             icon: importing ? RefreshCw : Check,
             onClick: handleImport,
-            disabled: importing || toImport.length === 0,
+            disabled: importing || selected.length === 0,
           }}
         />
       </div>
-    ) : step === "done" ? (
-      <DoneFooter />
+    ) : step === "done" && result ? (
+      <DoneFooter pending={result.pending} onReview={() => router.push(financeHref("lancamentos", 0, { filtro: "revisar" }))} />
     ) : undefined;
 
   return (
-    <GlassSheet title="Importar extrato" size="lg" onClose={onClose} footer={footer}>
+    <GlassSheet title="Importar extrato" size="xl" onClose={onClose} footer={footer}>
       <div className="space-y-4">
-        <p className="text-sm text-white/65">{subtitle}</p>
-
         <div className="flex items-center gap-1">
           {STEPS.map((s, i) => (
             <div key={s} className="flex items-center gap-1.5">
@@ -240,24 +278,27 @@ export function ImportModal({
 
         {step === "upload" && (
           <div className="flex flex-col items-center gap-5">
+            <p className="self-start text-sm text-white/65">
+              Fatura ou extrato em PDF do Bradesco e do Inter, ou OFX e CSV de qualquer banco.
+            </p>
             <div
               onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
               onDragLeave={() => setIsDragging(false)}
               onDrop={(e) => { e.preventDefault(); setIsDragging(false); const f = e.dataTransfer.files[0]; if (f) handleFile(f); }}
-              onClick={() => fileRef.current?.click()}
+              onClick={() => !reading && fileRef.current?.click()}
               className={`flex w-full max-w-md cursor-pointer flex-col items-center gap-5 rounded-2xl border-2 border-dashed p-10 transition-colors ${
                 isDragging ? "border-white/60 bg-white/10" : "border-white/25 bg-white/5 hover:bg-white/10"
               }`}
             >
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10">
-                <Upload className="h-7 w-7 text-white/80" />
+                {reading ? <RefreshCw className="h-7 w-7 animate-spin text-white/80" /> : <Upload className="h-7 w-7 text-white/80" />}
               </div>
               <div className="text-center">
-                <p className="font-medium text-white">Arraste o arquivo aqui</p>
-                <p className="mt-1 text-sm text-white/60">ou clique para selecionar</p>
+                <p className="font-medium text-white">{reading ? "Lendo o arquivo..." : "Arraste o arquivo aqui"}</p>
+                <p className="mt-1 text-sm text-white/60">{reading ? fileName : "ou clique para selecionar"}</p>
               </div>
               <div className="flex gap-2">
-                {[".ofx", ".csv", ".txt"].map((ext) => (
+                {[".pdf", ".ofx", ".csv"].map((ext) => (
                   <span key={ext} className="rounded-md bg-white/10 px-2 py-1 font-mono text-xs text-white/70">{ext}</span>
                 ))}
               </div>
@@ -265,129 +306,155 @@ export function ImportModal({
             <input
               ref={fileRef}
               type="file"
-              accept=".ofx,.ofc,.csv,.txt"
+              accept=".pdf,.ofx,.ofc,.csv,.txt"
               className="hidden"
-              onChange={(e) => { if (e.target.files?.[0]) handleFile(e.target.files[0]); }}
+              onChange={(e) => { if (e.target.files?.[0]) handleFile(e.target.files[0]); e.target.value = ""; }}
             />
-            {parseError && (
+            {error && (
               <div className="flex max-w-md items-start gap-2 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{parseError}</span>
+                <span>{error}</span>
               </div>
             )}
           </div>
         )}
 
-        {step === "categorize" && (
+        {step === "categorize" && st && (
           <>
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="text-sm font-medium text-white/85">Conta deste extrato:</span>
-              <SelectMenu
-                value={bankId === null ? "" : String(bankId)}
-                onChange={(v) => setBankId(v === "" ? null : Number(v))}
-                placeholder="Sem conta"
-                className="w-44"
-                options={[
-                  { value: "", label: "Sem conta" },
-                  ...banks.map((b) => ({ value: String(b.id), label: b.name, icon: b.icon })),
-                ]}
-              />
-              <span className="num ml-auto text-xs text-white/60">{toImport.length}/{rows.length} selecionadas</span>
+            <p className="text-sm text-white/80">{summary(st, fileName)}</p>
+
+            {mismatch !== null && st.total !== null && (
+              <div className="flex items-start gap-2 rounded-xl border border-amber-300/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>
+                  A soma lida ({formatBRL(mismatch)}) não bate com o total da fatura ({formatBRL(st.total)}). Confira as linhas.
+                </span>
+              </div>
+            )}
+
+            <div className="flex flex-col gap-3 md:flex-row md:items-center">
+              <span className="text-sm font-medium text-white/85">{isCard ? "Cartão desta fatura:" : "Conta deste extrato:"}</span>
+              {isCard ? (
+                <SelectMenu
+                  value={cardId === null ? "" : String(cardId)}
+                  onChange={(v) => setCardId(v === "" ? null : Number(v))}
+                  placeholder="Escolha o cartão"
+                  className="md:w-56"
+                  options={cards.map((c) => ({ value: String(c.id), label: cardLabel(c.name), icon: "credit-card" }))}
+                />
+              ) : (
+                <SelectMenu
+                  value={bankId === null ? "" : String(bankId)}
+                  onChange={(v) => setBankId(v === "" ? null : Number(v))}
+                  placeholder="Escolha a conta"
+                  className="md:w-56"
+                  options={banks.map((b) => ({ value: String(b.id), label: b.name, icon: b.icon }))}
+                />
+              )}
+              <span className="num text-xs text-white/60 md:ml-auto">
+                {selected.length}/{selectable.length} selecionados
+              </span>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm text-white">
-                <thead>
-                  <tr className="border-b border-white/10">
-                    <th className="w-10 py-3 pl-2 text-left">
-                      <GlassCheckbox
-                        aria-label="Selecionar todas"
-                        checked={rows.every((r) => !r.skip)}
-                        onChange={(c) => setRows((prev) => prev.map((r) => ({ ...r, skip: !c })))}
+            <PillTabs<Filter>
+              label="Filtro da importação"
+              value={filter}
+              onChange={setFilter}
+              items={[
+                { value: "all", label: "Todos" },
+                { value: "pending", label: "Para revisar", count: pendingCount },
+                { value: "dup", label: "Já existem", count: dupCount },
+              ]}
+            />
+
+            <ul className="space-y-2">
+              {visible.map((r) => (
+                <li
+                  key={r.id}
+                  className={cn(
+                    "flex flex-col gap-2 rounded-2xl border border-white/10 bg-white/[0.04] p-3 md:flex-row md:items-center md:gap-3",
+                    r.skip && "opacity-45"
+                  )}
+                >
+                  <div className="flex min-w-0 flex-1 items-start gap-3">
+                    <GlassCheckbox
+                      aria-label={`Importar ${r.description}`}
+                      checked={!r.skip}
+                      disabled={r.kind === "invoice_payment"}
+                      onChange={(c) => update(r.id, { skip: !c })}
+                      className="mt-0.5"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm text-white" title={r.description}>{r.description}</p>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-white/55">
+                        <span className="num">{formatDateBR(r.date)}</span>
+                        {badges(r).map((b) => (
+                          <span key={b.label} className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", TONE[b.tone])}>{b.label}</span>
+                        ))}
+                      </div>
+                    </div>
+                    <span className={cn("num shrink-0 text-sm font-semibold", r.type === "income" ? "text-emerald-300" : "text-white")}>
+                      {r.type === "income" ? "+" : "-"}{formatBRL(r.amount)}
+                    </span>
+                  </div>
+                  <div className="pl-8 md:w-56 md:pl-0">
+                    {(r.kind === "normal" || r.kind === "installment") && (
+                      <CategorySelect
+                        value={r.categoryId}
+                        categories={categories.filter((c) => c.kind === r.type)}
+                        kind={r.type}
+                        disabled={r.skip}
+                        onChange={(id) => update(r.id, { categoryId: id, source: id === null ? "none" : "manual" })}
                       />
-                    </th>
-                    <th className="px-3 py-3 text-left text-xs font-medium text-white/60">Data</th>
-                    <th className="px-3 py-3 text-left text-xs font-medium text-white/60">Descrição</th>
-                    <th className="px-3 py-3 text-right text-xs font-medium text-white/60">Valor</th>
-                    <th className="px-3 py-3 text-left text-xs font-medium text-white/60">Tipo</th>
-                    <th className="px-3 py-3 text-left text-xs font-medium text-white/60">Categoria</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/10">
-                  {rows.map((row) => (
-                    <tr key={row.id} className={`transition-colors hover:bg-white/5 ${row.skip ? "opacity-35" : ""}`}>
-                      <td className="py-2.5 pl-2">
-                        <GlassCheckbox
-                          aria-label="Importar esta linha"
-                          checked={!row.skip}
-                          onChange={(c) => update(row.id, { skip: !c })}
-                        />
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-2.5 text-xs text-white/60">
-                        {new Date(row.date + "T00:00:00").toLocaleDateString("pt-BR")}
-                      </td>
-                      <td className="max-w-[220px] px-3 py-2.5">
-                        <span className="block truncate text-xs text-white" title={row.description}>{row.description}</span>
-                      </td>
-                      <td className={`num whitespace-nowrap px-3 py-3 text-right text-xs font-semibold ${row.type === "income" ? "text-emerald-300" : "text-red-300"}`}>
-                        {row.type === "income" ? "+" : "-"}{formatBRL(Math.abs(row.amount))}
-                      </td>
-                      <td className="px-3 py-3">
-                        <button
-                          type="button"
-                          disabled={row.skip}
-                          onClick={() => {
-                            const type: TxType = row.type === "expense" ? "income" : "expense";
-                            update(row.id, { type, categoryId: null, isCardPayment: false });
-                          }}
-                          title="Alternar entre despesa e receita"
-                          className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors disabled:opacity-50 ${
-                            row.type === "income"
-                              ? "bg-emerald-400/15 text-emerald-300 hover:bg-emerald-400/25"
-                              : "bg-red-400/15 text-red-300 hover:bg-red-400/25"
-                          }`}
-                        >
-                          {row.type === "income" ? "Receita" : "Despesa"}
-                        </button>
-                      </td>
-                      <td className="px-3 py-3">
-                        {row.isCardPayment ? (
-                          <SelectMenu
-                            value={row.cardId === null ? "" : String(row.cardId)}
-                            disabled={row.skip}
-                            placeholder="Fatura de qual cartão?"
-                            className="w-44"
-                            onChange={(v) => update(row.id, { cardId: v === "" ? null : Number(v) })}
-                            options={cards.map((c) => ({ value: String(c.id), label: cardLabel(c.name), icon: "credit-card" }))}
-                          />
-                        ) : (
-                          <CategorySelect
-                            value={row.categoryId}
-                            categories={categories.filter((c) => c.kind === row.type)}
-                            kind={row.type}
-                            disabled={row.skip}
-                            onChange={(id) => update(row.id, { categoryId: id })}
-                          />
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                    )}
+                    {r.kind === "transfer" && (
+                      <SelectMenu
+                        value={String(r.otherBankId ?? defaultOther ?? "")}
+                        disabled={r.skip}
+                        placeholder={r.type === "expense" ? "Para qual conta?" : "De qual conta?"}
+                        onChange={(v) => update(r.id, { otherBankId: v === "" ? null : Number(v) })}
+                        options={otherBanks.map((b) => ({ value: String(b.id), label: `${r.type === "expense" ? "Para" : "De"} ${b.name}`, icon: b.icon }))}
+                      />
+                    )}
+                    {r.kind === "card_payment" && (
+                      <SelectMenu
+                        value={r.cardId === null ? "" : String(r.cardId)}
+                        disabled={r.skip}
+                        placeholder="Fatura de qual cartão?"
+                        onChange={(v) => update(r.id, { cardId: v === "" ? null : Number(v) })}
+                        options={cards.map((c) => ({ value: String(c.id), label: cardLabel(c.name), icon: "credit-card" }))}
+                      />
+                    )}
+                    {r.kind === "invoice_payment" && <p className="text-xs text-white/50">Fica de fora: já entra pelo extrato da conta.</p>}
+                  </div>
+                </li>
+              ))}
+              {visible.length === 0 && <li className="py-6 text-center text-sm text-white/55">Nada neste filtro.</li>}
+            </ul>
           </>
         )}
 
-        {step === "done" && (
+        {step === "done" && result && (
           <div className="flex flex-col items-center justify-center gap-4 py-8">
             <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-400/15">
               <Check className="h-8 w-8 text-emerald-300" />
             </div>
-            <div className="text-center">
-              <p className="text-base font-semibold text-white">Importação concluída!</p>
-              <p className="mt-1 text-sm text-white/60">
-                {importedCount} transaç{importedCount !== 1 ? "ões adicionadas" : "ão adicionada"} com sucesso.
+            <div className="space-y-1 text-center">
+              <p className="text-base font-semibold text-white">Importação concluída</p>
+              <p className="text-sm text-white/70">
+                {result.imported} lançamento{result.imported === 1 ? "" : "s"} importado{result.imported === 1 ? "" : "s"}
+                {result.pending > 0 ? `, ${result.pending} para revisar` : ""}.
               </p>
+              {result.installmentsCreated > 0 && (
+                <p className="text-sm text-white/60">
+                  {result.installmentsCreated} parcela{result.installmentsCreated === 1 ? "" : "s"} futura{result.installmentsCreated === 1 ? "" : "s"} já criada{result.installmentsCreated === 1 ? "" : "s"} nas próximas faturas.
+                </p>
+              )}
+              {result.transfers > 0 && (
+                <p className="text-sm text-white/60">
+                  {result.transfers} transferência{result.transfers === 1 ? "" : "s"} entre as suas contas.
+                </p>
+              )}
             </div>
           </div>
         )}
@@ -396,7 +463,13 @@ export function ImportModal({
   );
 }
 
-function DoneFooter() {
+function DoneFooter({ pending, onReview }: { pending: number; onReview: () => void }) {
   const close = useSheetClose();
-  return <SheetFooter primary={{ label: "Fechar", onClick: close }} />;
+  if (pending === 0) return <SheetFooter primary={{ label: "Fechar", onClick: close }} />;
+  return (
+    <SheetFooter
+      secondary={{ label: "Fechar", onClick: close }}
+      primary={{ label: "Ver para revisar", onClick: () => { onReview(); close(); } }}
+    />
+  );
 }

@@ -17,7 +17,6 @@ import {
 } from "@/lib/validation/finance";
 import { DEFAULT_CATEGORIES } from "@/lib/finance/defaults";
 import { autoLinkBills } from "@/lib/finance/bill-link";
-import { matchRule } from "@/lib/finance/rules";
 
 function revalidate() {
   revalidatePath("/financas");
@@ -347,31 +346,5 @@ export async function deleteTransferGroup(group: string) {
   const { supabase } = await requireUser();
   const { error } = await supabase.from("transactions").delete().eq("transfer_group", g);
   if (error) throw new Error(error.message);
-  revalidate();
-}
-
-/** Importação em lote (OFX/CSV). */
-export async function bulkCreateTransactions(raw: unknown) {
-  const arr = transactionInput.array().parse(raw);
-  const { supabase, userId } = await requireUser();
-  await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");
-  const { data: ruleData } = await supabase.from("category_rules").select("pattern,category_id");
-  const rules = (ruleData ?? []) as { pattern: string; category_id: number }[];
-  const rows = arr.map((t) => {
-    const base = normalizeTx(t);
-    const category_id =
-      base.category_id ?? (base.is_card_payment ? null : matchRule(base.description, rules));
-    return {
-      ...base,
-      category_id,
-      // o que o usuário já categorizou na tela de importar conta como revisado
-      reviewed: base.category_id !== null || base.is_card_payment,
-      source: "ofx" as const,
-      user_id: userId,
-    };
-  });
-  const { data, error } = await supabase.from("transactions").insert(rows).select("id");
-  if (error) throw new Error(error.message);
-  await autoLinkBills(supabase, userId, (data ?? []).map((r) => r.id as number));
   revalidate();
 }

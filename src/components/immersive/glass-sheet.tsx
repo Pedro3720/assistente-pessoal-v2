@@ -18,7 +18,7 @@ type Props = {
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
-  size?: "md" | "lg";
+  size?: "md" | "lg" | "xl";
   /** "light": sem desfoque e mais leve, para ver a prévia ao vivo atrás (painel Fundo). */
   backdrop?: "default" | "light";
 };
@@ -113,7 +113,7 @@ function DesktopSheet({ title, onClose, children, footer, size = "md", backdrop 
             aria-labelledby={id}
             className={cn(
               "imm-glass-strong flex max-h-[90vh] w-full flex-col overflow-hidden rounded-3xl text-white shadow-2xl",
-              size === "lg" ? "max-w-lg" : "max-w-md"
+              size === "xl" ? "max-w-3xl" : size === "lg" ? "max-w-lg" : "max-w-md"
             )}
             onClick={(e) => e.stopPropagation()}
           >
