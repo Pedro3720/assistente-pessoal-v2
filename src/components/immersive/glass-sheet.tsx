@@ -25,6 +25,17 @@ type Props = {
 
 const SheetCloseContext = createContext<(() => void) | null>(null);
 
+const SheetLayerContext = createContext<HTMLElement | null>(null);
+
+/**
+ * Camada para painéis flutuantes (seletores) dentro da gaveta do celular. A gaveta (vaul, base
+ * Radix Dialog) deixa o body com pointer-events: none e prende foco e rolagem nela: um painel em
+ * portal no body fica sem toque. Dentro da gaveta devolve a camada; fora dela, null (usa o body).
+ */
+export function useSheetLayer(): HTMLElement | null {
+  return useContext(SheetLayerContext);
+}
+
 /** Fecha a janela de vidro com a animação de saída (mesmo caminho do X). Fora de uma GlassSheet, não faz nada. */
 export function useSheetClose(): () => void {
   return useContext(SheetCloseContext) ?? (() => {});
@@ -126,8 +137,10 @@ function guardConfirm(e: Event) {
 function MobileSheet({ title, onClose, children, footer, backdrop = "default" }: Props) {
   const [open, setOpen] = useState(true);
   const close = useDrawerClose(setOpen, onClose);
+  const [layer, setLayer] = useState<HTMLDivElement | null>(null);
   return (
     <SheetCloseContext.Provider value={close}>
+    <SheetLayerContext.Provider value={layer}>
     <Drawer.Root
       open={open}
       onOpenChange={setOpen}
@@ -164,9 +177,11 @@ function MobileSheet({ title, onClose, children, footer, backdrop = "default" }:
           {footer && (
             <div className="border-t border-white/10 px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">{footer}</div>
           )}
+          <div ref={setLayer} className="pointer-events-none absolute inset-0 z-10" />
         </Drawer.Content>
       </Drawer.Portal>
     </Drawer.Root>
+    </SheetLayerContext.Provider>
     </SheetCloseContext.Provider>
   );
 }
