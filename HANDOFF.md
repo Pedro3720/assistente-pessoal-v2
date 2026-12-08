@@ -26,7 +26,7 @@
   GSAP + Three.js · lucide-react · sonner · @dnd-kit · sharp (gerar assets) · IBM Plex Mono (números).
 
 ## 2. Estado atual (2026-12-08)
-- **Onda 29 (Resumo de Finanças mais visual) pronta na branch `onda29-resumo-visual`**, ainda não mesclada; sem migração, testes 49/49 e build ok (ver 3.34).
+- **Onda 29 (Resumo de Finanças mais visual) mesclada na `main` e enviada ao GitHub em 08/12/2026**, sem migração, testes 49/49 e build ok (ver 3.34).
 - **Onda 28 (importação de extrato e fatura em PDF) e Onda 28b (estorno no cartão) mescladas na `main` e enviadas ao GitHub em 08/12/2026**, sem migração, testes 45/45 e build ok (ver 3.32 e 3.33).
 - **Onda 27 (seletores de vidro e detalhes) mesclada na `main` (fast-forward) e enviada ao GitHub em 08/12/2026**, build ok, sem migração (ver 3.31).
 - **Onda 26 (Zerar Finanças) mesclada na `main` (fast-forward até `b5a6334`) e enviada ao GitHub em 08/12/2026**, build ok,
@@ -1305,7 +1305,7 @@ visível ao usuário.
 - **Testes:** `scripts/estorno.test.mjs` (fatura, limite, totais, categorias) e casos novos em `categorize`/`import-plan`; 45/45.
 - **Commits:** `eb52c34` spec, `6563798` plano, `ce70542` cálculos, `4ede4ff` importação, `12ede23` telas.
 
-### 3.34 Onda 29: Resumo de Finanças mais visual (branch `onda29-resumo-visual`)
+### 3.34 Onda 29: Resumo de Finanças mais visual (mesclada na `main` em 08/12/2026)
 - Spec `docs/superpowers/specs/2026-12-08-onda29-resumo-visual-design.md`, plano `docs/superpowers/plans/2026-12-08-onda29-resumo-visual.md`. Prévia aprovada pelo dono no visual companion.
 - **Card do mês ("Ritmo do mês"):** números Entrou, Saiu e Resultado no topo e gráfico do gasto acumulado dia a dia (`src/components/finance/spend-pace-chart.tsx`, SVG próprio): área vermelha deste mês, linha tracejada do mês passado e linha pontilhada verde na altura do que entrou. Passar o dedo ou o mouse mostra "Dia N", este mês e mês passado. Frase de comparação: "Até hoje você gastou X a mais/menos que no mesmo dia do mês passado".
 - **Cálculo (`src/lib/finance/spend-pace.ts`):** `spendPace` acumula o gasto por dia com a mesma regra do "Saiu" (compras contam, estornos abatem, transferências e pagamentos de fatura ficam fora); `paceComparison` compara no mesmo dia. Dados do mês anterior vêm de `getMonthSpendRows` (`data/finance.ts`).
