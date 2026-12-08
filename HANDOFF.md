@@ -26,6 +26,7 @@
   GSAP + Three.js · lucide-react · sonner · @dnd-kit · sharp (gerar assets) · IBM Plex Mono (números).
 
 ## 2. Estado atual (2026-12-08)
+- **Onda 27 (seletores de vidro e detalhes) pronta na branch `onda27-seletores`**, build ok, sem migração; falta o OK do dono para mesclar na `main` e enviar (ver 3.31).
 - **Onda 26 (Zerar Finanças) mesclada na `main` (fast-forward até `b5a6334`) e enviada ao GitHub em 08/12/2026**, build ok,
   migração `0026` já rodada (ver 3.30).
 - **Onda 25 (Finanças repensada) mesclada na `main` (fast-forward até `bea0f16`) e enviada ao GitHub em 08/12/2026**,
@@ -1238,6 +1239,38 @@ visível ao usuário.
 - **Conferido no navegador, sem zerar:** contagens reais (0 lançamentos, 11 contas de Próximos, 4 cartões, 5 contas bancárias), botão travado com "zera" e liberado com "zerar", menu no PC e no celular.
 - **Revisão (sonnet):** 0 crítico, 0 importante. Corrigidos 4 menores: corrida entre ler as conexões e apagar (agora a função devolve o que apagou), desligamento no Pluggy em série, contagem travada em "Contando..." se falhar, e aviso quando o Pluggy falha.
 - **Commits:** `411f361` spec, `51c1d52` plano, `706fe1f` função e ações, `905c471` janela e menu, `53f4776` correções da revisão.
+
+### 3.31 Onda 27: seletores de vidro e detalhes (branch `onda27-seletores`, 08/12/2026)
+- Spec `docs/superpowers/specs/2026-12-08-onda27-seletores-e-detalhes-design.md`, plano `docs/superpowers/plans/2026-12-08-onda27-seletores.md`. Visual aprovado pelo dono antes de codar.
+- **Por quê:** o seletor nativo de data, de hora e o `<select>` abriam brancos, fora do visual de vidro do site.
+- **Componentes novos (sem biblioteca):**
+  - `src/components/ui/floating-panel.tsx`: painel comum. Abre embaixo ou em cima conforme o espaço, limita a altura à tela, fecha com Esc ou clique fora. Mantém uma pilha: painel dentro de painel funciona, e o Esc fecha só o de cima.
+  - `date-field.tsx`: calendário do mês com Hoje e Limpar, teclado completo.
+  - `time-field.tsx`: digitar (9, 930, 1430, 14h) ou escolher numa lista de 15 em 15. O Enter só troca a hora se a pessoa andou na lista com as setas.
+  - `glass-checkbox.tsx`.
+  - `SelectMenu` e `IconPicker` passaram a usar o painel comum.
+- **Bug antigo corrigido:** no celular, os seletores dentro da gaveta (vaul) não aceitavam toque, e o Esc fechava a gaveta junto. Agora `GlassSheet` expõe uma camada (`useSheetLayer`) onde os painéis abrem.
+- **Funções em `src/lib/dates.ts`:** `addDaysISO`, `monthGrid`, `monthTitle`, `parseTime`, `slotIndex`, `nowTimeSP`, com teste em `scripts/dates.test.mjs` (`node --test scripts/dates.test.mjs`).
+- **Onde entrou:**
+  - Tarefa: data, hora, categoria e lembrete.
+  - Evento: data, horas e lembrete. Agora avisa se faltar hora.
+  - Finanças: data em lançamento, conta de Próximos e pagar fatura; caixas de marcar em Próximos, regra e importar.
+- **Detalhes visuais:**
+  - barra de rolagem fina em todo lugar, inclusive nas janelas (em `@layer base`, para não vencer utilitários do Tailwind);
+  - Perfil na largura toda;
+  - textareas sem redimensionar;
+  - calendário mostra bolinhas ou rótulos conforme a largura da célula (`@container`, 88px);
+  - no celular, as ações de vidro do topo viram só ícone (com `aria-label`), e o "+ Evento" do Dashboard mantém o texto (`keepLabel`);
+  - `DndContext id="tasks-dnd"` acaba com o aviso de hidratação em Tarefas.
+- **Revisões:** uma por task (todas aprovadas) e uma final (opus). A final achou 4 importantes, todos corrigidos e conferidos no navegador:
+  - ícone em "Nova categoria" se perdia;
+  - calendário podia sair da tela em celular pequeno;
+  - Enter trocava hora fora da grade;
+  - barra de rolagem global vencia `[scrollbar-width:none]`.
+- **Fora do escopo:** "atrasada pela hora" em Tarefas, Lottie bloqueado pelo CSP, intervalo de datas.
+- **Menores aceitos:** ordem de Tab do painel no PC (no body), `HeroAction` só ícone exige texto como filho, "Sem lembrete" volta a 15 min ao trocar a hora (igual antes).
+- **Dica de dev:** depois de `npm run build` com o `npm run dev` aberto, o dev pode servir código velho. Pare o dev, apague `.next/dev` e suba de novo.
+- **Commits:** `3b026bc` + `8bebf6f` docs, `5b288ff` datas, `ab21e9f` painel e gaveta, `078e7d7` componentes, `d285d8b` tarefas e agenda, `242f4fb` finanças, `f7141b0` detalhes, `7471612` + `891b36f` correções da revisão final.
 
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 
