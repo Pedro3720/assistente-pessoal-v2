@@ -3,6 +3,7 @@ import { monthBounds, shiftMonth } from "@/lib/dates";
 import { dueDate } from "@/lib/finance/billing-cycle";
 import { buildCardInvoice } from "@/lib/finance/invoice";
 import { monthTotals } from "@/lib/finance/month-totals";
+import type { PaceTx } from "@/lib/finance/spend-pace";
 import type { InstallmentRow } from "@/lib/finance/installments";
 import type {
   Bank,
@@ -366,4 +367,17 @@ export async function getRecurringCandidates(
     .order("id", { ascending: true });
   if (error) return [];
   return detectCandidates((data ?? []) as TxSlim[], existingNames);
+}
+
+/** Lançamentos de um mês só com as colunas do ritmo do mês (linha do mês anterior no Resumo, Onda 29). */
+export async function getMonthSpendRows(year: number, month: number): Promise<PaceTx[]> {
+  const supabase = await createClient();
+  const { start, end } = monthBounds(year, month);
+  const { data, error } = await supabase
+    .from("transactions")
+    .select("amount,type,card_id,is_transfer,is_card_payment,occurred_on")
+    .gte("occurred_on", start)
+    .lte("occurred_on", end);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as PaceTx[];
 }

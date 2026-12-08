@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getFinanceData, getCardPayments, getBankStatement, getInstallmentRows, getRecurringCandidates } from "@/lib/data/finance";
+import { getFinanceData, getCardPayments, getBankStatement, getInstallmentRows, getRecurringCandidates, getMonthSpendRows } from "@/lib/data/finance";
 import { getPluggyItems } from "@/lib/data/pluggy";
 import { getBillsMonth } from "@/lib/data/bills";
 import { pluggyConfigurada } from "@/lib/pluggy/client";
@@ -10,6 +10,7 @@ import { currentYearMonth, shiftMonth, monthLabel, monthBounds, todayISO } from 
 import { invoiceOccurrence } from "@/lib/finance/bills";
 import { invoiceStatus } from "@/lib/finance/invoice-status";
 import { categoryTotals } from "@/lib/finance/category-totals";
+import { spendPace, daysInMonth } from "@/lib/finance/spend-pace";
 import { GlassError } from "@/components/immersive";
 import { FinanceHeader } from "@/components/finance/finance-header";
 import { FinanceTabs, type Aba } from "@/components/finance/finance-tabs";
@@ -73,6 +74,13 @@ export default async function FinancasPage({
     const faturaAtual = now.cards
       .filter((c) => invoiceStatus(c, todayCardPayments.filter((t) => t.card_id === c.id), today).estado !== "paga")
       .reduce((s, c) => s + c.fatura_mes, 0);
+    // ritmo do mês (Onda 29): até hoje no mês atual, o mês inteiro nos outros; o mês anterior é a comparação
+    const prevYm = shiftMonth(year, month, -1);
+    const prevRows = await getMonthSpendRows(prevYm.year, prevYm.month).catch(() => null);
+    const totalDays = daysInMonth(year, month);
+    const lastDay = offset === 0 ? Number(today.slice(8, 10)) : totalDays;
+    const pace = spendPace(data.monthTransactions, year, month, lastDay);
+    const prevPace = prevRows ? spendPace(prevRows, prevYm.year, prevYm.month, daysInMonth(prevYm.year, prevYm.month)) : null;
     body = (
       <SummaryView
         tenho={tenho}
@@ -82,6 +90,11 @@ export default async function FinancasPage({
         saiu={data.totals.expense}
         categories={categoryTotals(data.monthTransactions, data.categories)}
         monthLabel={label}
+        pace={pace}
+        prevPace={prevPace}
+        totalDays={totalDays}
+        isCurrentMonth={offset === 0}
+        offset={offset}
       />
     );
   } else if (aba === "lancamentos") {

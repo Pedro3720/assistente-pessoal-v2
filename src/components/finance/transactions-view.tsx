@@ -65,7 +65,12 @@ export function TransactionsView({
     }
   };
   const [search, setSearch] = useState("");
-  const [cat, setCat] = useState("");
+  // "?cat=" vem do Resumo (clique numa categoria): o filtro começa nela e acompanha a URL
+  const catParam = searchParams.get("cat");
+  const [cat, setCat] = useState(catParam ?? "");
+  useEffect(() => {
+    if (catParam !== null) setCat(catParam);
+  }, [catParam]);
   const [open, setOpen] = useState<Transaction | null>(null);
 
   const allTx = useMemo(() => {

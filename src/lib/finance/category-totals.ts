@@ -12,7 +12,10 @@ export type CategoryTotal = {
 };
 
 /** Cores por posição (maior gasto primeiro); "Sem categoria" fica cinza. */
-const PALETTE = ["#f97316", "#3b82f6", "#ec4899", "#10b981", "#8b5cf6", "#eab308", "#14b8a6", "#ef4444"];
+const PALETTE = [
+  "#f97316", "#3b82f6", "#ec4899", "#10b981", "#8b5cf6", "#eab308", "#14b8a6", "#ef4444",
+  "#06b6d4", "#84cc16", "#d946ef", "#6366f1",
+];
 
 /**
  * Gastos do mês por categoria, do maior para o menor. Só a compra conta: ficam de fora
