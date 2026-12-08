@@ -88,3 +88,42 @@ export type BillInput = z.infer<typeof billInput>;
 export const rulePatternInput = z.string().trim().min(2, "Texto da regra muito curto").max(60);
 
 export const periodParam = isoDate;
+
+// ─── Importação de extrato e fatura (Onda 28) ────────────
+const importDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data inválida");
+const importDesc = z.string().trim().min(1, "Descrição obrigatória").max(200);
+const importMoney = z.number().positive("O valor deve ser maior que zero").max(9999999999.99);
+const importCat = z.number().int().positive().nullable();
+const importId = z.number().int().positive();
+
+/** Uma linha da importação. Ver `importStatement` em `src/lib/actions/import.ts`. */
+export const importRowInput = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("normal"), description: importDesc, amount: importMoney, type: txTypeSchema, date: importDate, categoryId: importCat, reviewed: z.boolean() }),
+  z.object({
+    kind: z.literal("installment"),
+    description: importDesc,
+    amount: importMoney,
+    date: importDate,
+    categoryId: importCat,
+    reviewed: z.boolean(),
+    no: z.number().int().min(1).max(99),
+    total: z.number().int().min(1).max(99),
+  }),
+  z.object({ kind: z.literal("transfer"), amount: importMoney, date: importDate, direction: z.enum(["out", "in"]), otherBankId: importId }),
+  z.object({ kind: z.literal("card_payment"), description: importDesc, amount: importMoney, date: importDate, cardId: importId }),
+]);
+export type ImportRowInput = z.infer<typeof importRowInput>;
+
+export const importStatementInput = z.object({
+  bankId: importId.nullable(),
+  cardId: importId.nullable(),
+  dueDate: importDate.nullable(),
+  rows: z.array(importRowInput).min(1, "Nada para importar").max(500),
+});
+
+export const importRangeInput = z.object({
+  bankId: importId.nullable(),
+  cardId: importId.nullable(),
+  from: importDate,
+  to: importDate,
+});
