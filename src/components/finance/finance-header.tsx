@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronLeft, ChevronRight, Plus, Upload, Tags, MoreHorizontal } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Upload, Tags, MoreHorizontal, Trash2 } from "lucide-react";
 import { PageHero, HeroAction, HERO_GLASS, GlassSheet } from "@/components/immersive";
 import { ensureDefaultCategories } from "@/lib/actions/finance";
 import { CategoriesRulesSheet } from "./categories-rules-sheet";
 import { ImportModal } from "./import-modal";
+import { ResetFinanceSheet } from "./reset-finance-sheet";
 import { TransactionFormSheet } from "./transaction-form-sheet";
 import type { BankWithBalance, CardWithInvoice, Category, CategoryRule } from "@/types/finance";
 
@@ -33,6 +34,7 @@ export function FinanceHeader({
   const [catsOpen, setCatsOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [resetOpen, setResetOpen] = useState(false);
 
   // ação rápida "Nova transação" (/financas?new=1) abre o Novo lançamento
   useEffect(() => {
@@ -90,7 +92,7 @@ export function FinanceHeader({
             <HeroAction icon={Plus} variant="solid" onClick={() => setNewOpen(true)}>
               Novo lançamento
             </HeroAction>
-            <button type="button" aria-label="Mais ações" onClick={() => setMoreOpen(true)} className={`${HERO_GLASS} md:hidden`}>
+            <button type="button" aria-label="Mais ações" onClick={() => setMoreOpen(true)} className={HERO_GLASS}>
               <MoreHorizontal className="h-4 w-4" />
             </button>
           </>
@@ -114,12 +116,22 @@ export function FinanceHeader({
                 {it.label}
               </button>
             ))}
+            <div className="my-2 h-px bg-white/10" />
+            <button
+              type="button"
+              onClick={() => { setMoreOpen(false); setResetOpen(true); }}
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium text-red-300 hover:bg-red-500/10"
+            >
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-red-500/15"><Trash2 className="h-4 w-4" /></span>
+              Zerar Finanças
+            </button>
           </div>
         </GlassSheet>
       )}
 
       {importOpen && <ImportModal banks={banks} cards={cards} categories={categories} onClose={() => setImportOpen(false)} />}
       {newOpen && <TransactionFormSheet banks={banks} cards={cards} categories={categories} defaultDate={defaultDate} onClose={() => setNewOpen(false)} />}
+      {resetOpen && <ResetFinanceSheet onClose={() => setResetOpen(false)} />}
       {catsOpen && <CategoriesRulesSheet categories={categories} rules={rules} onClose={() => setCatsOpen(false)} />}
     </>
   );
