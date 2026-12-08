@@ -72,6 +72,7 @@ export async function findBillCandidates(billId: number, period: string): Promis
     supabase.from("bill_payments").select("transaction_id").not("transaction_id", "is", null),
   ]);
   if (txRes.error) throw new Error(txRes.error.message);
+  // Fail-soft de propósito: se a leitura falhar (ex.: tabela ainda não existe antes da migração), trata como sem ligações.
   const used = new Set((payRes.data ?? []).map((p) => p.transaction_id as number));
   const occ = { description: bill.description, amount: bill.amount, type: bill.type, date };
   return ((txRes.data ?? []) as Transaction[]).filter(
@@ -89,10 +90,36 @@ export async function payBill(billId: number, period: string, mode: PayMode) {
   const id = idParam.parse(billId);
   const date = periodParam.parse(period);
   const { supabase, userId } = await requireUser();
+  await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");
   let transactionId: number | null = null;
+  let createdTxId: number | null = null;
+
+  const { data: existing, error: existingError } = await supabase
+    .from("bill_payments")
+    .select("id")
+    .eq("bill_id", id)
+    .eq("period", date)
+    .maybeSingle();
+  if (existingError) throw new Error(existingError.message);
+  if (existing) throw new Error("Esta conta já está marcada como paga neste mês.");
 
   if (mode.kind === "link") {
-    transactionId = idParam.parse(mode.transactionId);
+    const txId = idParam.parse(mode.transactionId);
+    const { data: tx, error: txError } = await supabase
+      .from("transactions")
+      .select("id")
+      .eq("id", txId)
+      .maybeSingle();
+    if (txError) throw new Error(txError.message);
+    if (!tx) throw new Error("Lançamento não encontrado.");
+    const { data: used, error: usedError } = await supabase
+      .from("bill_payments")
+      .select("id")
+      .eq("transaction_id", txId)
+      .limit(1);
+    if (usedError) throw new Error(usedError.message);
+    if (used && used.length > 0) throw new Error("Esse lançamento já está ligado a outra conta.");
+    transactionId = txId;
   } else if (mode.kind === "create") {
     const bill = await readBill(id);
     const { data, error } = await supabase
@@ -112,15 +139,19 @@ export async function payBill(billId: number, period: string, mode: PayMode) {
       .single();
     if (error) throw new Error(error.message);
     transactionId = (data as { id: number }).id;
+    createdTxId = transactionId;
   }
 
   const { error } = await supabase
     .from("bill_payments")
-    .upsert(
-      { user_id: userId, bill_id: id, period: date, transaction_id: transactionId, auto: false },
-      { onConflict: "bill_id,period" }
-    );
-  if (error) throw new Error(error.message);
+    .insert({ user_id: userId, bill_id: id, period: date, transaction_id: transactionId, auto: false });
+  if (error) {
+    if (createdTxId !== null) {
+      // Melhor esforço: não deixa lançamento órfão se o pagamento não foi gravado.
+      await supabase.from("transactions").delete().eq("id", createdTxId);
+    }
+    throw new Error(error.message);
+  }
   revalidate();
 }
 
