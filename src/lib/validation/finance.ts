@@ -62,29 +62,6 @@ export const transferInput = z
   });
 export type TransferInput = z.infer<typeof transferInput>;
 
-export const subscriptionInput = z.object({
-  name: z.string().trim().min(1, "Nome obrigatório"),
-  icon: z.string().trim().min(1).default("repeat"),
-  amount: z.number().positive("O valor deve ser maior que zero"),
-  billing_day: z.number().int().min(1).max(31).nullable().default(null),
-  category_id: z.number().int().nullable().default(null),
-  bank_id: z.number().int().nullable().default(null),
-  card_id: z.number().int().nullable().default(null),
-  active: z.boolean().default(true),
-});
-export type SubscriptionInput = z.infer<typeof subscriptionInput>;
-
-export const plannedItemInput = z.object({
-  description: z.string().trim().min(1, "Descrição obrigatória"),
-  amount: z.number().positive("O valor deve ser maior que zero"),
-  type: txTypeSchema,
-  category_id: z.number().int().nullable().default(null),
-  bank_id: z.number().int().nullable().default(null),
-  card_id: z.number().int().nullable().default(null),
-  due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data inválida"),
-});
-export type PlannedItemInput = z.infer<typeof plannedItemInput>;
-
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data inválida");
 
 export const billInput = z.object({

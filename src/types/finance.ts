@@ -102,18 +102,6 @@ export interface CardWithInvoice extends CreditCard {
   cycle_due: string | null;
 }
 
-export interface Subscription {
-  id: number;
-  name: string;
-  icon: string;
-  amount: number;
-  billing_day: number | null;
-  category_id: number | null;
-  bank_id: number | null;
-  card_id: number | null;
-  active: boolean;
-}
-
 /** Candidato detectado no histórico (ainda não é uma assinatura salva). */
 export interface RecurringCandidate {
   key: string; // descrição normalizada (chave de dedupe)
@@ -121,29 +109,6 @@ export interface RecurringCandidate {
   amount: number; // valor sugerido (ocorrência mais recente)
   billing_day: number; // dia do mês mais frequente
   months: number; // em quantos meses distintos apareceu
-  category_id: number | null;
-  bank_id: number | null;
-  card_id: number | null;
-}
-
-export interface PlannedItem {
-  id: number;
-  description: string;
-  amount: number;
-  type: TxType;
-  category_id: number | null;
-  bank_id: number | null;
-  card_id: number | null;
-  due_date: string;              // YYYY-MM-DD (data prevista)
-  transaction_id: number | null; // null = a realizar; preenchido = realizado
-}
-
-/** Despesa prevista sugerida a partir de uma assinatura ativa (#7). */
-export interface PlanSuggestion {
-  key: string;              // nome normalizado (chave de dedupe)
-  name: string;             // nome da assinatura
-  amount: number;           // valor mensal da assinatura
-  due_date: string;         // mês visualizado + billing_day (com clamp do dia)
   category_id: number | null;
   bank_id: number | null;
   card_id: number | null;

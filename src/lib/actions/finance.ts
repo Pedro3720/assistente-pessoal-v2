@@ -13,11 +13,8 @@ import {
   categoryInput,
   installmentInput,
   transferInput,
-  subscriptionInput,
-  plannedItemInput,
   type TransactionInput,
 } from "@/lib/validation/finance";
-import type { PlannedItem } from "@/types/finance";
 import { DEFAULT_CATEGORIES } from "@/lib/finance/defaults";
 import { autoLinkBills } from "@/lib/finance/bill-link";
 import { matchRule } from "@/lib/finance/rules";
@@ -360,126 +357,5 @@ export async function bulkCreateTransactions(raw: unknown) {
   const { data, error } = await supabase.from("transactions").insert(rows).select("id");
   if (error) throw new Error(error.message);
   await autoLinkBills(supabase, userId, (data ?? []).map((r) => r.id as number));
-  revalidate();
-}
-
-// ─── Assinaturas ──────────────────────────────────────────
-export async function createSubscription(raw: unknown) {
-  const input = subscriptionInput.parse(raw);
-  const { supabase, userId } = await requireUser();
-  const { error } = await supabase
-    .from("subscriptions")
-    .insert({ ...input, user_id: userId });
-  if (error) throw new Error(error.message);
-  revalidate();
-}
-
-export async function updateSubscription(id: number, raw: unknown) {
-  const rowId = idParam.parse(id);
-  const input = subscriptionInput.partial().parse(raw);
-  const { supabase } = await requireUser();
-  const { error } = await supabase.from("subscriptions").update(input).eq("id", rowId);
-  if (error) throw new Error(error.message);
-  revalidate();
-}
-
-export async function deleteSubscription(id: number) {
-  const rowId = idParam.parse(id);
-  const { supabase } = await requireUser();
-  const { error } = await supabase.from("subscriptions").delete().eq("id", rowId);
-  if (error) throw new Error(error.message);
-  revalidate();
-}
-
-// ─── Planejamento mensal ──────────────────────────────────
-export async function createPlannedItem(raw: unknown) {
-  const input = plannedItemInput.parse(raw);
-  const { supabase, userId } = await requireUser();
-  const { error } = await supabase
-    .from("planned_items")
-    .insert({ ...input, user_id: userId });
-  if (error) throw new Error(error.message);
-  revalidate();
-}
-
-export async function updatePlannedItem(id: number, raw: unknown) {
-  const rowId = idParam.parse(id);
-  const input = plannedItemInput.partial().parse(raw);
-  const { supabase } = await requireUser();
-  const { error } = await supabase.from("planned_items").update(input).eq("id", rowId);
-  if (error) throw new Error(error.message);
-  revalidate();
-}
-
-export async function deletePlannedItem(id: number) {
-  const rowId = idParam.parse(id);
-  const { supabase } = await requireUser();
-  const { error } = await supabase.from("planned_items").delete().eq("id", rowId);
-  if (error) throw new Error(error.message);
-  revalidate();
-}
-
-/** Lança a transação real a partir do item e vincula (transaction_id). */
-export async function realizePlannedItem(id: number) {
-  const rowId = idParam.parse(id);
-  const { supabase, userId } = await requireUser();
-  const { data, error: readErr } = await supabase
-    .from("planned_items")
-    .select("*")
-    .eq("id", rowId)
-    .single();
-  if (readErr) throw new Error(readErr.message);
-  const item = data as PlannedItem;
-  if (item.transaction_id != null) return; // já realizado
-
-  const txInput = normalizeTx({
-    description: item.description,
-    amount: Number(item.amount),
-    type: item.type,
-    category_id: item.category_id,
-    bank_id: item.bank_id,
-    card_id: item.card_id,
-    is_card_payment: false,
-    occurred_on: item.due_date,
-  });
-
-  const { data: tx, error: insErr } = await supabase
-    .from("transactions")
-    .insert({ ...txInput, user_id: userId })
-    .select("id")
-    .single();
-  if (insErr) throw new Error(insErr.message);
-
-  // Vínculo atômico: só casa se o item ainda estiver pendente (transaction_id null).
-  // Em corrida (duplo clique), a 2ª chamada casa 0 linhas e desfaz a própria transação,
-  // evitando dois lançamentos e uma transação órfã.
-  const { data: linked, error: linkErr } = await supabase
-    .from("planned_items")
-    .update({ transaction_id: (tx as { id: number }).id })
-    .eq("id", rowId)
-    .is("transaction_id", null)
-    .select("id");
-  if (linkErr || !linked || linked.length === 0) {
-    await supabase.from("transactions").delete().eq("id", (tx as { id: number }).id);
-    if (linkErr) throw new Error(linkErr.message);
-    return; // item já realizado por outra chamada — evita transação duplicada
-  }
-  revalidate();
-}
-
-/** Desfaz: remove a transação vinculada (a FK on delete set null volta o item a pendente). */
-export async function unrealizePlannedItem(id: number) {
-  const rowId = idParam.parse(id);
-  const { supabase } = await requireUser();
-  const { data, error: readErr } = await supabase
-    .from("planned_items")
-    .select("transaction_id")
-    .eq("id", rowId)
-    .single();
-  if (readErr) throw new Error(readErr.message);
-  const txId = (data as { transaction_id: number | null }).transaction_id;
-  if (txId == null) return;
-  const { error } = await supabase.from("transactions").delete().eq("id", txId);
-  if (error) throw new Error(error.message);
   revalidate();
 }

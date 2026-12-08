@@ -1,9 +1,6 @@
 import {
   getFinanceData,
   getBankStatement,
-  getSubscriptions,
-  getMonthlyPlan,
-  getMonthlyExpenseSeries,
   getCardPayments,
   getInstallmentRows,
 } from "@/lib/data/finance";
@@ -23,12 +20,9 @@ import { CardForecast } from "@/components/finance/card-forecast";
 import { CategoryManagerButton } from "@/components/finance/category-manager-button";
 import { TransactionsSection } from "@/components/finance/transactions-section";
 import { Statement } from "@/components/finance/statement";
-import { SubscriptionsSection } from "@/components/finance/subscriptions-section";
-import { PlanningSection } from "@/components/finance/planning-section";
 import { ImportButton } from "@/components/finance/import-button";
 import { CategoryDonut } from "@/components/finance/category-donut";
 import { CategoryLegend } from "@/components/finance/category-legend";
-import { MonthlyExpenseChart } from "@/components/finance/monthly-expense-chart";
 import { pluggyConfigurada } from "@/lib/pluggy/client";
 import { buildCategorySlices } from "@/lib/finance/category-chart";
 import { buildInstallmentGroups } from "@/lib/finance/installments";
@@ -46,8 +40,6 @@ const TAB_ITEMS = [
   { value: "transacoes", label: "Transações" },
   { value: "contas", label: "Contas" },
   { value: "cartoes", label: "Cartões" },
-  { value: "agendadas", label: "Agendadas" },
-  { value: "recorrentes", label: "Recorrentes" },
 ] satisfies { value: string; label: string }[];
 
 type Aba = (typeof TAB_ITEMS)[number]["value"];
@@ -99,28 +91,14 @@ export default async function FinancasPage({
     banks.find((b) => String(b.id) === conta)?.id ?? banks[0]?.id;
   const [
     statement,
-    subs,
-    plan,
     pluggyItems,
     paraCategorizar,
-    monthlyExpenseSeries,
     cardPayments,
     installmentRows,
   ] = await Promise.all([
     selectedBankId ? getBankStatement(selectedBankId, year, month) : Promise.resolve(null),
-    getSubscriptions(year, month).catch(() => ({
-      subscriptions: [],
-      candidates: [],
-      monthlyTotal: 0,
-    })),
-    getMonthlyPlan(year, month).catch(() => ({
-      items: [],
-      suggestions: [],
-      totals: { previstoReceber: 0, previstoPagar: 0, saldoPrevisto: 0, pendentes: 0 },
-    })),
     getPluggyItems().catch(() => []),
     getPendingReview().catch(() => []),
-    getMonthlyExpenseSeries(year, month).catch(() => []),
     getCardPayments(year, month).catch(() => []),
     getInstallmentRows().catch(() => []),
   ]);
@@ -138,10 +116,8 @@ export default async function FinancasPage({
 
   // Projeção das próximas faturas (Task 11, Onda 19): seis ciclos seguintes
   // ao visualizado (o em foco já aparece no cabeçalho do CardDetail), cada um
-  // somando as mesmas parcelas futuras da Task 10 (installmentRows) e as
-  // assinaturas ativas vinculadas ao cartão. subs.subscriptions já vem
-  // carregado para a aba Recorrentes, sem filtro de mês (é a lista toda,
-  // ativas e inativas), por isso nenhuma consulta nova entra aqui.
+  // somando as mesmas parcelas futuras da Task 10 (installmentRows) e (por
+  // enquanto) sem assinaturas: a lista de contas mensais no cartão entra na Task 7.
   const forecastByCard: Record<number, ReturnType<typeof buildCardForecast>> = Object.fromEntries(
     cards.map((c) => [
       c.id,
@@ -150,7 +126,7 @@ export default async function FinancasPage({
         c.closing_day,
         c.due_day,
         installmentRows,
-        subs.subscriptions,
+        [],
         year,
         month
       ),
@@ -198,10 +174,8 @@ export default async function FinancasPage({
 
   const byCat = new Map<string, { icon: string; total: number; limit: number | null }>();
   for (const t of monthTransactions) {
-    // Pagamento de fatura conta como despesa (Onda 20, decisão do dono): o
-    // mesmo gasto passa a ser contado na compra e no pagamento. Ver o spec
-    // 2026-08-06 para o porquê antes de "corrigir" isso.
-    if (t.type !== "expense" || t.is_transfer) continue;
+    // Só a compra conta (Onda 25): pagamento de fatura fica de fora, como em totals.expense.
+    if (t.type !== "expense" || t.is_transfer || t.is_card_payment) continue;
     const cat = categories.find((c) => c.id === t.category_id);
     const key = cat ? cat.name : "Sem categoria";
     const icon = cat?.icon ?? "tag";
@@ -258,10 +232,6 @@ export default async function FinancasPage({
           <div className="grid gap-6 md:grid-cols-[1fr_320px]">
             {/* coluna principal: série mensal em cima, categorias embaixo */}
             <div className="space-y-6">
-              <Reveal>
-                <MonthlyExpenseChart data={monthlyExpenseSeries} />
-              </Reveal>
-
               {/* despesas por categoria */}
               <Reveal>
                 <div className="rounded-lg bg-card p-4">
@@ -318,37 +288,6 @@ export default async function FinancasPage({
       {aba === "cartoes" && (
         <Reveal>
           <CardWallet cards={cards} bankSlugById={bankSlugById} banks={banks} renderDetail={cardDetailById} />
-        </Reveal>
-      )}
-
-      {/* assinaturas recorrentes */}
-      {aba === "recorrentes" && (
-        <Reveal>
-          <SubscriptionsSection
-            subscriptions={subs.subscriptions}
-            candidates={subs.candidates}
-            monthlyTotal={subs.monthlyTotal}
-            categories={categories}
-            banks={banks}
-            cards={cards}
-          />
-        </Reveal>
-      )}
-
-      {/* planejamento mensal */}
-      {aba === "agendadas" && (
-        <Reveal>
-          <PlanningSection
-            items={plan.items}
-            suggestions={plan.suggestions}
-            previstoReceber={plan.totals.previstoReceber}
-            previstoPagar={plan.totals.previstoPagar}
-            saldoPrevisto={plan.totals.saldoPrevisto}
-            categories={categories}
-            banks={banks}
-            cards={cards}
-            defaultDate={defaultDate}
-          />
         </Reveal>
       )}
 

@@ -28,7 +28,7 @@ export type ForecastSubscription = {
 export type ForecastRow = { label: string; total: number };
 
 /**
- * Mesma regra de resolução de data de cobrança usada em `getMonthlyPlan`
+ * Mesma regra de resolução de data de cobrança usada nas contas a pagar
  * (src/lib/data/finance.ts): o dia da assinatura é travado no último dia do
  * mês em questão. Como a janela de um ciclo pode atravessar virada de mês
  * (cartão que fecha depois do dia de vencimento), os dois meses que a janela

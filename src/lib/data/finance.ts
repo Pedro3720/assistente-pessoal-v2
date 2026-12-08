@@ -10,10 +10,7 @@ import type {
   CardWithInvoice,
   Category,
   Transaction,
-  Subscription,
   RecurringCandidate,
-  PlannedItem,
-  PlanSuggestion,
 } from "@/types/finance";
 
 const num = (v: unknown) => Number(v) || 0;
@@ -118,13 +115,11 @@ export async function getFinanceData(year: number, month: number) {
   const income = monthTransactions
     .filter((t) => t.type === "income" && !t.is_transfer)
     .reduce((s, t) => s + num(t.amount), 0);
-  // Compra no cartão CONTA como despesa do mês (visão de competência) e mantém
-  // sua categoria. Pagamento de fatura entra no total de despesas (Onda 20,
-  // decisão do dono): o mesmo gasto é contado na compra e no pagamento. O
-  // cálculo da fatura, em lib/finance/invoice.ts, continua tratando pagamento
-  // à parte.
+  // Só a compra conta (Onda 25, decisão do dono, desfaz a regra da Onda 20): a compra no cartão é a
+  // despesa, no dia e na categoria dela; o pagamento da fatura só tira o dinheiro da conta e quita o
+  // cartão. O cálculo da fatura (lib/finance/invoice.ts) não muda.
   const expense = monthTransactions
-    .filter((t) => t.type === "expense" && !t.is_transfer)
+    .filter((t) => t.type === "expense" && !t.is_transfer && !t.is_card_payment)
     .reduce((s, t) => s + num(t.amount), 0);
 
   return {
@@ -275,9 +270,9 @@ type TxSlim = Pick<
   "description" | "amount" | "occurred_on" | "category_id" | "bank_id" | "card_id"
 >;
 
-/** Deriva candidatos a assinatura a partir do histórico de despesas. */
-function detectCandidates(txs: TxSlim[], existing: Subscription[]): RecurringCandidate[] {
-  const existingKeys = new Set(existing.map((s) => normalizeDesc(s.name)));
+/** Deriva candidatos a conta recorrente a partir do histórico de despesas. */
+function detectCandidates(txs: TxSlim[], existingNames: string[]): RecurringCandidate[] {
+  const existingKeys = new Set(existingNames.map(normalizeDesc));
 
   type Group = {
     key: string;
@@ -351,181 +346,29 @@ function detectCandidates(txs: TxSlim[], existing: Subscription[]): RecurringCan
 }
 
 /**
- * Assinaturas do usuário + candidatos detectados nos últimos 6 meses de despesas
- * (exclui pagamento de fatura e transferência) + total mensal das ativas.
+ * "Encontrados no histórico" de Próximos: despesas que se repetem em 3+ dos últimos 6 meses com
+ * valor estável e que ainda não são contas cadastradas (existingNames = descrições das contas).
  */
-export async function getSubscriptions(year: number, month: number) {
-  const supabase = await createClient();
-  const from = shiftMonth(year, month, -5); // janela de 6 meses (inclui o atual)
-  const { start } = monthBounds(from.year, from.month);
-  const { end } = monthBounds(year, month);
-
-  const [subsRes, txRes] = await Promise.all([
-    supabase
-      .from("subscriptions")
-      .select("*")
-      .order("active", { ascending: false })
-      .order("amount", { ascending: false }),
-    supabase
-      .from("transactions")
-      .select("description,amount,occurred_on,category_id,bank_id,card_id")
-      .eq("type", "expense")
-      .eq("is_card_payment", false)
-      .eq("is_transfer", false)
-      .eq("installments", 1)
-      .gte("occurred_on", start)
-      .lte("occurred_on", end)
-      .order("occurred_on", { ascending: true })
-      .order("id", { ascending: true }),
-  ]);
-  if (subsRes.error) throw new Error(subsRes.error.message);
-  if (txRes.error) throw new Error(txRes.error.message);
-
-  const subscriptions = (subsRes.data ?? []) as Subscription[];
-  const txs = (txRes.data ?? []) as TxSlim[];
-
-  const monthlyTotal = subscriptions
-    .filter((s) => s.active)
-    .reduce((sum, s) => sum + num(s.amount), 0);
-
-  return { subscriptions, candidates: detectCandidates(txs, subscriptions), monthlyTotal };
-}
-
-export type SubscriptionsData = Awaited<ReturnType<typeof getSubscriptions>>;
-
-// ─── Planejamento mensal ──────────────────────────────────
-
-/**
- * Itens previstos do mês (due_date no mês) + sugestões vindas das assinaturas
- * ativas ainda não previstas neste mês + totais previstos.
- * Reusa normalizeDesc (seção Assinaturas) para deduplicar as sugestões.
- * Fallback vazio se a tabela `planned_items` ainda não existir (não quebra a página).
- */
-export async function getMonthlyPlan(year: number, month: number) {
-  const supabase = await createClient();
-  const { start, end } = monthBounds(year, month);
-
-  const [itemsRes, subsRes] = await Promise.all([
-    supabase
-      .from("planned_items")
-      .select("*")
-      .gte("due_date", start)
-      .lte("due_date", end)
-      .order("transaction_id", { ascending: true, nullsFirst: true })
-      .order("due_date", { ascending: true }),
-    supabase
-      .from("subscriptions")
-      .select("*")
-      .eq("active", true)
-      .order("amount", { ascending: false }),
-  ]);
-
-  const emptyTotals = { previstoReceber: 0, previstoPagar: 0, saldoPrevisto: 0, pendentes: 0 };
-  if (itemsRes.error) {
-    return { items: [] as PlannedItem[], suggestions: [] as PlanSuggestion[], totals: emptyTotals };
-  }
-
-  const items = (itemsRes.data ?? []) as PlannedItem[];
-  const subs = subsRes.error ? [] : ((subsRes.data ?? []) as Subscription[]);
-
-  // dedupe: assinatura cujo nome já existe como item previsto neste mês não vira sugestão;
-  // e duas assinaturas com o mesmo nome normalizado geram só uma sugestão (evita key duplicada).
-  const seen = new Set(items.map((i) => normalizeDesc(i.description)));
-  const lastDay = Number(end.slice(8, 10));
-  const suggestions: PlanSuggestion[] = [];
-  for (const s of subs) {
-    const key = normalizeDesc(s.name);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const day = Math.min(s.billing_day ?? 1, lastDay);
-    const due_date = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-    suggestions.push({
-      key,
-      name: s.name,
-      amount: num(s.amount),
-      due_date,
-      category_id: s.category_id,
-      bank_id: s.bank_id,
-      card_id: s.card_id,
-    });
-  }
-
-  let previstoReceber = 0;
-  let previstoPagar = 0;
-  let pendentes = 0;
-  for (const i of items) {
-    if (i.type === "income") previstoReceber += num(i.amount);
-    else previstoPagar += num(i.amount);
-    if (i.transaction_id === null) pendentes += 1;
-  }
-
-  return {
-    items,
-    suggestions,
-    totals: {
-      previstoReceber,
-      previstoPagar,
-      saldoPrevisto: previstoReceber - previstoPagar,
-      pendentes,
-    },
-  };
-}
-
-export type MonthlyPlanData = Awaited<ReturnType<typeof getMonthlyPlan>>;
-
-// ─── Série mensal de saídas ───────────────────────────────
-
-/**
- * Saídas somadas por mês, terminando três meses depois do mês visto, para o
- * gráfico dar contexto de passado e de compromissos já lançados à frente.
- * Exclui transferência. Pagamento de fatura conta como despesa (Onda 20,
- * decisão do dono), pela mesma regra do donut e de totals.expense (ver byCat
- * em app/(app)/financas/page.tsx).
- */
-export async function getMonthlyExpenseSeries(
+export async function getRecurringCandidates(
   year: number,
   month: number,
-  months = 9
-): Promise<{ label: string; total: number; current: boolean }[]> {
+  existingNames: string[]
+): Promise<RecurringCandidate[]> {
   const supabase = await createClient();
-
-  const first = shiftMonth(year, month, 4 - months);
-  const last = shiftMonth(year, month, 3);
-  const { start } = monthBounds(first.year, first.month);
-  const { end } = monthBounds(last.year, last.month);
-
+  const from = shiftMonth(year, month, -5);
+  const { start } = monthBounds(from.year, from.month);
+  const { end } = monthBounds(year, month);
   const { data, error } = await supabase
     .from("transactions")
-    .select("amount, occurred_on, type, is_transfer")
+    .select("description,amount,occurred_on,category_id,bank_id,card_id")
+    .eq("type", "expense")
+    .eq("is_card_payment", false)
+    .eq("is_transfer", false)
+    .eq("installments", 1)
     .gte("occurred_on", start)
-    .lte("occurred_on", end);
-
-  if (error || !data) return [];
-
-  const buckets = new Map<string, number>();
-  for (let i = 0; i < months; i++) {
-    const { year: by, month: bm } = shiftMonth(first.year, first.month, i);
-    buckets.set(`${by}-${bm - 1}`, 0);
-  }
-
-  for (const t of data) {
-    // Mesmo critério do donut e de totals.expense: os três precisam
-    // concordar, senão a mesma tela mostra dois valores para a mesma coisa.
-    if (t.type !== "expense" || t.is_transfer) continue;
-    const [y, m] = t.occurred_on.split("-").map(Number);
-    const key = `${y}-${m - 1}`;
-    if (buckets.has(key)) buckets.set(key, (buckets.get(key) ?? 0) + Number(t.amount));
-  }
-
-  return [...buckets.entries()].map(([key, total]) => {
-    const [y, m] = key.split("-").map(Number);
-    return {
-      label: new Date(Date.UTC(y, m, 1)).toLocaleDateString("pt-BR", {
-        month: "short",
-        timeZone: "UTC",
-      }),
-      total,
-      current: y === year && m === month - 1,
-    };
-  });
+    .lte("occurred_on", end)
+    .order("occurred_on", { ascending: true })
+    .order("id", { ascending: true });
+  if (error) return [];
+  return detectCandidates((data ?? []) as TxSlim[], existingNames);
 }
