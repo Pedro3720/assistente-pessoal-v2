@@ -146,3 +146,12 @@ além de aplicar regras e `reviewed`; outras áreas.
 Cada etapa: `npm run build`, varredura de travessões em `src`. No fim: as 4 abas e todas as janelas no PC e em
 375px, com dados reais depois das migrações; revisar e criar regra; pagar fatura sem mudar "Saiu"; conta
 mensal ligada sozinha a um lançamento; categorias sem repetição; console sem erro.
+
+## 9. Ajustes do planejamento (07/12/2026)
+Detalhes decididos ao escrever o plano (`docs/superpowers/plans/2026-12-07-onda25-financas.md`), sem mudar as decisões acima:
+- Categorias repetidas: a chave é `lower(btrim(name))` (coluna gerada `name_key`), sem depender da extensão unaccent. Fica a categoria com ícone do catálogo e, no empate, o menor `id`. `bills` e `category_rules` ainda não existem quando essa migração roda, por isso só `transactions`, `subscriptions` e `planned_items` são reapontadas.
+- Regras: o `pattern` é gravado já normalizado (minúsculas, sem acento, só letras e números), com único por `user_id` + `pattern`. A regra bate no começo de uma palavra da descrição.
+- Importação OFX: linha que o usuário já categorizou na tela de importar chega revisada; linha sem categoria recebe a da regra e chega para revisar.
+- "Para revisar" mostra os pendentes de todos os meses (é uma caixa de entrada), não só do mês visto.
+- `bills.legacy_source` torna a cópia de `subscriptions` e `planned_items` segura para rodar duas vezes.
+- A série mensal de gastos (`getMonthlyExpenseSeries`) sai junto com o gráfico, por isso não precisa da regra nova.
