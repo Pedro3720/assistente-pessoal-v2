@@ -63,12 +63,14 @@ function Body({
   const router = useRouter();
   const close = useSheetClose();
   const busy = useRef(false);
+  const [countError, setCountError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     getFinanceResetCounts()
       .then(setCounts)
-      .catch((err) => toast.error(err instanceof Error ? err.message : "Erro ao contar"));
-  }, [setCounts]);
+      .catch(() => setCountError(true));
+  }, [setCounts, attempt]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -76,24 +78,43 @@ function Body({
     if (busy.current) return;
     busy.current = true;
     setSaving(true);
+    let result: { pluggyFailed: number };
     try {
-      await resetFinance(text);
-      toast.success("Finanças zerada");
-      router.refresh();
-      close();
+      result = await resetFinance(text);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao zerar");
-    } finally {
       busy.current = false;
       setSaving(false);
+      return;
     }
+    toast.success("Finanças zerada");
+    if (result.pluggyFailed > 0) {
+      toast.warning(
+        result.pluggyFailed === 1
+          ? "Não deu para desligar 1 conexão no Pluggy. Confira no painel do Pluggy."
+          : `Não deu para desligar ${result.pluggyFailed} conexões no Pluggy. Confira no painel do Pluggy.`,
+      );
+    }
+    router.refresh();
+    close();
   }
 
   return (
     <form id="reset-finance" onSubmit={submit} className="space-y-4">
       <div className="space-y-2">
         <p className="text-sm font-medium text-white">Isto apaga de vez:</p>
-        {counts === null ? (
+        {countError ? (
+          <p className="text-sm text-white/70">
+            Não foi possível contar o que será apagado.{" "}
+            <button
+              type="button"
+              onClick={() => { setCountError(false); setAttempt((a) => a + 1); }}
+              className="font-medium text-white underline underline-offset-2"
+            >
+              Tentar de novo
+            </button>
+          </p>
+        ) : counts === null ? (
           <p className="flex items-center gap-2 text-sm text-white/60">
             <Loader2 className="h-4 w-4 animate-spin" /> Contando...
           </p>

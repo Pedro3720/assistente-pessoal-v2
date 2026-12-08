@@ -36,31 +36,29 @@ export async function getFinanceResetCounts(): Promise<FinanceResetCounts> {
 
 /**
  * Zera Finanças: apaga numa transação só (função reset_finance no banco) lançamentos, Próximos,
- * cartões, contas bancárias e conexões. Categorias e regras ficam. Depois desliga as conexões
- * no Pluggy (melhor esforço: um erro lá não desfaz o que foi zerado).
+ * cartões, contas bancárias e conexões. Categorias e regras ficam. Depois desliga no Pluggy as
+ * conexões que a função apagou (melhor esforço: um erro lá não desfaz o que foi zerado).
+ * Devolve quantas conexões não puderam ser desligadas no Pluggy.
  */
-export async function resetFinance(confirmText: string): Promise<void> {
+export async function resetFinance(confirmText: string): Promise<{ pluggyFailed: number }> {
   const { supabase, userId } = await requireUser();
   await enforceRate("financeWrite", userId, "Muitas ações em pouco tempo. Aguarde um instante.");
   if (confirmText.trim().toUpperCase() !== "ZERAR") throw new Error("Digite ZERAR para confirmar.");
 
-  const { data: items, error: itemsErr } = await supabase
-    .from("pluggy_items")
-    .select("item_id")
-    .eq("user_id", userId);
-  if (itemsErr) throw new Error(itemsErr.message);
-
-  const { error } = await supabase.rpc("reset_finance");
+  const { data, error } = await supabase.rpc("reset_finance");
   if (error) throw new Error(`Não foi possível zerar Finanças: ${error.message}`);
+  const itemIds = ((data ?? []) as unknown[]).map(String);
 
-  for (const it of items ?? []) {
-    try {
-      await pluggy().deleteItem(it.item_id as string);
-    } catch (e) {
-      console.error("[pluggy] deleteItem (zerar):", e instanceof Error ? e.message : e);
+  const results = await Promise.allSettled(itemIds.map(async (id) => pluggy().deleteItem(id)));
+  let pluggyFailed = 0;
+  for (const r of results) {
+    if (r.status === "rejected") {
+      pluggyFailed += 1;
+      console.error("[pluggy] deleteItem (zerar):", r.reason instanceof Error ? r.reason.message : r.reason);
     }
   }
 
   revalidatePath("/financas");
   revalidatePath("/");
+  return { pluggyFailed };
 }
