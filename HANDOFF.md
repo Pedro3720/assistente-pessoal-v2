@@ -26,10 +26,9 @@
   GSAP + Three.js · lucide-react · sonner · @dnd-kit · sharp (gerar assets) · IBM Plex Mono (números).
 
 ## 2. Estado atual (2026-12-08)
-- **Onda 25 (Finanças repensada) PRONTA na branch `onda25-financas`, sem merge e sem push** (ver 3.29). Antes do
-  merge o dono precisa rodar as migrações `0023`, `0024` e `0025`, nessa ordem; sem a `0024`, importar OFX e
-  sincronizar o Pluggy quebram.
-- **`main` = `origin/main`** (publicado na Vercel; Ondas 8 e 9 no ar, incluindo o fix #31 do modal de
+- **Onda 25 (Finanças repensada) mesclada na `main` (fast-forward até `bea0f16`) em 08/12/2026, build ok, SEM push**
+  (ver 3.29). Migrações `0023`, `0024` e `0025` já rodadas no banco em 08/12/2026. Falta o OK do dono para o push.
+- **`main` à frente de `origin/main` só pela Onda 25** (publicado na Vercel; Ondas 8 e 9 no ar, incluindo o fix #31 do modal de
   importar). Base anterior: `ccbef74`.
 - App renomeado para **"Zênite Assistente Pessoal"** com logo (`public/logo.png`) e favicon (`src/app/icon.png`).
 - **Config de produção OK (feito pelo usuário):** #9 Google (env `GOOGLE_REDIRECT_URI` na Vercel + redirect no
@@ -1209,7 +1208,7 @@ visível ao usuário.
 - **Pegadinha:** o `next dev` (Turbopack) chegou a servir CSS e JS velhos mesmo depois de reiniciar. Resolver parando o servidor e apagando `.next/dev`.
 - **Pré-existente, fora da onda:** aviso de hidratação do dnd-kit em `/tarefas` (`aria-describedby` DndDescribedBy-0 contra -1). Conserto provável: `id` fixo no `DndContext`.
 
-### 3.29 Onda 25: Finanças repensada (branch `onda25-financas`, 08/12/2026, NÃO mesclada, sem push)
+### 3.29 Onda 25: Finanças repensada (mesclada na `main` em 08/12/2026, fast-forward até `bea0f16`, sem push)
 - Pesquisa `docs/superpowers/specs/2026-12-07-onda25-financas-pesquisa.md`, spec `...-onda25-financas-design.md` (aprovado; seção 9 com ajustes), plano `docs/superpowers/plans/2026-12-07-onda25-financas.md` (10 tasks, executado por SDD com revisão por task e revisão final).
 - **Quatro abas por URL:** Resumo, Lançamentos, Contas e cartões, Próximos (`?aba=`). Endereços antigos (`visao`, `transacoes`, `cartoes`, `agendadas`, `recorrentes`) redirecionam. Topo com mês, Novo lançamento, Categorias e regras e Importar.
 - **Regra da Onda 20 desfeita: "só a compra conta".** Pagamento de fatura e transferência saem de Saiu, do gasto por categoria e do total do dia. A compra no cartão conta uma vez, na data da compra.
@@ -1220,11 +1219,11 @@ visível ao usuário.
 - **Categorias:** sem repetição por usuário (`name_key` único), janela "Categorias e regras" com abas Despesas, Receitas e Regras. O campo de limite mensal saiu da tela (a coluna `monthly_limit` continua no banco, sem uso).
 - **Removidos:** `subscriptions-*`, `planning-*`, `transactions-section`, `statement*`, `categorization-queue`, `card-wallet`, `card-art`, `cards-card`, `accounts-card`, `accounts-summary`, `card-detail*`, `category-manager*`, `category-donut*`, `category-legend`, `import-button`, `lib/finance/category-chart.ts`, `ui/modal`, `ui/panel-header`, `ui/segmented`, `month-nav` e a dependência `recharts`. Tabelas `subscriptions` e `planned_items` ficam no banco sem uso (a 0025 copia o conteúdo para `bills`).
 - **Peças novas:** `src/lib/finance/{text,rules,bills,bill-link,invoice-status,category-totals,card-label}.ts`, `src/lib/data/{review,bills}.ts`, `src/lib/actions/{review,bills}.ts`, componentes `finance-header`, `finance-tabs`, `summary-view`, `transactions-view`, `transaction-sheet`, `transaction-form-sheet`, `accounts-view`, `account-sheet`, `card-sheet`, `pay-invoice-sheet`, `upcoming-view`, `bill-form-sheet`, `pay-bill-sheet`, `categories-rules-sheet`. `PillTabs` agora rola a pílula ativa para a vista no celular.
-- **MIGRAÇÕES NÃO RODADAS (dependem do dono, nesta ordem, no SQL Editor):** `20260701000023_categories_dedupe.sql` (junta categorias repetidas e cria `name_key` único; no banco de hoje não há repetidas por usuário, não apaga nada), `20260701000024_review_rules.sql` (coluna `transactions.reviewed`, tabela `category_rules`, chave `(id, user_id)` em `categories`), `20260701000025_bills.sql` (tabelas `bills` e `bill_payments`, cópia de assinaturas e agendadas sem duplicar). Os SELECTs da cópia foram conferidos só leitura no banco real (4 assinaturas, 7 agendadas antigas de jul/ago, nenhuma duplicata).
-- **Enquanto a 0024 não rodar, importar OFX e sincronizar o Pluggy QUEBRAM** (gravam `reviewed`). Contas a pagar, regras e revisão falham sem derrubar a tela. **Merge só depois das três migrações.**
+- **MIGRAÇÕES JÁ RODADAS em 08/12/2026** (com o OK do dono, pelo MCP do Supabase, nesta ordem). Resultado: nenhuma categoria repetida, nenhum lançamento foi para a revisão (o banco tinha 1 lançamento, já categorizado), 11 contas em `bills` (4 mensais das assinaturas, com vencimento em dezembro, e 7 de uma vez das agendadas de jul/ago), nenhum pagamento copiado (nenhuma agendada estava paga). Arquivos: `20260701000023_categories_dedupe.sql` (junta categorias repetidas e cria `name_key` único; no banco de hoje não há repetidas por usuário, não apaga nada), `20260701000024_review_rules.sql` (coluna `transactions.reviewed`, tabela `category_rules`, chave `(id, user_id)` em `categories`), `20260701000025_bills.sql` (tabelas `bills` e `bill_payments`, cópia de assinaturas e agendadas sem duplicar). Os SELECTs da cópia foram conferidos só leitura no banco real (4 assinaturas, 7 agendadas antigas de jul/ago, nenhuma duplicata).
+- Depois das migrações, Próximos mostra as 4 contas mensais de dezembro (A pagar R$ 197,79) e Lançamentos mostra "Para revisar (0)", sem erro novo no console. **Ao subir o código em outro banco, as três migrações precisam rodar antes:** sem a `0024`, importar OFX e sincronizar o Pluggy quebram.
 - **Revisão final (opus):** 0 crítico, 4 importantes corrigidos em `c3fb273` e `60555a5`: `payBill` aceitava conta de outro usuário (agora lê a conta antes e FK composta `(bill_id, user_id)`); duplo clique gravava duas vezes em todas as janelas (trava por `useRef`); pagamento casado pelo dia exato; duplicatas e falsos "Atrasado" na cópia da 0025. Também: `reviewed === false`, Confirmar do "Paguei" espera os candidatos, apagar lançamento limpa o pago automático, rate limit nas ações que faltavam, receita sem cartão no servidor, data impossível recusada, um lançamento paga no máximo uma conta (índice único).
 - **Conferido no navegador (PC e 375px), sem gravar nada:** as quatro abas, Novo lançamento, janela do cartão, Nova conta a pagar, Categorias e regras e Importar extrato. Próximos aparece vazio porque `bills` ainda não existe e os cartões não têm compra no ciclo.
-- **Perguntas para o dono:** (1) a 0024 manda para a revisão todo OFX antigo sem categoria (a fila antiga era só Pluggy); se não quiser, limitar a `occurred_on >= current_date - 90` antes de rodar; (2) o campo "Fatura atual" do formulário de cartão grava `opening_invoice` (fatura em aberto ao cadastrar); digitar a fatura de verdade ali dobra a fatura. Sugestão: renomear para "Fatura em aberto ao cadastrar".
+- **Pergunta para o dono:** o campo "Fatura atual" do formulário de cartão grava `opening_invoice` (fatura em aberto ao cadastrar); digitar a fatura de verdade ali dobra a fatura. Sugestão: renomear para "Fatura em aberto ao cadastrar".
 - **Pendências menores (não corrigidas):** regra de categoria ignora o tipo (receita x despesa); palavras comuns ("conta", "pix", "boleto") bastam para o pago automático casar; Saldo previsto desconta do banco contas pagas no cartão e usa o saldo de hoje em outros meses; "Adicionar" candidato não liga lançamentos que já existem; `autoLinkBills` com lote grande pode passar do tamanho da URL; `allTx` em `getFinanceData` sem paginação (corte de 1000 linhas no PostgREST); contagem de pendentes trava em 200; fatura de abertura (`opening_invoice`) não aparece em Próximos; valores da fatura sem cor; WASM do dotlottie bloqueado pela CSP (erros no console onde aparece `GlassEmpty`, já existia).
 - **Commits:** `5b1b74e` migrações, `a85c7fc` tipos e funções puras, `d7ce45b` revisão e regras, `6656e87` + `d410d9e` contas a pagar, `b5e47d3` + `6527c02` topo e Resumo, `251c944` + `34208b4` + `c7ca8a8` Lançamentos, `3fd3027` + `0f31870` Contas e cartões, `d2f554b` + `aa740cc` Próximos, `a2e9dc8` categorias, importar e limpeza, `c3fb273` + `60555a5` revisão final, `0c5e3d4` pílula no celular.
 
@@ -1234,7 +1233,7 @@ visível ao usuário.
 > - **Redesign das demais áreas no padrão do Dashboard da Onda 22** (o dono gostou muito do Dashboard:
 >   relógio e saudação, cards de vidro sobre a foto, KPIs sem gráfico). **Feito na Onda 23** (Calendário, Tarefas,
 >   Senhas, Sugestões, Perfil e telas de login, ver 3.27, na `main`). **Finanças feita na Onda 25 (ver 3.29),
->   na branch `onda25-financas`, aguardando as migrações e o OK de merge.**
+>   mesclada na `main` com as migrações rodadas; falta só o push.**
 > - **Finanças é um projeto à parte, não só visual.** Antes de desenhar: pesquisar outros apps e sites de
 >   finanças para ver como funcionam e qual a lógica deles; montar primeiro alguns exemplos de design já
 >   funcionando com base nessas inspirações; só depois seguir com a implementação. Vai ter bastante
