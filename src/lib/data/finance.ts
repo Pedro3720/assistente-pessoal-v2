@@ -11,7 +11,7 @@ import type {
   Category,
   Transaction,
   Subscription,
-  SubscriptionCandidate,
+  RecurringCandidate,
   PlannedItem,
   PlanSuggestion,
 } from "@/types/finance";
@@ -276,7 +276,7 @@ type TxSlim = Pick<
 >;
 
 /** Deriva candidatos a assinatura a partir do histórico de despesas. */
-function detectCandidates(txs: TxSlim[], existing: Subscription[]): SubscriptionCandidate[] {
+function detectCandidates(txs: TxSlim[], existing: Subscription[]): RecurringCandidate[] {
   const existingKeys = new Set(existing.map((s) => normalizeDesc(s.name)));
 
   type Group = {
@@ -328,7 +328,7 @@ function detectCandidates(txs: TxSlim[], existing: Subscription[]): Subscription
     }
   }
 
-  const out: SubscriptionCandidate[] = [];
+  const out: RecurringCandidate[] = [];
   for (const g of groups.values()) {
     if (existingKeys.has(g.key)) continue;
     if (g.months.size < 3) continue;

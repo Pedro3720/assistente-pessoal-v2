@@ -1,22 +1,21 @@
 import { Meter } from "@/components/ui/meter";
 import { Money } from "@/components/ui/money";
 import { formatBRL } from "@/lib/money";
-import { monthLabel, todayISO } from "@/lib/dates";
+import { monthLabel } from "@/lib/dates";
+import { invoiceStatus, type InvoiceEstado } from "@/lib/finance/invoice-status";
 import { bestPurchaseDay } from "@/lib/finance/billing-cycle";
 import { cn } from "@/lib/utils";
 import { CardDetailActions } from "./card-detail-actions";
 import type { BankWithBalance, CardWithInvoice, Transaction } from "@/types/finance";
 
-type Estado = "aberta" | "fechada" | "paga" | "vazia";
-
-const SELO: Record<Estado, string> = {
+const SELO: Record<InvoiceEstado, string> = {
   aberta: "bg-positive/15 text-positive",
   paga: "bg-muted text-muted-foreground",
   fechada: "bg-negative/15 text-negative",
   vazia: "bg-muted text-muted-foreground",
 };
 
-const ROTULO: Record<Estado, string> = {
+const ROTULO: Record<InvoiceEstado, string> = {
   aberta: "Aberta",
   paga: "Paga",
   fechada: "Fechada",
@@ -28,54 +27,6 @@ const ROTULO: Record<Estado, string> = {
 function ddmm(iso: string): string {
   const [, m, d] = iso.split("-");
   return `${d}/${m}`;
-}
-
-/**
- * Estado da fatura, sem campo novo no banco:
- *
- * - Sem fatura: nada a pagar no ciclo. Selo neutro, não de alerta: mês sem
- *   compra no cartão é rotina, e chamar isso de "Fechada" (selo negativo)
- *   assustava à toa. É o primeiro caso testado porque não faz diferença se
- *   fechou ou venceu quando não há valor.
- * - Aberta: sem ciclo definido (não dá pra saber se fechou, é o menos errado
- *   dos três) ou hoje é anterior ao fechamento.
- * - Paga: existe ao menos um pagamento (`is_card_payment`) entre o fechamento
- *   e o vencimento, somando o valor da fatura ou mais.
- * - Fechada: o resto. Pagamento parcial mantém fechada; `pago` sai maior que
- *   zero e quem chama mostra quanto falta.
- *
- * `payments` já vem filtrado (is_card_payment e card_id deste cartão) por
- * quem monta o componente: Server Component lê dado, este arquivo só decide.
- */
-function invoiceStatus(
-  card: CardWithInvoice,
-  payments: Transaction[]
-): { estado: Estado; pago: number; vencimento: string | null } {
-  const { cycle_end: cycleEnd, cycle_due: vencimento } = card;
-
-  if (card.fatura_mes <= 0) {
-    return { estado: "vazia", pago: 0, vencimento: vencimento ?? null };
-  }
-
-  if (!cycleEnd || !vencimento) {
-    return { estado: "aberta", pago: 0, vencimento: null };
-  }
-
-  const hoje = todayISO();
-
-  if (hoje < cycleEnd) {
-    return { estado: "aberta", pago: 0, vencimento };
-  }
-
-  const pagamentosNoCiclo = payments.filter(
-    (t) => t.occurred_on >= cycleEnd && t.occurred_on <= vencimento
-  );
-  const pago = pagamentosNoCiclo.reduce((s, t) => s + Number(t.amount), 0);
-
-  if (pagamentosNoCiclo.length > 0 && pago >= card.fatura_mes) {
-    return { estado: "paga", pago, vencimento };
-  }
-  return { estado: "fechada", pago, vencimento };
 }
 
 /**

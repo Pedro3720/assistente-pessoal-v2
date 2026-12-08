@@ -40,13 +40,6 @@ export const categoryInput = z.object({
   name: z.string().trim().min(1, "Nome obrigatório"),
   icon: z.string().trim().min(1).default("tag"),
   kind: txTypeSchema,
-  /** limite mensal de gasto (só faz sentido para despesa); null = sem limite */
-  monthly_limit: z
-    .number()
-    .min(0, "Limite mensal inválido")
-    .max(9999999999.99, "Limite mensal inválido")
-    .nullable()
-    .default(null),
 });
 export type CategoryInput = z.infer<typeof categoryInput>;
 
@@ -91,3 +84,23 @@ export const plannedItemInput = z.object({
   due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data inválida"),
 });
 export type PlannedItemInput = z.infer<typeof plannedItemInput>;
+
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data inválida");
+
+export const billInput = z.object({
+  description: z.string().trim().min(1, "Descrição obrigatória").max(120),
+  amount: z.number().positive("O valor deve ser maior que zero").max(9999999999.99),
+  type: txTypeSchema,
+  category_id: z.number().int().nullable().default(null),
+  bank_id: z.number().int().nullable().default(null),
+  card_id: z.number().int().nullable().default(null),
+  repeat: z.enum(["once", "monthly", "yearly"]).default("monthly"),
+  due_date: isoDate,
+  active: z.boolean().default(true),
+});
+export type BillInput = z.infer<typeof billInput>;
+
+/** Texto de regra digitado pelo usuário (normalizado depois por normalizeText). */
+export const rulePatternInput = z.string().trim().min(2, "Texto da regra muito curto").max(60);
+
+export const periodParam = isoDate;

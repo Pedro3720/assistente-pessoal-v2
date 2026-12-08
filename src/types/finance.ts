@@ -62,6 +62,8 @@ export interface Transaction {
   external_id: string | null;
   /** de onde veio o lançamento */
   source: TxSource;
+  /** false enquanto o lançamento que chegou sozinho (Open Finance, OFX) espera revisão */
+  reviewed: boolean;
 }
 
 export type TxSource = "manual" | "ofx" | "pluggy";
@@ -113,7 +115,7 @@ export interface Subscription {
 }
 
 /** Candidato detectado no histórico (ainda não é uma assinatura salva). */
-export interface SubscriptionCandidate {
+export interface RecurringCandidate {
   key: string; // descrição normalizada (chave de dedupe)
   name: string; // descrição legível (ocorrência mais recente)
   amount: number; // valor sugerido (ocorrência mais recente)
@@ -145,4 +147,57 @@ export interface PlanSuggestion {
   category_id: number | null;
   bank_id: number | null;
   card_id: number | null;
+}
+
+export type BillRepeat = "once" | "monthly" | "yearly";
+
+/** Conta a pagar ou receber (Próximos). Substitui assinaturas e agendadas. */
+export interface Bill {
+  id: number;
+  description: string;
+  amount: number;
+  type: TxType;
+  category_id: number | null;
+  bank_id: number | null;
+  card_id: number | null;
+  repeat: BillRepeat;
+  /** data da primeira ocorrência; o dia (e o mês, se anual) definem as seguintes */
+  due_date: string;
+  active: boolean;
+}
+
+export interface BillPayment {
+  id: number;
+  bill_id: number;
+  /** data da ocorrência paga (YYYY-MM-DD) */
+  period: string;
+  transaction_id: number | null;
+  /** true quando o app ligou sozinho ao lançamento */
+  auto: boolean;
+}
+
+export interface CategoryRule {
+  id: number;
+  /** texto já normalizado (ver normalizeText) */
+  pattern: string;
+  category_id: number;
+}
+
+export type OccurrenceStatus = "paid" | "late" | "soon" | "open";
+
+/** Uma linha de Próximos: ocorrência de uma conta cadastrada ou a fatura de um cartão. */
+export interface BillOccurrence {
+  key: string;
+  kind: "bill" | "invoice";
+  bill_id: number | null;
+  card_id: number | null;
+  description: string;
+  amount: number;
+  type: TxType;
+  date: string;
+  repeat: BillRepeat | "invoice";
+  category_id: number | null;
+  bank_id: number | null;
+  status: OccurrenceStatus;
+  payment: BillPayment | null;
 }

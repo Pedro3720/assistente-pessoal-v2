@@ -21,7 +21,7 @@ import type {
   CardWithInvoice,
   Category,
   Subscription,
-  SubscriptionCandidate,
+  RecurringCandidate,
 } from "@/types/finance";
 
 // meio de pagamento num único <select>: "bank:<id>" | "card:<id>" | ""
@@ -57,7 +57,7 @@ export function SubscriptionsSection({
   cards,
 }: {
   subscriptions: Subscription[];
-  candidates: SubscriptionCandidate[];
+  candidates: RecurringCandidate[];
   monthlyTotal: number;
   categories: Category[];
   banks: BankWithBalance[];
@@ -107,7 +107,7 @@ export function SubscriptionsSection({
     setPay(payValue(s.bank_id, s.card_id));
     setOpen(true);
   }
-  function openFromCandidate(c: SubscriptionCandidate) {
+  function openFromCandidate(c: RecurringCandidate) {
     reset();
     setName(c.name);
     setAmount(String(c.amount).replace(".", ","));

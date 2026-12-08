@@ -32,8 +32,7 @@ export function CategoryManager({
   async function add() {
     if (!name.trim()) return;
     try {
-      const monthlyLimit = kind === "expense" && limit.trim() ? parseBRL(limit) : null;
-      await createCategory({ name: name.trim(), icon: icon || "tag", kind, monthly_limit: monthlyLimit });
+      await createCategory({ name: name.trim(), icon: icon || "tag", kind });
       setName(""); setIcon("tag"); setLimit("");
       router.refresh();
     } catch (e) {
@@ -43,8 +42,7 @@ export function CategoryManager({
 
   async function saveEdit(id: number) {
     try {
-      const monthlyLimit = editLimit.trim() ? parseBRL(editLimit) : null;
-      await updateCategory(id, { name: editName.trim(), icon: editIcon || "tag", monthly_limit: monthlyLimit });
+      await updateCategory(id, { name: editName.trim(), icon: editIcon || "tag" });
       setEditingId(null);
       router.refresh();
     } catch (e) {
