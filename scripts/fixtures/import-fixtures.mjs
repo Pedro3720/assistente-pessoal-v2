@@ -93,3 +93,10 @@ export const INTER_CARTAO = [
     "08 de jan. 2027@24 | NAO ENTRA@77 | R$ 10,00@392",
   ),
 ];
+
+export const CATS = [
+  { id: 1, name: "Alimentação", kind: "expense" },
+  { id: 2, name: "Transporte", kind: "expense" },
+  { id: 3, name: "Lazer", kind: "expense" },
+  { id: 4, name: "Outras Receitas", kind: "income" },
+];
