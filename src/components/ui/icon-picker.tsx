@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Check, ChevronDown } from "lucide-react";
 import { ICON_GROUPS } from "@/lib/icons/catalog";
 import { BANKS, bankLogoSrc } from "@/lib/finance/banks";
+import { GLASS_FIELD } from "@/components/immersive";
 import { EntityIcon } from "./entity-icon";
 
 type Aba = "bancos" | "icones";
@@ -95,10 +96,10 @@ export function IconPicker({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label="Escolher ícone"
-        className="flex h-10 w-14 shrink-0 items-center justify-center gap-1 rounded-lg border border-border bg-muted transition-colors hover:border-primary/40"
+        className="flex h-10 w-14 shrink-0 items-center justify-center gap-1 rounded-xl border border-white/15 bg-white/10 text-white transition-colors hover:border-white/40"
       >
         <EntityIcon value={value} fallback={fallback} className="h-6 w-6 rounded-full" size={18} />
-        <ChevronDown className="h-3 w-3 text-muted-foreground" />
+        <ChevronDown className="h-3 w-3 text-white/60" />
       </button>
 
       {mounted &&
@@ -110,17 +111,17 @@ export function IconPicker({
             aria-label="Escolher ícone"
             data-portal-root
             style={{ top: pos.top, left: pos.left, width: pos.width }}
-            className="fixed z-[120] rounded-xl border border-border bg-popover p-2 shadow-2xl"
+            className="imm-glass-strong fixed z-[120] rounded-2xl border border-white/15 p-2 text-white shadow-2xl"
           >
             {withBanks && (
-              <div className="mb-2 flex gap-1 rounded-lg bg-muted p-0.5">
+              <div className="mb-2 flex gap-1 rounded-lg bg-white/10 p-0.5">
                 {(["bancos", "icones"] as const).map((a) => (
                   <button
                     key={a}
                     type="button"
                     onClick={() => setAba(a)}
                     className={`flex-1 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
-                      aba === a ? "bg-popover text-foreground shadow-sm" : "text-muted-foreground"
+                      aba === a ? "bg-white/15 text-white shadow-sm" : "text-white/60"
                     }`}
                   >
                     {a === "bancos" ? "Bancos" : "Ícones"}
@@ -133,7 +134,7 @@ export function IconPicker({
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
               placeholder="Buscar..."
-              className="mb-2 w-full rounded-lg border border-border bg-muted px-2 py-1.5 text-xs outline-none focus:border-primary/50"
+              className={`${GLASS_FIELD} mb-2 py-1.5 text-xs`}
             />
 
             <div className="max-h-64 overflow-y-auto">
@@ -148,23 +149,23 @@ export function IconPicker({
                         onClick={() => escolher(v)}
                         title={b.nome}
                         aria-label={b.nome}
-                        className={`relative flex flex-col items-center gap-1 rounded-lg p-1.5 transition-colors hover:bg-accent ${
-                          value === v ? "bg-accent" : ""
+                        className={`relative flex flex-col items-center gap-1 rounded-lg p-1.5 transition-colors hover:bg-white/10 ${
+                          value === v ? "bg-white/15" : ""
                         }`}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element -- SVG local e estático */}
                         <img src={bankLogoSrc(b.slug)} alt="" className="h-8 w-8 rounded-full" />
-                        <span className="w-full truncate text-[9px] leading-tight text-muted-foreground">
+                        <span className="w-full truncate text-[9px] leading-tight text-white/60">
                           {b.nome}
                         </span>
                         {value === v && (
-                          <Check className="absolute right-0 top-0 h-3 w-3 text-primary" />
+                          <Check className="absolute right-0 top-0 h-3 w-3 text-white" />
                         )}
                       </button>
                     );
                   })}
                   {bancosVisiveis.length === 0 && (
-                    <p className="col-span-5 py-4 text-center text-xs text-muted-foreground">
+                    <p className="col-span-5 py-4 text-center text-xs text-white/60">
                       Nenhum banco encontrado.
                     </p>
                   )}
@@ -173,7 +174,7 @@ export function IconPicker({
                 <div className="space-y-2">
                   {gruposVisiveis.map((g) => (
                     <div key={g.grupo}>
-                      <p className="mb-1 px-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                      <p className="mb-1 px-1 text-[10px] font-medium uppercase tracking-wide text-white/60">
                         {g.grupo}
                       </p>
                       <div className="grid grid-cols-6 gap-1">
@@ -184,8 +185,8 @@ export function IconPicker({
                             onClick={() => escolher(nome)}
                             title={rotulo}
                             aria-label={rotulo}
-                            className={`flex h-9 items-center justify-center rounded-lg transition-colors hover:bg-accent ${
-                              value === nome ? "bg-primary/15 text-primary" : "text-foreground"
+                            className={`flex h-9 items-center justify-center rounded-lg transition-colors hover:bg-white/10 ${
+                              value === nome ? "bg-white/15 text-white" : "text-white"
                             }`}
                           >
                             <Icon className="h-4 w-4" strokeWidth={1.8} />
@@ -195,7 +196,7 @@ export function IconPicker({
                     </div>
                   ))}
                   {gruposVisiveis.length === 0 && (
-                    <p className="py-4 text-center text-xs text-muted-foreground">
+                    <p className="py-4 text-center text-xs text-white/60">
                       Nenhum ícone encontrado.
                     </p>
                   )}
