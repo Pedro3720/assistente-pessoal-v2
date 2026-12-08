@@ -59,7 +59,7 @@ export function PasswordModal({ editing, onClose }: { editing: PasswordItem | nu
       onClose={onClose}
       footer={
         <SheetFooter
-          secondary={{ label: "Cancelar", onClick: onClose }}
+          secondary={{ label: "Cancelar" }}
           primary={{
             label: saving ? "Salvando..." : editing ? "Salvar alterações" : "Salvar senha",
             onClick: save,

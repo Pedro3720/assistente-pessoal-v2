@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, CalendarClock } from "lucide-react";
+import { Bell, CalendarClock, Check, Edit3, RotateCcw, Trash2 } from "lucide-react";
 import { GlassSheet, SheetFooter } from "@/components/immersive";
 import { STATUS_META, PRIORITY_META, reminderLabel } from "@/lib/tasks/constants";
 import { formatDateBR, formatTimeBR, todayISO } from "@/lib/dates";
@@ -35,9 +35,9 @@ export function TaskDetailModal({
       onClose={onClose}
       footer={
         <SheetFooter
-          danger={{ label: "Excluir", onClick: onRemove }}
-          secondary={{ label: done ? "Reabrir" : "Concluir", onClick: onToggle }}
-          primary={{ label: "Editar", onClick: onEdit }}
+          danger={{ label: "Excluir", icon: Trash2, onClick: onRemove }}
+          secondary={{ label: done ? "Reabrir" : "Concluir", icon: done ? RotateCcw : Check, onClick: onToggle }}
+          primary={{ label: "Editar", icon: Edit3, onClick: onEdit }}
         />
       }
     >

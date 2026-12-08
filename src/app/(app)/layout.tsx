@@ -25,8 +25,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const isAdmin = isAdminEmail(user.email);
 
   return (
-    <AppearanceProvider initial={profile?.appearance ?? DEFAULT_APPEARANCE}>
-      <ConfirmProvider>
+    <ConfirmProvider>
+      <AppearanceProvider initial={profile?.appearance ?? DEFAULT_APPEARANCE}>
         <BackgroundLayer />
         <div className="flex min-h-screen md:h-screen md:overflow-hidden">
           <Sidebar
@@ -54,7 +54,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </main>
           <BottomNav isAdmin={isAdmin} />
         </div>
-      </ConfirmProvider>
-    </AppearanceProvider>
+      </AppearanceProvider>
+    </ConfirmProvider>
   );
 }

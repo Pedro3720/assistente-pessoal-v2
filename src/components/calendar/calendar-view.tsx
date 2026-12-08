@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  ChevronLeft, ChevronRight, Plus, Clock, Repeat,
+  ChevronLeft, ChevronRight, Plus, Clock, Repeat, Edit3, Trash2,
   CalendarDays, CalendarCheck, CalendarRange,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -305,6 +305,7 @@ export function CalendarView({
             <SheetFooter
               primary={{
                 label: "Novo",
+                icon: Plus,
                 onClick: () => { const d = dayPopup.date; setDayPopup(null); openNew(d); },
               }}
             />
@@ -340,13 +341,14 @@ export function CalendarView({
           onClose={() => setViewing(null)}
           footer={
             <SheetFooter
-              danger={{ label: "Excluir", onClick: () => remove(viewing.event.id) }}
-              primary={{ label: "Editar", onClick: () => openEdit(viewing.event) }}
+              danger={{ label: "Excluir", icon: Trash2, onClick: () => remove(viewing.event.id) }}
+              primary={{ label: "Editar", icon: Edit3, onClick: () => openEdit(viewing.event) }}
             />
           }
         >
           <div className="space-y-3 text-sm text-white/70">
             <div className="flex items-center gap-2">
+              <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: viewing.event.color }} />
               <Clock className="h-4 w-4" />
               <span>{formatDateBR(viewing.date)} às {viewing.time}</span>
             </div>

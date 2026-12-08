@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 import { GlassSheet, SheetFooter, GLASS_FIELD } from "@/components/immersive";
 import { createEvent, updateEvent } from "@/lib/actions/calendar";
 import { composeSP, spDateParts, todayISO } from "@/lib/dates";
@@ -70,7 +71,7 @@ export function EventModal({
       size="lg"
       footer={
         <SheetFooter
-          secondary={{ label: "Cancelar", onClick: onClose }}
+          secondary={{ label: "Cancelar" }}
           primary={{
             label: saving ? "Salvando..." : editing ? "Atualizar" : "Salvar",
             onClick: save,
@@ -79,17 +80,17 @@ export function EventModal({
         />
       }
     >
-    <div className="space-y-5">
+      <div className="space-y-5">
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Nome do evento"
           autoFocus
-          className={`${GLASS_FIELD} text-lg font-semibold`}
+          className={cn(GLASS_FIELD, "text-lg font-semibold")}
         />
 
         <div className="space-y-1.5">
-          <label className="text-xs font-medium uppercase tracking-wider text-white/85">Categoria</label>
+          <label className="text-sm font-medium text-white/85">Categoria</label>
           <div className="flex flex-wrap gap-2">
             {EVENT_CATEGORIES.map((cat) => (
               <button
@@ -99,7 +100,7 @@ export function EventModal({
                   setCategory(cat.label);
                   setColor(cat.color);
                 }}
-                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition-colors ${
+                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
                   category === cat.label ? "bg-white text-[#0B1220]" : "border border-white/15 bg-white/10 text-white/80 hover:bg-white/20"
                 }`}
               >
@@ -112,26 +113,26 @@ export function EventModal({
 
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-medium uppercase tracking-wider text-white/85">Início</label>
+            <label className="text-sm font-medium text-white/85">Início</label>
             <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className={GLASS_FIELD} />
             <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className={GLASS_FIELD} />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-medium uppercase tracking-wider text-white/85">Fim</label>
+            <label className="text-sm font-medium text-white/85">Fim</label>
             <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className={GLASS_FIELD} />
             <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className={GLASS_FIELD} />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-medium uppercase tracking-wider text-white/85">Repetir</label>
+          <label className="text-sm font-medium text-white/85">Repetir</label>
           <div className="flex flex-wrap gap-2">
             {REPEAT_OPTIONS.map((opt) => (
               <button
                 key={opt.value}
                 type="button"
                 onClick={() => setRepeat(opt.value)}
-                className={`rounded-full px-3 py-1.5 text-sm transition-colors ${
+                className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
                   repeat === opt.value ? "bg-white text-[#0B1220]" : "border border-white/15 bg-white/10 text-white/80 hover:bg-white/20"
                 }`}
               >
@@ -142,7 +143,7 @@ export function EventModal({
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-medium uppercase tracking-wider text-white/85">Lembrete</label>
+          <label className="text-sm font-medium text-white/85">Lembrete</label>
           <select
             value={reminder === null ? "" : String(reminder)}
             onChange={(e) => setReminder(e.target.value === "" ? null : Number(e.target.value))}
@@ -157,13 +158,13 @@ export function EventModal({
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-medium uppercase tracking-wider text-white/85">Descrição</label>
+          <label className="text-sm font-medium text-white/85">Descrição</label>
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={3}
             placeholder="Adicione uma descrição..."
-            className={`${GLASS_FIELD} resize-none`}
+            className={cn(GLASS_FIELD, "resize-none")}
           />
         </div>
       </div>

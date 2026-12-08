@@ -1193,10 +1193,15 @@ visível ao usuário.
 - Spec `docs/superpowers/specs/2026-12-07-onda24-janelas-imersivas-design.md`. Commits: `ce8fdbf` (peças base), `029280f` (correção da confirmação sobre janela), `7dbe4fb` (Tarefas), `ba953e8` (Calendário), `7ded7b5` (Senhas), `8ab7514` (Sugestões e gavetas Criar/Mais). Sem migração.
 - **Peças novas:** `GlassSheet` (janela de vidro: diálogo no PC, gaveta no celular), `SheetFooter` (rodapé de ações), `ConfirmProvider`/`useConfirm` (confirmação de vidro, devolve Promise de boolean), `useIsMobile`, classe `.imm-glass-strong` e o painel Fundo no padrão novo.
 - **Confirmação sobre janela:** `isConfirmOpen()` é exportado por `confirm-dialog.tsx`. Com uma confirmação aberta, o `GlassSheet` de baixo ignora Esc e toque fora (atributo marcador `data-zenite-confirm`), então Cancelar ou Esc fecham só a confirmação. Uma Promise pendente é resolvida com `false` se a confirmação for fechada de fora.
-- **Janelas que mudaram:** Fundo, Nova tarefa, detalhes da tarefa, Categorias, Novo evento, detalhe do evento e eventos do dia, Nova senha, Sugestões e as gavetas Criar e Mais.
+- **Janelas que mudaram:** Fundo, Nova tarefa, detalhes da tarefa, Categorias, Novo evento, detalhe do evento e eventos do dia, Nova senha e as gavetas Criar e Mais. Em Sugestões e Admin só a confirmação mudou (para `useConfirm`).
 - **`ui/modal.tsx` agora só é usado por Finanças** (fora da onda, fica para o redesign de Finanças). Janela nova das áreas usa `GlassSheet`.
 - **`confirm()` do navegador trocado por `useConfirm`** nas telas tocadas. Confirmação nova nunca usa `confirm()`.
 - **Conferido no navegador (PC e 375px):** Fundo, Nova tarefa, detalhes da tarefa, Categorias com confirmação por cima (Cancelar e Esc no celular), Novo evento, detalhe e eventos do dia, Nova senha, confirmações de excluir (só canceladas, nada apagado) e gavetas Criar e Mais.
+- **Revisão final (correções):** Cancelar do rodapé fecha com animação (`useSheetClose()` no `GlassSheet`, `secondary.onClick` opcional no `SheetFooter`); rodapé aceita `icon`; `ConfirmProvider` fica por fora do `AppearanceProvider`.
+- **Pendências da onda 24:** foco preso/devolvido no `GlassSheet` e no `ConfirmDialog` (no celular o Enter não confirma, toque e Esc funcionam).
+- **Pendências da onda 24:** fechar só quando o mousedown começa no fundo (hoje arrastar de dentro para fora fecha, igual ao modal antigo).
+- **Pendências da onda 24:** `ConfirmDialog` sem trava de rolagem no celular.
+- **Desvios aceitos:** popup do dia com rodapé "Novo"; no detalhe da tarefa, Concluir virou secundário e Editar principal.
 - **Pegadinha:** o `next dev` (Turbopack) chegou a servir CSS e JS velhos mesmo depois de reiniciar. Resolver parando o servidor e apagando `.next/dev`.
 - **Pré-existente, fora da onda:** aviso de hidratação do dnd-kit em `/tarefas` (`aria-describedby` DndDescribedBy-0 contra -1). Conserto provável: `id` fixo no `DndContext`.
 
