@@ -117,6 +117,9 @@ export function ImportModal({
   const [isDragging, setIsDragging] = useState(false);
   const [importing, setImporting] = useState(false);
   const [result, setResult] = useState<ImportResult | null>(null);
+  // conferência de duplicados no destino: sem ela concluída, nada é importado
+  const [dupState, setDupState] = useState<"idle" | "checking" | "ok" | "failed">("idle");
+  const [dupTick, setDupTick] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
   const importBusy = useRef(false);
 
@@ -155,8 +158,19 @@ export function ImportModal({
   // Marca "Já existe" contra o que está gravado no destino escolhido.
   useEffect(() => {
     if (step !== "categorize" || !st) return;
+    // destino novo: as marcas de "Já existe" do destino anterior não valem mais
+    setRows((prev) =>
+      prev.some((r) => r.duplicate)
+        ? prev.map((r) => (r.duplicate ? { ...r, duplicate: false, skip: r.kind === "invoice_payment" } : r))
+        : prev
+    );
+    setError(null);
     const target = st.kind === "cartao" ? cardId : bankId;
-    if (target === null) return;
+    if (target === null) {
+      setDupState("idle");
+      return;
+    }
+    setDupState("checking");
     const dates = st.txs.map((t) => t.date).concat(st.dueDate ? [st.dueDate] : []).sort();
     let alive = true;
     findImportDuplicates({
@@ -174,12 +188,15 @@ export function ImportModal({
             return d === r.duplicate ? r : { ...r, duplicate: d, skip: d || r.kind === "invoice_payment" };
           });
         });
+        setDupState("ok");
       })
-      .catch(() => {});
+      .catch(() => {
+        if (alive) setDupState("failed");
+      });
     return () => {
       alive = false;
     };
-  }, [step, st, bankId, cardId]);
+  }, [step, st, bankId, cardId, dupTick]);
 
   const update = useCallback((id: string, changes: Partial<ImportRow>) => {
     setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...changes } : r)));
@@ -193,12 +210,15 @@ export function ImportModal({
 
   const mismatch = useMemo(() => {
     if (!st || st.kind !== "cartao" || st.total === null) return null;
-    const read = rows.filter((r) => r.type === "expense").reduce((s, r) => s + r.amount, 0);
+    // compras menos créditos (estorno); o pagamento da fatura anterior não entra no total
+    const read = rows
+      .filter((r) => r.kind !== "invoice_payment")
+      .reduce((s, r) => s + (r.type === "expense" ? r.amount : -r.amount), 0);
     return Math.abs(read - st.total) > 0.05 ? read : null;
   }, [rows, st]);
 
   const handleImport = useCallback(async () => {
-    if (!st || importBusy.current) return;
+    if (!st || importBusy.current || dupState !== "ok") return;
     if (isCard ? cardId === null : bankId === null) {
       setError(isCard ? "Escolha o cartão desta fatura." : "Escolha a conta deste extrato.");
       return;
@@ -228,7 +248,7 @@ export function ImportModal({
       importBusy.current = false;
       setImporting(false);
     }
-  }, [st, isCard, cardId, bankId, rows, defaultOther, router]);
+  }, [st, isCard, cardId, bankId, rows, defaultOther, router, dupState]);
 
   const STEPS: Step[] = ["upload", "categorize", "done"];
   const LABELS: Record<Step, string> = { upload: "Arquivo", categorize: "Revisar", done: "Concluído" };
@@ -243,13 +263,23 @@ export function ImportModal({
             {error}
           </p>
         )}
+        {dupState === "checking" && <p className="text-xs text-white/60">Conferindo o que já existe neste destino...</p>}
+        {dupState === "failed" && (
+          <p className="flex flex-wrap items-center gap-1 text-xs text-red-300">
+            <AlertCircle className="h-3 w-3" />
+            Não deu para conferir o que já existe neste destino.
+            <button type="button" className="underline underline-offset-2" onClick={() => setDupTick((t) => t + 1)}>
+              Tentar de novo
+            </button>
+          </p>
+        )}
         <SheetFooter
           secondary={{ label: "Trocar arquivo", onClick: () => { setStep("upload"); setRows([]); setSt(null); setError(null); } }}
           primary={{
             label: importing ? "Importando..." : `Importar ${selected.length}`,
             icon: importing ? RefreshCw : Check,
             onClick: handleImport,
-            disabled: importing || selected.length === 0 || (isCard ? cardId === null : bankId === null),
+            disabled: importing || selected.length === 0 || dupState !== "ok" || (isCard ? cardId === null : bankId === null),
           }}
         />
       </div>
@@ -284,7 +314,7 @@ export function ImportModal({
             <div
               onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
               onDragLeave={() => setIsDragging(false)}
-              onDrop={(e) => { e.preventDefault(); setIsDragging(false); const f = e.dataTransfer.files[0]; if (f) handleFile(f); }}
+              onDrop={(e) => { e.preventDefault(); setIsDragging(false); const f = e.dataTransfer.files[0]; if (f && !reading) handleFile(f); }}
               onClick={() => !reading && fileRef.current?.click()}
               className={`flex w-full max-w-md cursor-pointer flex-col items-center gap-5 rounded-2xl border-2 border-dashed p-10 transition-colors ${
                 isDragging ? "border-white/60 bg-white/10" : "border-white/25 bg-white/5 hover:bg-white/10"

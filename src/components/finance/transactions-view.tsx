@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeftRight, CreditCard, Check, CheckCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -47,6 +47,11 @@ export function TransactionsView({
   const [pill, setPill] = useState<Pill>(
     searchParams.get("filtro") === "revisar" || (pending.length > 0 && transactions.length === 0) ? "review" : "all"
   );
+  // "Ver para revisar" leva a esta mesma página: o filtro da URL precisa valer sem remontar
+  const filtro = searchParams.get("filtro");
+  useEffect(() => {
+    if (filtro === "revisar") setPill("review");
+  }, [filtro]);
   const [search, setSearch] = useState("");
   const [cat, setCat] = useState("");
   const [open, setOpen] = useState<Transaction | null>(null);
