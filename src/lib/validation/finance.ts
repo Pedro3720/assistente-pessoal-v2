@@ -96,7 +96,8 @@ const importMoney = z
   .number()
   .positive("O valor deve ser maior que zero")
   .max(9999999999.99)
-  .refine((v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6, "Valor com mais de 2 casas decimais");
+  // arredondar para 2 casas e voltar a número devolve o mesmo valor só quando ele já tinha até 2 casas
+  .refine((v) => Number(v.toFixed(2)) === v, "Valor com mais de 2 casas decimais");
 const importCat = z.number().int().positive().nullable();
 const importId = z.number().int().positive();
 

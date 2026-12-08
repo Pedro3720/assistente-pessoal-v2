@@ -127,5 +127,7 @@ test("importRowInput recusa data impossível, parcela além do total e centavo q
   assert.equal(importRowInput.safeParse({ ...ok, date: "2026-02-31" }).success, false);
   assert.equal(importRowInput.safeParse({ ...ok, no: 4 }).success, false);
   assert.equal(importRowInput.safeParse({ ...ok, amount: 10.005 }).success, false);
+  assert.equal(importRowInput.safeParse({ ...ok, amount: 134254770.55 }).success, true);
+  assert.equal(importRowInput.safeParse({ ...ok, amount: 0.1 + 0.2 }).success, false);
   assert.equal(importRangeInput.safeParse({ bankId: 1, cardId: null, from: "2026-12-05", to: "2026-12-01" }).success, false);
 });
