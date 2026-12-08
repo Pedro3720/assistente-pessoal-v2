@@ -90,3 +90,8 @@ test("histórico ignora categoria apagada e descrição genérica", () => {
   const h = buildHistory([{ description: "PAG BOLETO BANCARIO", type: "income", category_id: 4, occurred_on: "2026-11-01" }]);
   assert.deepEqual(h, {});
 });
+
+test("merchantKey ignora a palavra estorno", () => {
+  assert.equal(merchantKey("ESTORNO LOJA EXEMPLO"), merchantKey("LOJA EXEMPLO"));
+  assert.equal(merchantKey("ESTORNO LOJA EXEMPLO"), "loja exemplo");
+});

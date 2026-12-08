@@ -152,3 +152,20 @@ test("findDuplicateIds: parcela com centavo de arredondamento, na data da fatura
   const comum = { id: "b", amount: 50, type: "expense", date: "2026-12-29", installment: null, transfer: false };
   assert.equal(findDuplicateIds([comum], [ex(1, 50, "2026-12-29", 3, 2)]).size, 0);
 });
+
+test("classifyRows: estorno na fatura pega a categoria de despesa da compra", () => {
+  const ctx = { rules: [], history: { "loja exemplo": [{ categoryId: 3, type: "expense", count: 2, last: "2026-11-01" }] }, categories: CATS };
+  const st = {
+    layout: "inter-cartao", kind: "cartao", bank: "Inter", holder: null, cardLast4: [], dueDate: "2026-12-08", total: 20,
+    txs: [
+      { id: "a", date: "2026-11-05", description: "LOJA EXEMPLO", amount: -50, installment: null },
+      { id: "b", date: "2026-11-09", description: "ESTORNO LOJA EXEMPLO", amount: 30, installment: null },
+    ],
+  };
+  const rows = classifyRows(st, ctx, BANKS, CARDS);
+  assert.deepEqual(rows.map((r) => [r.kind, r.type, r.categoryId, r.source]), [
+    ["normal", "expense", 3, "history"],
+    ["normal", "income", 3, "history"],
+  ]);
+  assert.equal(isPending(rows[1]), false);
+});

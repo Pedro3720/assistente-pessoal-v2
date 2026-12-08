@@ -98,7 +98,8 @@ export function classifyRows(st: ParsedStatement, ctx: CategorizeContext, banks:
     };
     if (st.kind === "cartao") {
       if (type === "income" && isInvoicePaymentText(t.description)) return { ...base, kind: "invoice_payment", skip: true };
-      const cat = suggestCategory(t.description, type, ctx);
+      // na fatura tudo usa categoria de despesa: o crédito (estorno) abate a categoria da compra
+      const cat = suggestCategory(t.description, "expense", ctx);
       if (t.installment && type === "expense") return { ...base, kind: "installment", installment: t.installment, ...cat };
       return { ...base, kind: "normal", ...cat };
     }

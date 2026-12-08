@@ -75,12 +75,13 @@ function summary(st: ParsedStatement, fileName: string): string {
 }
 
 /** Selos da linha: o que ela é e de onde veio a categoria. */
-function badges(r: ImportRow): { label: string; tone: Tone }[] {
+function badges(r: ImportRow, refund: boolean): { label: string; tone: Tone }[] {
   const out: { label: string; tone: Tone }[] = [];
   if (r.duplicate) out.push({ label: r.installment ? "Já lançada" : "Já existe", tone: "muted" });
   if (r.kind === "invoice_payment") return [...out, { label: "Pagamento da fatura anterior", tone: "muted" }];
   if (r.kind === "transfer") return [...out, { label: "Transferência", tone: "info" }];
   if (r.kind === "card_payment") return [...out, { label: "Pagamento de fatura", tone: "warn" }];
+  if (refund) out.push({ label: "Estorno", tone: "info" });
   if (r.installment) out.push({ label: `Parcela ${r.installment.no} de ${r.installment.total}`, tone: "info" });
   const src: Record<ImportRow["source"], { label: string; tone: Tone }> = {
     rule: { label: "Regra", tone: "ok" },
@@ -124,6 +125,8 @@ export function ImportModal({
   const importBusy = useRef(false);
 
   const isCard = st?.kind === "cartao";
+  /** Crédito na fatura do cartão que não é pagamento: estorno, com categoria de despesa. */
+  const isRefund = (r: ImportRow) => isCard && r.kind === "normal" && r.type === "income";
   const otherBanks = banks.filter((b) => b.id !== bankId);
   const defaultOther = otherBanks.length === 1 ? otherBanks[0].id : null;
 
@@ -422,7 +425,7 @@ export function ImportModal({
                       <p className="truncate text-sm text-white" title={r.description}>{r.description}</p>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-white/55">
                         <span className="num">{formatDateBR(r.date)}</span>
-                        {badges(r).map((b) => (
+                        {badges(r, isRefund(r)).map((b) => (
                           <span key={b.label} className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", TONE[b.tone])}>{b.label}</span>
                         ))}
                       </div>
@@ -435,8 +438,8 @@ export function ImportModal({
                     {(r.kind === "normal" || r.kind === "installment") && (
                       <CategorySelect
                         value={r.categoryId}
-                        categories={categories.filter((c) => c.kind === r.type)}
-                        kind={r.type}
+                        categories={categories.filter((c) => c.kind === (isRefund(r) ? "expense" : r.type))}
+                        kind={isRefund(r) ? "expense" : r.type}
                         disabled={r.skip}
                         onChange={(id) => update(r.id, { categoryId: id, source: id === null ? "none" : "manual" })}
                       />

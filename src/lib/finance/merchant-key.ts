@@ -4,7 +4,7 @@ import { normalizeText } from "./text";
 const IGNORE = new Set([
   "dl", "ifd", "ebn", "pg", "pag", "mp", "jim", "com", "infpay",
   "pix", "enviado", "recebido", "rem", "des", "cp", "ted", "doc",
-  "de", "da", "do", "dos", "das", "e", "parc", "parcela",
+  "de", "da", "do", "dos", "das", "e", "parc", "parcela", "estorno",
 ]);
 
 /** Palavras de descrição genérica: sozinhas não dizem quem recebeu ("PAG BOLETO BANCARIO", "PAGAMENTO ON LINE"). */

@@ -8,6 +8,7 @@ import { importRangeInput, importStatementInput } from "@/lib/validation/finance
 import { buildHistory, type HistoryEntry } from "@/lib/finance/categorize";
 import { installmentDates, type ExistingTx } from "@/lib/finance/import-plan";
 import { autoLinkBills } from "@/lib/finance/bill-link";
+import { categoryKindOf } from "@/lib/finance/card-credit";
 import { addDaysISO, todayISO } from "@/lib/dates";
 
 function revalidate() {
@@ -157,7 +158,7 @@ export async function importStatement(raw: unknown): Promise<ImportResult> {
 
   for (const r of rows) {
     if (r.kind === "normal") {
-      checkCat(r.categoryId, r.type);
+      checkCat(r.categoryId, categoryKindOf({ type: r.type, card_id: cardId }));
       inserts.push({ ...blank, description: r.description, amount: r.amount, type: r.type, category_id: r.categoryId, occurred_on: r.date, reviewed: r.reviewed });
       result.imported += 1;
       if (!r.reviewed) result.pending += 1;
