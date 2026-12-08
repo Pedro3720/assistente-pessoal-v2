@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Check, Clock } from "lucide-react";
 import { GLASS_FIELD } from "@/components/immersive";
 import { nowTimeSP, parseTime, slotIndex } from "@/lib/dates";
@@ -40,12 +40,16 @@ export function TimeField({
   const [edited, setEdited] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  const [navigated, setNavigated] = useState(false);
+  const listId = useId();
 
   // acompanha o valor de fora (ex.: limpar a data da tarefa zera a hora)
   const [prev, setPrev] = useState(value);
   if (prev !== value) {
     setPrev(value);
     setText(value);
+    setEdited(false);
+    setNavigated(false);
   }
 
   function commit() {
@@ -66,6 +70,7 @@ export function TimeField({
   function openList() {
     if (disabled || open) return;
     setActive(slotIndex(value || nowTimeSP()));
+    setNavigated(false);
     setOpen(true);
   }
   function scrollToIndex(i: number, center: boolean) {
@@ -95,12 +100,14 @@ export function TimeField({
       }
       const next = (active + (e.key === "ArrowDown" ? 1 : -1) + SLOTS.length) % SLOTS.length;
       setActive(next);
+      setNavigated(true);
+      setEdited(false);
       scrollToIndex(next, false);
       return;
     }
     if (e.key === "Enter") {
       e.preventDefault(); // não envia o formulário da janela
-      if (open && !edited && active >= 0) choose(SLOTS[active]);
+      if (open && navigated && active >= 0) choose(SLOTS[active]);
       else {
         commit();
         setOpen(false);
@@ -123,6 +130,8 @@ export function TimeField({
         role="combobox"
         aria-expanded={open}
         aria-autocomplete="list"
+        aria-controls={listId}
+        aria-activedescendant={open && active >= 0 ? `${listId}-${active}` : undefined}
         aria-label={ariaLabel}
         value={text}
         placeholder={placeholder}
@@ -132,6 +141,7 @@ export function TimeField({
         onChange={(e) => {
           setText(e.target.value);
           setEdited(true);
+          setNavigated(false);
         }}
         onBlur={commit}
         onKeyDown={onKey}
@@ -151,10 +161,11 @@ export function TimeField({
         label="Horários"
       >
         {/* mousedown sem default: o foco fica no campo, então clicar num horário não dispara o blur */}
-        <div ref={listRef} onMouseDown={(e) => e.preventDefault()} className="relative max-h-[230px] overflow-y-auto">
+        <div id={listId} ref={listRef} onMouseDown={(e) => e.preventDefault()} className="relative max-h-[230px] overflow-y-auto">
           {SLOTS.map((s, i) => (
             <button
               key={s}
+              id={`${listId}-${i}`}
               type="button"
               tabIndex={-1}
               role="option"

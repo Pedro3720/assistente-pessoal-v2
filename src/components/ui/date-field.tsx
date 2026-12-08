@@ -67,6 +67,14 @@ export function DateField({
     focusDay(iso);
   }
 
+  function navMonth(delta: number) {
+    const t = shiftMonth(view.year, view.month, delta);
+    const [, , d] = focus.split("-").map(Number);
+    const last = Number(monthBounds(t.year, t.month).end.slice(8));
+    setView(t);
+    setFocus(`${t.year}-${String(t.month).padStart(2, "0")}-${String(Math.min(d, last)).padStart(2, "0")}`);
+  }
+
   // ao abrir, o foco vai para o dia escolhido (ou hoje), para o teclado já funcionar
   useEffect(() => {
     if (open) focusDay(focus);
@@ -98,7 +106,7 @@ export function DateField({
         ref={btnRef}
         type="button"
         disabled={disabled}
-        aria-label={ariaLabel}
+        aria-label={ariaLabel ? `${ariaLabel}: ${value ? formatDateBR(value) : placeholder}` : undefined}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => (open ? close() : openPanel())}
@@ -113,10 +121,10 @@ export function DateField({
           <div className="mb-2 flex items-center justify-between gap-2">
             <span className="font-display text-sm font-bold text-white">{monthTitle(view.year, view.month)}</span>
             <div className="flex gap-1">
-              <button type="button" aria-label="Mês anterior" onClick={() => setView(shiftMonth(view.year, view.month, -1))} className={NAV}>
+              <button type="button" aria-label="Mês anterior" onClick={() => navMonth(-1)} className={NAV}>
                 <ChevronLeft className="h-4 w-4" />
               </button>
-              <button type="button" aria-label="Próximo mês" onClick={() => setView(shiftMonth(view.year, view.month, 1))} className={NAV}>
+              <button type="button" aria-label="Próximo mês" onClick={() => navMonth(1)} className={NAV}>
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
