@@ -14,7 +14,7 @@ test("conta Bradesco: várias linhas, data herdada, crédito e débito pela colu
     st.txs.map((t) => [t.date, t.amount, t.description]),
     [
       ["2026-11-09", 725, "PIX RECEBIDO: Fulano de Tal"],
-      ["2026-11-09", -725, "PIX ENVIADO: MARIA TITULAR DA CO"],
+      ["2026-11-09", -725, "PIX ENVIADO: MARIA TITULAR DA CONT"],
       ["2026-11-23", -2310.68, "PAGTO ELETRON COBRANCA: ADMINISTRADORA EXEMPLO"],
       ["2026-11-23", -1235, "PIX ENVIADO: Beltrano Souza"],
       ["2026-11-26", 0.01, "RENTAB.INVEST FACILCRED*"],

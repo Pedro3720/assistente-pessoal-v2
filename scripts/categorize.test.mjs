@@ -41,12 +41,12 @@ test("suggestCategory: regra, histórico, palavra, nenhuma", () => {
 
 test("isOwnTransfer reconhece o titular com nome cortado", () => {
   const h = "MARIA TITULAR DA CONTA SILVA";
-  assert.equal(isOwnTransfer("PIX ENVIADO: MARIA TITULAR DA CO", h), true);
+  assert.equal(isOwnTransfer("PIX ENVIADO: MARIA TITULAR DA CONT", h), true);
   assert.equal(isOwnTransfer("Pix recebido: Maria Titular da Conta Silva", h), true);
   assert.equal(isOwnTransfer("PIX ENVIADO: Fulano de Tal", h), false);
   assert.equal(isOwnTransfer("PIX ENVIADO: MARIA", h), false);
-  assert.equal(isOwnTransfer("PAGTO ELETRON COBRANCA: MARIA TITULAR DA CO", h), false);
-  assert.equal(isOwnTransfer("PIX ENVIADO: MARIA TITULAR DA CO", null), false);
+  assert.equal(isOwnTransfer("PAGTO ELETRON COBRANCA: MARIA TITULAR DA CONT", h), false);
+  assert.equal(isOwnTransfer("PIX ENVIADO: MARIA TITULAR DA CONT", null), false);
 });
 
 test("buildHistory conta usos por loja e tipo", () => {
@@ -74,7 +74,9 @@ test("isOwnTransfer: palavra diferente, nome mais longo ou curto sem corte é ou
   assert.equal(isOwnTransfer("PIX ENVIADO: JOAO PEDRO SILVANO", "JOAO PEDRO SILVA"), false);
   assert.equal(isOwnTransfer("PIX ENVIADO: JOAO PEDRO SILVA FILHO", "JOAO PEDRO SILVA"), false);
   assert.equal(isOwnTransfer("PIX ENVIADO: JOAO PEDRO SILVA", "JOAO PEDRO SILVA SANTOS"), false);
-  assert.equal(isOwnTransfer("PIX ENVIADO: JOAO PEDRO SILVA SA", "JOAO PEDRO SILVA SANTOS"), true);
+  assert.equal(isOwnTransfer("PIX ENVIADO: JOAO PEDRO SILVA SANT", "JOAO PEDRO SILVA SANTOS"), true);
+  // parente com os mesmos primeiros nomes, curto demais para ser corte do banco
+  assert.equal(isOwnTransfer("PIX ENVIADO: PEDRO VICTOR VIANA", "PEDRO VICTOR VIANA PINHEIRO"), false);
   assert.equal(isOwnTransfer("Pix enviado: Joao Pedro Silva", "JOAO PEDRO SILVA"), true);
 });
 

@@ -4,7 +4,7 @@ import { normalizeText } from "./text";
  * Nome com pelo menos este tamanho (com espaços) pode ter sido cortado pelo banco. O Bradesco corta o
  * nome do favorecido em cerca de 21 caracteres ("PEDRO VICTOR VIANA PI").
  */
-const CUT_LEN = 18;
+const CUT_LEN = 20;
 const MIN_LETTERS = 12;
 
 /**
