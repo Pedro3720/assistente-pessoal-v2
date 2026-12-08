@@ -26,7 +26,7 @@
   GSAP + Three.js · lucide-react · sonner · @dnd-kit · sharp (gerar assets) · IBM Plex Mono (números).
 
 ## 2. Estado atual (2026-12-08)
-- **Onda 28 (importação de extrato e fatura em PDF) pronta no branch `onda28-importacao-pdf`**, sem migração, testes 36/36 e build ok. Falta o OK do dono para mesclar e enviar (ver 3.32).
+- **Onda 28 (importação de extrato e fatura em PDF) e Onda 28b (estorno no cartão) mescladas na `main` e enviadas ao GitHub em 08/12/2026**, sem migração, testes 45/45 e build ok (ver 3.32 e 3.33).
 - **Onda 27 (seletores de vidro e detalhes) mesclada na `main` (fast-forward) e enviada ao GitHub em 08/12/2026**, build ok, sem migração (ver 3.31).
 - **Onda 26 (Zerar Finanças) mesclada na `main` (fast-forward até `b5a6334`) e enviada ao GitHub em 08/12/2026**, build ok,
   migração `0026` já rodada (ver 3.30).
@@ -1273,7 +1273,7 @@ visível ao usuário.
 - **Dica de dev:** depois de `npm run build` com o `npm run dev` aberto, o dev pode servir código velho. Pare o dev, apague `.next/dev` e suba de novo.
 - **Commits:** `3b026bc` + `8bebf6f` docs, `5b288ff` datas, `ab21e9f` painel e gaveta, `078e7d7` componentes, `d285d8b` tarefas e agenda, `242f4fb` finanças, `f7141b0` detalhes, `7471612` + `891b36f` correções da revisão final.
 
-### 3.32 Onda 28: importação de extrato e fatura em PDF (branch `onda28-importacao-pdf`, aguardando OK para merge)
+### 3.32 Onda 28: importação de extrato e fatura em PDF (mesclada na `main` em 08/12/2026)
 - Spec `docs/superpowers/specs/2026-12-08-onda28-importacao-pdf-design.md`, plano `docs/superpowers/plans/2026-12-08-onda28-importacao-pdf.md`. Visual aprovado pelo dono antes de codar.
 - **Por quê:** o dono só tem a fatura do cartão em PDF e queria importar extrato e fatura, com a categoria vinda do que ele já categorizou antes e marcando o que falta revisar. Tudo grátis: o PDF é lido no navegador com o pdf.js, nada vai para servidor de terceiros.
 - **Leitura do PDF (`src/lib/parsers/pdf/`):** `pdfjs-dist` 4.10.38 fixo; o worker é copiado para `public/pdf.worker.min.mjs` por `scripts/copy-pdf-worker.mjs` (predev e prebuild, arquivo fora do git). `isEvalSupported: false` por causa do CSP. Quatro modelos, escolhidos por `detect.ts`: extrato Bradesco, extrato Inter, fatura Bradesco, fatura Inter. PDF com lixo antes do `%PDF` (veio numa fatura do Inter) é cortado antes de abrir.
@@ -1287,10 +1287,22 @@ visível ao usuário.
 - **Conferência com os PDFs reais (sem importar):** extrato Bradesco 13 lançamentos com total igual ao do extrato; extrato Inter 8, todos "Já existem"; fatura Bradesco R$ 1.330,28 e fatura Inter R$ 1.662,64 batendo com o total.
 - **Para usar:** o dono só tem a conta "Inter" cadastrada. Para importar o extrato do Bradesco e as faturas, cadastrar conta Bradesco e os cartões (com os 4 últimos dígitos) em "Contas e cartões", ou escolher o destino na janela.
 - **Testes:** `npm test` (`node --test` com `scripts/ts-hooks.mjs`), 36 testes em `scripts/*.test.mjs`. Os PDFs reais nunca entram no repositório.
-- **Decisão pendente do dono:** estorno na fatura do cartão entra como receita do mês e não abate a fatura dentro do app (a fatura fica maior que o PDF pelo valor do estorno). Os PDFs reais atuais não têm estorno.
+- **Estorno na fatura:** resolvido na Onda 28b (ver 3.33).
 - **Menores aceitos:** fatura sem vencimento com parcelas falha no servidor; não dá para transformar transferência ou pagamento de fatura em lançamento comum na janela; mensagem de erro de server action pode virar genérica em produção; Esc fecha a janela durante a importação; testar no celular (WebView antiga pode não abrir o pdf.js moderno).
 - **Revisões:** uma por task (todas com correções e re-revisão) e uma final (opus), com 4 importantes: 3 corrigidos e 1 (estorno) para decisão do dono.
 - **Commits:** `ba6a451`, `e77b4c6`, `e9135ce` docs; `5e7737b` base; `44a0a36` + `57c678b` extratos; `366732f` + `b74f012` + `6ed0337` faturas; `7e27b30` + `259bed5` + `ce8314e` categoria; `7891fbe` + `e3db6ef` + `0a96f53` linhas e duplicados; `f0b4b1b` + `f201575` servidor; `dd41260` + `542a831` + `352e2d5` + `c6347fb` janela; `ebbcb55` correções da revisão final.
+
+### 3.33 Onda 28b: estorno no cartão (mesclada na `main` em 08/12/2026)
+- Spec `docs/superpowers/specs/2026-12-08-onda28-estorno-cartao-design.md`, plano `docs/superpowers/plans/2026-12-08-onda28-estorno-cartao.md`. O dono dispensou a prévia visual desta vez e pediu merge direto para testar no site.
+- **Por quê:** o estorno da fatura entrava como receita do mês e não abatia a fatura (fatura do app maior que a do PDF, "Entrou" inflado).
+- **Decisões do dono:** o estorno abate a fatura, libera limite e abate o gasto do mês e da categoria (não é entrada); dá para lançar estorno à mão; sem migração.
+- **Regra central (`src/lib/finance/card-credit.ts`):** estorno = `type = "income"` com `card_id` (`isCardCredit`); a categoria dele é de despesa (`categoryKindOf`).
+- **Onde vale:** fatura e limite (`invoice.ts`: entra nas linhas e subtrai), "Entrou"/"Saiu" (`month-totals.ts`, usado por `getFinanceData` e pelo Dashboard; "Saiu" nunca negativo), gastos por categoria (`category-totals.ts`: abate a categoria; categoria zerada sai da lista).
+- **Importação:** na fatura a categoria é sugerida como despesa (o estorno acha a compra pelo histórico; `merchantKey` ignora "estorno"); etiqueta "Estorno" e seletor de categorias de despesa na revisão; o servidor confere a categoria do estorno como despesa.
+- **Telas:** chave "É estorno" em "Compra no cartão" do novo lançamento (esconde as parcelas); "Estorno · categoria" e valor verde na lista; etiqueta "Estorno" e "+" verde nas linhas da fatura; título "Estorno" no detalhe.
+- **Pendência futura:** a integração Pluggy (`src/lib/pluggy/client.ts`) grava todo `CREDIT` como entrada; num cartão, um pagamento de fatura vindo dela seria lido como estorno. Não está em uso; tratar se voltar.
+- **Testes:** `scripts/estorno.test.mjs` (fatura, limite, totais, categorias) e casos novos em `categorize`/`import-plan`; 45/45.
+- **Commits:** `eb52c34` spec, `6563798` plano, `ce70542` cálculos, `4ede4ff` importação, `12ede23` telas.
 
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 
