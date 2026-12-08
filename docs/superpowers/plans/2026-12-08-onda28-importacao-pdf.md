@@ -37,7 +37,7 @@
 | `src/lib/finance/merchant-key.ts`, `categorize.ts`, `own-transfer.ts` | 4 | Chave da loja, categoria sugerida, histórico, Pix próprio. |
 | `src/lib/validation/finance.ts` (acréscimo), `src/lib/finance/import-plan.ts`, `import-rows.ts` | 5 | Payload validado, datas de parcela, duplicados, linhas da revisão. |
 | `src/lib/actions/import.ts`, `src/lib/actions/review.ts` | 6 | Servidor: contexto, duplicados, gravação; revisão propaga categoria ao grupo de parcelas. |
-| `src/components/finance/import-modal.tsx`, `transactions-view.tsx`, `src/lib/actions/finance.ts` | 7 | Janela reescrita; `?filtro=revisar` abre "Para revisar"; sai `bulkCreateTransactions`. |
+| `src/components/finance/import-modal.tsx`, `transactions-view.tsx`, `src/components/immersive/glass-sheet.tsx` (tamanho `xl`), `src/lib/actions/finance.ts` | 7 | Janela reescrita; `?filtro=revisar` abre "Para revisar"; sai `bulkCreateTransactions`. |
 
 ---
 
@@ -1924,13 +1924,13 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 ### Task 7: janela "Importar extrato" reescrita
 
 **Files:**
-- Modify: `src/components/finance/import-modal.tsx` (substituir o arquivo inteiro), `src/components/finance/transactions-view.tsx`, `src/lib/actions/finance.ts`
+- Modify: `src/components/finance/import-modal.tsx` (substituir o arquivo inteiro), `src/components/immersive/glass-sheet.tsx`, `src/components/finance/transactions-view.tsx`, `src/lib/actions/finance.ts`
 
 **Interfaces:**
 - Consumes: tudo das Tasks 1 a 6. Props do `ImportModal` não mudam (`banks`, `cards`, `categories`, `onClose`), então `finance-header.tsx` e `accounts-view.tsx` ficam como estão.
 - Produces: a janela; `/financas?aba=lancamentos&filtro=revisar` abre "Lançamentos" no filtro "Para revisar".
 
-Antes de escrever, invoque o skill `frontend-design:frontend-design` (regra do projeto para mudança visual) e siga o visual aprovado no navegador (`.superpowers/brainstorm/onda28/`).
+Antes de escrever, invoque o skill `frontend-design:frontend-design` (regra do projeto para mudança visual) e siga o visual aprovado no navegador (`.superpowers/brainstorm/onda28/content/onda28-previa.html`).
 
 - [ ] **Step 1: substituir `src/components/finance/import-modal.tsx` inteiro por:**
 
@@ -2195,7 +2195,7 @@ export function ImportModal({
     ) : undefined;
 
   return (
-    <GlassSheet title="Importar extrato" size="lg" onClose={onClose} footer={footer}>
+    <GlassSheet title="Importar extrato" size="xl" onClose={onClose} footer={footer}>
       <div className="space-y-4">
         <div className="flex items-center gap-1">
           {STEPS.map((s, i) => (
@@ -2412,7 +2412,17 @@ function DoneFooter({ pending, onReview }: { pending: number; onReview: () => vo
 }
 ```
 
-- [ ] **Step 2: `?filtro=revisar` abre "Para revisar"**
+- [ ] **Step 2: janela mais larga no PC**
+
+Em `src/components/immersive/glass-sheet.tsx`, o tipo da prop passa a ser `size?: "md" | "lg" | "xl";` e a classe de largura do `DesktopSheet` (hoje `size === "lg" ? "max-w-lg" : "max-w-md"`) passa a ser:
+
+```ts
+size === "xl" ? "max-w-3xl" : size === "lg" ? "max-w-lg" : "max-w-md"
+```
+
+No celular nada muda (a folha já ocupa a largura toda).
+
+- [ ] **Step 2b: `?filtro=revisar` abre "Para revisar"**
 
 Em `src/components/finance/transactions-view.tsx`:
 - troque `import { useRouter } from "next/navigation";` por `import { useRouter, useSearchParams } from "next/navigation";`
@@ -2448,7 +2458,7 @@ O arquivo "Extrato Cartão Inter.pdf" tem lixo no começo: precisa abrir mesmo a
 - [ ] **Step 6: commit**
 
 ```bash
-git add src/components/finance/import-modal.tsx src/components/finance/transactions-view.tsx src/lib/actions/finance.ts
+git add src/components/finance/import-modal.tsx src/components/immersive/glass-sheet.tsx src/components/finance/transactions-view.tsx src/lib/actions/finance.ts
 git -c user.name="pedro_vviana" -c user.email="pedrovvp12@gmail.com" commit -m "feat(financas): janela de importação com PDF, origem da categoria e duplicados
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
