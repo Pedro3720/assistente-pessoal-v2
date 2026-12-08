@@ -131,8 +131,9 @@ export function toPayloadRows(rows: ImportRow[], defaultOtherBankId: number | nu
   const out: ImportRowInput[] = [];
   for (const r of rows) {
     if (r.skip || r.kind === "invoice_payment") continue;
-    const reviewed = isConfident(r.source);
-    if (r.kind === "normal") {
+    // sem categoria nunca sai de "Para revisar", mesmo que o usuário tenha mexido na linha
+    const reviewed = isConfident(r.source) && r.categoryId !== null;
+    if (r.kind === "normal" || (r.kind === "installment" && !r.installment)) {
       out.push({ kind: "normal", description: r.description, amount: r.amount, type: r.type, date: r.date, categoryId: r.categoryId, reviewed });
     } else if (r.kind === "installment" && r.installment) {
       out.push({ kind: "installment", description: r.description, amount: r.amount, date: r.date, categoryId: r.categoryId, reviewed, no: r.installment.no, total: r.installment.total });

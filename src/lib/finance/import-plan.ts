@@ -50,23 +50,45 @@ const dayDiff = (a: string, b: string) => Math.abs(Date.parse(a) - Date.parse(b)
 
 /**
  * Ids das linhas que já existem no destino. Mesmo valor (em centavos) e mesmo tipo, e ainda:
- * parcela com mesmo número e total de parcelas; transferência só contra transferência; o resto com
- * até 1 dia de diferença. Um para um: cada transação gravada cobre uma linha só.
+ * parcela com mesmo número e total de parcelas; transferência só contra transferência (e lançamento
+ * comum só contra comum); o resto com até 1 dia de diferença. Um para um: cada transação gravada cobre
+ * uma linha só. Acha o maior número de pares possível, preferindo o par mais próximo na data (a linha do
+ * mesmo dia não perde a transação gravada para a linha do dia seguinte).
  */
 export function findDuplicateIds(rows: DupCandidate[], existing: ExistingTx[]): Set<string> {
-  const free = [...existing];
-  const dup = new Set<string>();
-  for (const r of rows) {
-    const i = free.findIndex((e) => {
-      if (cents(e.amount) !== cents(r.amount) || e.type !== r.type) return false;
-      if (r.installment) return e.installments === r.installment.total && e.installment_no === r.installment.no;
-      if (r.transfer && !e.is_transfer) return false;
-      return dayDiff(e.occurred_on, r.date) <= 1;
+  const pairs: { r: number; e: number; diff: number }[] = [];
+  rows.forEach((r, ri) => {
+    existing.forEach((e, ei) => {
+      if (cents(e.amount) !== cents(r.amount) || e.type !== r.type) return;
+      if (r.installment) {
+        if (e.installments === r.installment.total && e.installment_no === r.installment.no) pairs.push({ r: ri, e: ei, diff: 0 });
+        return;
+      }
+      if (r.transfer !== e.is_transfer) return;
+      const diff = dayDiff(e.occurred_on, r.date);
+      if (diff <= 1) pairs.push({ r: ri, e: ei, diff });
     });
-    if (i !== -1) {
-      dup.add(r.id);
-      free.splice(i, 1);
+  });
+  // Casamento máximo (caminho aumentante): cada linha tenta primeiro a transação mais próxima na data e,
+  // se ela já estiver com outra linha, tenta realocar essa outra. Linhas com par mais próximo vão antes.
+  const options = rows.map((_, ri) => pairs.filter((p) => p.r === ri).sort((a, b) => a.diff - b.diff || a.e - b.e));
+  const owner = new Map<number, number>(); // transação gravada -> linha
+  const tryRow = (ri: number, seen: Set<number>): boolean => {
+    for (const p of options[ri]) {
+      if (seen.has(p.e)) continue;
+      seen.add(p.e);
+      const cur = owner.get(p.e);
+      if (cur === undefined || tryRow(cur, seen)) {
+        owner.set(p.e, ri);
+        return true;
+      }
     }
-  }
+    return false;
+  };
+  const order = rows.map((_, ri) => ri).filter((ri) => options[ri].length > 0);
+  order.sort((a, b) => options[a][0].diff - options[b][0].diff || a - b);
+  for (const ri of order) tryRow(ri, new Set());
+  const dup = new Set<string>();
+  for (const ri of owner.values()) dup.add(rows[ri].id);
   return dup;
 }

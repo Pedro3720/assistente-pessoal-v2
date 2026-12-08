@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { installmentDates, findDuplicateIds } from "../src/lib/finance/import-plan.ts";
 import { classifyRows, defaultBankId, defaultCardId, isPending, toPayloadRows } from "../src/lib/finance/import-rows.ts";
 import { CATS } from "./fixtures/import-fixtures.mjs";
+import { importRowInput, importRangeInput } from "../src/lib/validation/finance.ts";
 
 test("installmentDates: fechamento de cada fatura, ou dia 1 sem ciclo", () => {
   // fecha dia 29, vence dia 8: a fatura que vence em 08/12 fecha em 29/11
@@ -98,4 +99,33 @@ test("toPayloadRows monta o envio e cobra o que falta escolher", () => {
   ]);
   assert.equal(toPayloadRows([{ ...base, id: "3", kind: "transfer" }], null).error, "Escolha a outra conta das transferências.");
   assert.equal(toPayloadRows([{ ...base, id: "4", kind: "card_payment" }], null).error, "Escolha o cartão dos pagamentos de fatura.");
+});
+
+test("findDuplicateIds casa primeiro o mais próximo e não mistura transferência com comum", () => {
+  const ex = (id, occurred_on, is_transfer = false) => ({ id, amount: 50, type: "expense", occurred_on, is_transfer, installments: 1, installment_no: 1 });
+  const row = (id, date, transfer = false) => ({ id, amount: 50, type: "expense", date, installment: null, transfer });
+  // a linha do mesmo dia fica com a transação gravada; a do dia seguinte é nova
+  assert.deepEqual([...findDuplicateIds([row("a", "2026-12-02"), row("b", "2026-12-01")], [ex(1, "2026-12-01")])], ["b"]);
+  // corrente: "b" só casa com 1, "a" casa com 1 ou 2; as duas são duplicadas
+  assert.deepEqual(
+    [...findDuplicateIds([row("a", "2026-12-03"), row("b", "2026-12-01")], [ex(1, "2026-12-02"), ex(2, "2026-12-04")])].sort(),
+    ["a", "b"]
+  );
+  // Pix comum não é a mesma coisa que uma ponta de transferência própria
+  assert.equal(findDuplicateIds([row("a", "2026-12-01")], [ex(1, "2026-12-01", true)]).size, 0);
+});
+
+test("toPayloadRows: sem categoria nunca vai como revisado", () => {
+  const r = { id: "1", date: "2026-12-01", description: "LOJA", amount: 10, type: "expense", kind: "normal", installment: null, categoryId: null, source: "manual", otherBankId: null, cardId: null, skip: false, duplicate: false };
+  assert.equal(toPayloadRows([r], null).rows[0].reviewed, false);
+  assert.equal(toPayloadRows([{ ...r, categoryId: 1 }], null).rows[0].reviewed, true);
+});
+
+test("importRowInput recusa data impossível, parcela além do total e centavo quebrado", () => {
+  const ok = { kind: "installment", description: "LOJA", amount: 10, date: "2026-12-01", categoryId: null, reviewed: false, no: 2, total: 3 };
+  assert.equal(importRowInput.safeParse(ok).success, true);
+  assert.equal(importRowInput.safeParse({ ...ok, date: "2026-02-31" }).success, false);
+  assert.equal(importRowInput.safeParse({ ...ok, no: 4 }).success, false);
+  assert.equal(importRowInput.safeParse({ ...ok, amount: 10.005 }).success, false);
+  assert.equal(importRangeInput.safeParse({ bankId: 1, cardId: null, from: "2026-12-05", to: "2026-12-01" }).success, false);
 });

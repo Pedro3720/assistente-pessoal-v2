@@ -90,9 +90,13 @@ export const rulePatternInput = z.string().trim().min(2, "Texto da regra muito c
 export const periodParam = isoDate;
 
 // ─── Importação de extrato e fatura (Onda 28) ────────────
-const importDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data inválida");
+const importDate = isoDate;
 const importDesc = z.string().trim().min(1, "Descrição obrigatória").max(200);
-const importMoney = z.number().positive("O valor deve ser maior que zero").max(9999999999.99);
+const importMoney = z
+  .number()
+  .positive("O valor deve ser maior que zero")
+  .max(9999999999.99)
+  .refine((v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6, "Valor com mais de 2 casas decimais");
 const importCat = z.number().int().positive().nullable();
 const importId = z.number().int().positive();
 
@@ -111,7 +115,11 @@ export const importRowInput = z.discriminatedUnion("kind", [
   }),
   z.object({ kind: z.literal("transfer"), amount: importMoney, date: importDate, direction: z.enum(["out", "in"]), otherBankId: importId }),
   z.object({ kind: z.literal("card_payment"), description: importDesc, amount: importMoney, date: importDate, cardId: importId }),
-]);
+]).superRefine((r, ctx) => {
+  if (r.kind === "installment" && (r.total < 2 || r.no > r.total)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Parcela inválida", path: ["no"] });
+  }
+});
 export type ImportRowInput = z.infer<typeof importRowInput>;
 
 export const importStatementInput = z.object({
@@ -126,4 +134,4 @@ export const importRangeInput = z.object({
   cardId: importId.nullable(),
   from: importDate,
   to: importDate,
-});
+}).refine((v) => v.from <= v.to, { message: "Período inválido", path: ["to"] });
