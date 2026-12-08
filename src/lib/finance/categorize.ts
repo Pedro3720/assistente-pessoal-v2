@@ -68,7 +68,7 @@ const KEYWORDS: [keyword: string, category: string, type: Kind][] = [
   ["resgate", "Investimentos", "income"],
 ];
 
-const CARD_PAYMENT = ["pagamento de fatura", "pagto fatura", "pagamento cartao", "pag cartao", "fatura cartao"];
+const CARD_PAYMENT = ["pagamento de fatura", "pagamento fatura", "pagto fatura", "pagamento cartao", "pag cartao", "fatura cartao"];
 
 /** A palavra aparece no começo de alguma palavra da descrição ("uber" bate em "UberRides"). */
 function hasWord(desc: string, keyword: string): boolean {
@@ -91,7 +91,9 @@ export function suggestCategory(desc: string, type: Kind, ctx: CategorizeContext
   const ruled = matchRule(desc, ctx.rules.filter((r) => kindOf(r.category_id) === type));
   if (ruled !== null) return { categoryId: ruled, source: "rule" };
 
-  const uses = (ctx.history[merchantKey(desc)] ?? []).filter((h) => h.type === type);
+  const key = merchantKey(desc);
+  // só categorias que ainda existem e são do mesmo tipo
+  const uses = key ? (ctx.history[key] ?? []).filter((h) => h.type === type && kindOf(h.categoryId) === type) : [];
   if (uses.length > 0) {
     const best = [...uses].sort((a, b) => b.count - a.count || b.last.localeCompare(a.last))[0];
     return { categoryId: best.categoryId, source: "history" };

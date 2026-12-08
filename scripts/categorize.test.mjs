@@ -9,8 +9,8 @@ import { CATS } from "./fixtures/import-fixtures.mjs";
 test("merchantKey junta variações da mesma loja", () => {
   assert.equal(merchantKey("DL *UberRides"), "uberrides");
   assert.equal(merchantKey("DL*UberRides"), "uberrides");
-  assert.equal(merchantKey("PIX RECEBIDO: DANIELLE DE LIMA VIAN"), "danielle lima");
-  assert.equal(merchantKey("Pix recebido: Danielle de Lima Viana"), "danielle lima");
+  assert.equal(merchantKey("PIX RECEBIDO: DANIELLE DE LIMA VIAN"), "danielle lima via");
+  assert.equal(merchantKey("Pix recebido: Danielle de Lima Viana"), "danielle lima via");
   assert.equal(merchantKey("IFD*IFOOD CLUB"), "ifood club");
   assert.equal(merchantKey("JIM.COM* DANIELLE DE (Parcela 05 de 12)"), "danielle");
   assert.equal(merchantKey("99"), "99");
@@ -59,4 +59,32 @@ test("buildHistory conta usos por loja e tipo", () => {
   assert.deepEqual(h.uberrides, [{ categoryId: 2, type: "expense", count: 2, last: "2026-11-09" }]);
   assert.deepEqual(h.loja, [{ categoryId: 3, type: "expense", count: 1, last: "2026-10-01" }]);
   assert.equal(h["sem cat"], undefined);
+});
+
+test("merchantKey separa homônimos, ignora descrição genérica e usa quem recebeu", () => {
+  assert.notEqual(merchantKey("PIX ENVIADO: Maria Silva Santos"), merchantKey("PIX ENVIADO: Maria Silva Souza"));
+  assert.equal(merchantKey("PAG BOLETO BANCARIO"), "");
+  assert.equal(merchantKey("PAGAMENTO ON LINE"), "");
+  assert.equal(merchantKey("PIX ENVIADO"), "");
+  assert.equal(merchantKey("PAGTO ELETRON COBRANCA: ADMINISTRADORA EXEMPLO"), "administradora exemplo");
+  assert.equal(merchantKey("LOJA PARC 03/10"), "loja");
+});
+
+test("isOwnTransfer: palavra diferente, nome mais longo ou curto sem corte é outra pessoa", () => {
+  assert.equal(isOwnTransfer("PIX ENVIADO: JOAO PEDRO SILVANO", "JOAO PEDRO SILVA"), false);
+  assert.equal(isOwnTransfer("PIX ENVIADO: JOAO PEDRO SILVA FILHO", "JOAO PEDRO SILVA"), false);
+  assert.equal(isOwnTransfer("PIX ENVIADO: JOAO PEDRO SILVA", "JOAO PEDRO SILVA SANTOS"), false);
+  assert.equal(isOwnTransfer("PIX ENVIADO: JOAO PEDRO SILVA SA", "JOAO PEDRO SILVA SANTOS"), true);
+  assert.equal(isOwnTransfer("Pix enviado: Joao Pedro Silva", "JOAO PEDRO SILVA"), true);
+});
+
+test("histórico ignora categoria apagada e descrição genérica", () => {
+  const ctx = {
+    rules: [],
+    history: { uberrides: [{ categoryId: 99, type: "expense", count: 3, last: "2026-11-01" }] },
+    categories: CATS,
+  };
+  assert.deepEqual(suggestCategory("DL *UberRides", "expense", ctx), { categoryId: 2, source: "keyword" });
+  const h = buildHistory([{ description: "PAG BOLETO BANCARIO", type: "income", category_id: 4, occurred_on: "2026-11-01" }]);
+  assert.deepEqual(h, {});
 });
