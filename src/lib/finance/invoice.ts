@@ -12,7 +12,8 @@
  * quem mostra o cabeçalho e quem mostra a lista consomem a MESMA saída.
  *
  * Regras que ela encapsula:
- *  • Com ciclo: a fatura é a soma das DESPESAS do cartão dentro da janela.
+ *  • Com ciclo: a fatura é a soma das compras do cartão dentro da janela, menos os estornos
+ *    (entrada com card_id, Onda 28b), que também aparecem nas linhas.
  *    Pagamento de fatura não entra no total nem nas linhas: ele quita o ciclo
  *    anterior, não pertence ao ciclo em que a data dele cai.
  *  • Sem ciclo (falta closing_day ou due_day): comportamento anterior à Onda 19,
@@ -26,8 +27,12 @@
 
 import { monthBounds } from "@/lib/dates";
 import { cycleWindow, type CycleWindow } from "./billing-cycle";
+import { isCardCredit } from "./card-credit";
 
 const num = (v: unknown) => Number(v) || 0;
+
+/** Efeito de um lançamento do cartão no saldo: compra soma; pagamento da fatura e estorno abatem. */
+const cardDelta = (t: InvoiceTxLike) => (t.is_card_payment || isCardCredit(t) ? -num(t.amount) : num(t.amount));
 
 /** O mínimo que uma transação precisa ter para entrar no cálculo. */
 export type InvoiceTxLike = {
@@ -95,31 +100,30 @@ export function buildCardInvoice<T extends InvoiceTxLike>(
     .filter(
       (t) =>
         t.card_id === card.id &&
-        t.type === "expense" &&
         !t.is_card_payment &&
+        (t.type === "expense" || isCardCredit(t)) &&
         t.occurred_on >= inicio &&
         t.occurred_on <= fim
     )
     .sort((a, b) => b.occurred_on.localeCompare(a.occurred_on));
 
-  // consumo de limite: histórico inteiro, com o pagamento abatendo
+  // consumo de limite: histórico inteiro, com pagamento e estorno abatendo
   let utilizado = num(card.opening_invoice);
   for (const t of history) {
-    if (t.card_id !== card.id || t.type !== "expense") continue;
-    utilizado += t.is_card_payment ? -num(t.amount) : num(t.amount);
+    if (t.card_id !== card.id) continue;
+    utilizado += cardDelta(t);
   }
   utilizado = Math.max(utilizado, 0);
 
   let total: number;
   if (window) {
-    total = rows.reduce((s, t) => s + num(t.amount), 0);
+    total = rows.reduce((s, t) => s + cardDelta(t), 0);
   } else {
     // comportamento antigo: acumulado até o fim do mês visualizado
     total = num(card.opening_invoice);
     for (const t of history) {
-      if (t.card_id !== card.id || t.type !== "expense") continue;
-      if (t.occurred_on > mesEnd) continue;
-      total += t.is_card_payment ? -num(t.amount) : num(t.amount);
+      if (t.card_id !== card.id || t.occurred_on > mesEnd) continue;
+      total += cardDelta(t);
     }
   }
   total = Math.max(total, 0);

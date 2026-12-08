@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { monthBounds, shiftMonth } from "@/lib/dates";
 import { dueDate } from "@/lib/finance/billing-cycle";
 import { buildCardInvoice } from "@/lib/finance/invoice";
+import { monthTotals } from "@/lib/finance/month-totals";
 import type { InstallmentRow } from "@/lib/finance/installments";
 import type {
   Bank,
@@ -112,15 +113,9 @@ export async function getFinanceData(year: number, month: number) {
     };
   });
 
-  const income = monthTransactions
-    .filter((t) => t.type === "income" && !t.is_transfer)
-    .reduce((s, t) => s + num(t.amount), 0);
-  // Só a compra conta (Onda 25, decisão do dono, desfaz a regra da Onda 20): a compra no cartão é a
-  // despesa, no dia e na categoria dela; o pagamento da fatura só tira o dinheiro da conta e quita o
-  // cartão. O cálculo da fatura (lib/finance/invoice.ts) não muda.
-  const expense = monthTransactions
-    .filter((t) => t.type === "expense" && !t.is_transfer && !t.is_card_payment)
-    .reduce((s, t) => s + num(t.amount), 0);
+  // "Entrou" e "Saiu": regra em lib/finance/month-totals.ts (Onda 25: só a compra conta; Onda 28b:
+  // estorno no cartão abate o gasto e não é entrada). O cálculo da fatura fica em invoice.ts.
+  const totals = monthTotals(monthTransactions);
 
   return {
     banks,
@@ -128,7 +123,7 @@ export async function getFinanceData(year: number, month: number) {
     categories,
     monthTransactions,
     invoiceRowsByCardId,
-    totals: { income, expense, balance: income - expense },
+    totals,
   };
 }
 
