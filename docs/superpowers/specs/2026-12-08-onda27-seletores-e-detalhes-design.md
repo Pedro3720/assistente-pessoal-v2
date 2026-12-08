@@ -18,7 +18,11 @@ Data: 08/12/2026. Pedido do dono: "ajustar esses seletores de horas e datas, que
 4. **Os detalhes que entram na onda:** barra de rolagem, Perfil, calendário, áreas de texto, caixas de marcar, topo no celular e o aviso de hidratação de Tarefas.
    - **Fica de fora "atrasada pela hora"**, por escolha do dono. Continua contando só pelo dia.
    - **Fica de fora o erro do Lottie** (WASM bloqueado pelo CSP), que já era conhecido.
-5. **O `SelectMenu` atual não é reescrito.** Os seletores novos usam um `FloatingPanel` próprio, para não arriscar o que já funciona. O `SelectMenu` só ganha a correção do Esc (item 3.4).
+5. **`SelectMenu` e `IconPicker` passam a usar o mesmo `FloatingPanel`.**
+   - Mudou depois da aprovação, por causa de um bug achado ao montar o plano. Na gaveta do celular (vaul, base Radix Dialog), o `body` fica com `pointer-events: none`, e um painel em portal no `body` herda isso.
+     - Conferido em 375px: em "Novo lançamento", tocar numa categoria não faz nada.
+     - O Esc também fecha o seletor e a janela juntos.
+   - A correção vale para os três painéis. Os seletores novos não funcionariam no celular sem ela, e o `SelectMenu` e o `IconPicker` têm o mesmo bug hoje.
 
 ## 2. Componentes novos (`src/components/ui/`)
 
@@ -37,7 +41,11 @@ export function FloatingPanel(props: {
 }): React.ReactPortal | null;
 ```
 
-- **Portal e camada:** abre em portal no `document.body`, com `data-portal-root` (para o `useOutsideClick` e o `GlassSheet` não tratarem um clique no painel como clique fora) e `fixed z-[110]`.
+- **Portal e camada:**
+  - **Fora da gaveta do celular:** abre em portal no `document.body`, com `fixed z-[110]`.
+  - **Dentro da gaveta do celular:** o `GlassSheet` do celular oferece uma camada, por contexto e `useSheetLayer()`, que é um `div absolute inset-0 pointer-events-none` dentro do `Drawer.Content`. O painel abre em portal nessa camada, com `absolute pointer-events-auto` e a posição descontada do retângulo da camada. Assim ele fica dentro do foco, do bloqueio de rolagem e do "clique fora" da gaveta.
+  - Nos dois casos leva `data-portal-root` (para o `useOutsideClick` e o `GlassSheet` não tratarem um clique no painel como clique fora) e `data-vaul-no-drag` (rolar a lista não arrasta a gaveta).
+  - Abrindo para cima, o painel é posicionado por `bottom`, então fica colado no campo mesmo quando é mais baixo do que a altura estimada.
 - **Visual:** `rounded-2xl border border-white/15 bg-[rgb(12_16_26/0.97)] p-1 text-white shadow-2xl backdrop-blur-xl`, a mesma classe do painel do `SelectMenu`.
 - **Posição:**
   - abre sob o campo, a 6px;
@@ -143,7 +151,7 @@ export function GlassCheckbox(props: {
 }): JSX.Element;
 ```
 
-- **Estrutura:** um `input type="checkbox"` real com `peer sr-only`, que guarda o foco, o teclado e o leitor de tela. Ao lado vai um `span` de 18px `rounded-md border border-white/30 bg-white/10`.
+- **Estrutura:** um `input type="checkbox"` real, invisível (`opacity-0`) e por cima da caixa, que guarda o clique, o foco, o teclado e o leitor de tela. Por baixo vai um `span` de 18px `rounded-md border border-white/30 bg-white/10`.
 - **Estados:**
   - marcado: `bg-white border-white`, com `Check` de 12px na cor `#0B1220`;
   - foco: `peer-focus-visible:ring-2 ring-white/40`;
@@ -179,9 +187,13 @@ export function GlassCheckbox(props: {
 - `transaction-sheet.tsx`: "Sempre usar esta categoria".
 - `import-modal.tsx`: "Selecionar todas" e uma caixa por linha.
 
-### 3.4 Esc no `SelectMenu`
+### 3.4 `SelectMenu` e `IconPicker` sobre o `FloatingPanel`
 
-- O Esc do `SelectMenu` passa a ser ouvido também na captura da `window`, com `stopPropagation`. Assim fecha só o seletor e não a janela.
+- **O que muda:** os dois trocam o portal, a posição, o Esc e o clique fora que tinham por conta própria pelo `FloatingPanel`.
+- **O que fica igual:** o conteúdo dos painéis (busca, opções, rodapé, abas de bancos e ícones) e as props públicas.
+- **Resultado:**
+  - tocar numa opção funciona na gaveta do celular;
+  - o Esc fecha só o painel.
 
 ## 4. Detalhes
 
@@ -204,6 +216,7 @@ export function GlassCheckbox(props: {
      - `HeroAction` com `variant="glass"` e `icon`: o texto vai num `<span className="hidden sm:inline">`, com `px-0 w-10 justify-center sm:w-auto sm:px-4`;
      - `BackgroundButton`, `GoogleImportButton` e `GoogleConnectButton` seguem a mesma regra;
      - no Google conectado, o celular mostra só o ícone verde de agenda e o botão de sair, e o e-mail aparece a partir de `sm`.
+   - **Exceção:** o `HeroAction` ganha a prop `keepLabel`, usada no "+ Evento" do Dashboard. Só com o "+", ele se confundiria com "+ Nova tarefa".
    - Resultado: Tarefas, Calendário, Senhas e Sugestões cabem numa linha em 375px.
 6. **Aviso de hidratação** (`tasks/tasks-view.tsx`): o `DndContext` ganha `id="tasks-dnd"`, e o `aria-describedby` passa a ser igual no servidor e no navegador.
 
@@ -211,7 +224,6 @@ export function GlassCheckbox(props: {
 
 - "Atrasada pela hora" em Tarefas.
 - O Lottie bloqueado pelo CSP.
-- Reescrever o `SelectMenu` sobre o `FloatingPanel`.
 - Intervalo de datas (escolher início e fim no mesmo calendário).
 
 ## 6. Validação
@@ -221,6 +233,7 @@ export function GlassCheckbox(props: {
   - nas 6 janelas, o calendário abre, troca de mês, marca hoje, escolhe, limpa (só na tarefa) e responde ao teclado;
   - a hora aceita `1430`, `9` e `14h`, recusa `25:00` e a lista abre perto da hora atual;
   - Esc com o seletor aberto fecha só o seletor;
+  - na gaveta do celular, tocar numa opção do `SelectMenu`, num dia, num horário e num ícone funciona, e rolar a lista de horários não arrasta a gaveta;
   - o painel abre para cima perto do rodapé da janela;
   - ao salvar uma tarefa e um evento, data e hora ficam certas (conferir na lista);
   - as caixas de marcar de vidro funcionam com clique e com espaço;
