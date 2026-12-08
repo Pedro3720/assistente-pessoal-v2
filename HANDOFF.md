@@ -26,7 +26,7 @@
   GSAP + Three.js · lucide-react · sonner · @dnd-kit · sharp (gerar assets) · IBM Plex Mono (números).
 
 ## 2. Estado atual (2026-12-08)
-- **Onda 27 (seletores de vidro e detalhes) pronta na branch `onda27-seletores`**, build ok, sem migração; falta o OK do dono para mesclar na `main` e enviar (ver 3.31).
+- **Onda 27 (seletores de vidro e detalhes) mesclada na `main` (fast-forward) e enviada ao GitHub em 08/12/2026**, build ok, sem migração (ver 3.31).
 - **Onda 26 (Zerar Finanças) mesclada na `main` (fast-forward até `b5a6334`) e enviada ao GitHub em 08/12/2026**, build ok,
   migração `0026` já rodada (ver 3.30).
 - **Onda 25 (Finanças repensada) mesclada na `main` (fast-forward até `bea0f16`) e enviada ao GitHub em 08/12/2026**,
@@ -1240,7 +1240,7 @@ visível ao usuário.
 - **Revisão (sonnet):** 0 crítico, 0 importante. Corrigidos 4 menores: corrida entre ler as conexões e apagar (agora a função devolve o que apagou), desligamento no Pluggy em série, contagem travada em "Contando..." se falhar, e aviso quando o Pluggy falha.
 - **Commits:** `411f361` spec, `51c1d52` plano, `706fe1f` função e ações, `905c471` janela e menu, `53f4776` correções da revisão.
 
-### 3.31 Onda 27: seletores de vidro e detalhes (branch `onda27-seletores`, 08/12/2026)
+### 3.31 Onda 27: seletores de vidro e detalhes (mesclada na `main` e enviada ao GitHub em 08/12/2026)
 - Spec `docs/superpowers/specs/2026-12-08-onda27-seletores-e-detalhes-design.md`, plano `docs/superpowers/plans/2026-12-08-onda27-seletores.md`. Visual aprovado pelo dono antes de codar.
 - **Por quê:** o seletor nativo de data, de hora e o `<select>` abriam brancos, fora do visual de vidro do site.
 - **Componentes novos (sem biblioteca):**
