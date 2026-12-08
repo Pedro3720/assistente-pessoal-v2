@@ -51,8 +51,8 @@ export default async function FinancasPage({
   }
 
   const [pending, rules, todayCardPayments] = await Promise.all([
-    getPendingReview(),
-    getCategoryRules(),
+    getPendingReview().catch(() => []),
+    getCategoryRules().catch(() => []),
     getCardPayments(cy, cm).catch(() => []),
   ]);
 

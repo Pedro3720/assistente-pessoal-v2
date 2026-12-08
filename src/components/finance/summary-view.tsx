@@ -51,7 +51,7 @@ export function SummaryView({
           </div>
         </GlassCard>
 
-        <GlassCard title={<span className="capitalize">{monthLabel}</span>} body="padded">
+        <GlassCard title={<span>{monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1)}</span>} body="padded">
           <div className="grid grid-cols-3 gap-3">
             <div>
               <p className="flex items-center gap-1 text-xs text-white/65"><ArrowDownLeft className="h-3.5 w-3.5 text-emerald-300" /> Entrou</p>

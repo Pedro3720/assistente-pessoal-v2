@@ -73,7 +73,7 @@ export function FinanceHeader({
       <button type="button" onClick={() => goMonth(offset - 1)} aria-label="Mês anterior" className="grid h-8 w-8 place-items-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white">
         <ChevronLeft className="h-4 w-4" />
       </button>
-      <span className="min-w-[8.5rem] select-none text-center text-sm font-medium capitalize text-white/90">{monthLabel}</span>
+      <span className="min-w-[8.5rem] select-none text-center text-sm font-medium text-white/90">{monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1)}</span>
       <button type="button" onClick={() => goMonth(offset + 1)} aria-label="Próximo mês" className="grid h-8 w-8 place-items-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white">
         <ChevronRight className="h-4 w-4" />
       </button>

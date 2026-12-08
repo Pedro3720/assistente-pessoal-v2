@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, Pencil } from "lucide-react";
 import { GLASS_FIELD } from "@/components/immersive";
+import { cn } from "@/lib/utils";
 import { EntityIcon } from "./entity-icon";
 
 export type SelectOption = {
@@ -115,7 +116,7 @@ export function SelectMenu({
         onClick={() => (open ? closeSemEscolha() : setOpen(true))}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className={`${GLASS_FIELD} flex items-center justify-between gap-2 text-left disabled:opacity-50 ${className}`}
+        className={cn(GLASS_FIELD, "flex items-center justify-between gap-2 text-left disabled:opacity-50", className)}
       >
         {selected?.color && (
           <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: selected.color }} />
@@ -149,7 +150,7 @@ export function SelectMenu({
                 onChange={(e) => setBusca(e.target.value)}
                 autoFocus
                 placeholder="Buscar..."
-                className={`${GLASS_FIELD} mb-1 py-1.5 text-xs`}
+                className={cn(GLASS_FIELD, "mb-1 py-1.5 text-xs")}
               />
             )}
             {visiveis.length === 0 && (
