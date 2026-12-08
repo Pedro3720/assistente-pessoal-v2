@@ -43,6 +43,8 @@ export type DupCandidate = {
   date: string;
   installment: { no: number; total: number } | null;
   transfer: boolean;
+  /** parcela: data em que ela fica gravada (fechamento da fatura), quando o cartão e o vencimento são conhecidos */
+  expectedDate?: string | null;
 };
 
 const cents = (v: number) => Math.round(Math.abs(v) * 100);
@@ -59,11 +61,21 @@ export function findDuplicateIds(rows: DupCandidate[], existing: ExistingTx[]): 
   const pairs: { r: number; e: number; diff: number }[] = [];
   rows.forEach((r, ri) => {
     existing.forEach((e, ei) => {
-      if (cents(e.amount) !== cents(r.amount) || e.type !== r.type) return;
+      if (e.type !== r.type) return;
       if (r.installment) {
-        if (e.installments === r.installment.total && e.installment_no === r.installment.no) pairs.push({ r: ri, e: ei, diff: 0 });
+        if (e.installments !== r.installment.total || e.installment_no !== r.installment.no) return;
+        // o banco joga o arredondamento numa parcela (1000 em 3x: 333,34 + 333,33 + 333,33), então a
+        // parcela gravada pode diferir em até 1 centavo por parcela
+        if (Math.abs(cents(e.amount) - cents(r.amount)) > r.installment.total) return;
+        // e precisa cair perto da data em que a parcela desta fatura fica, senão é outra compra. A folga
+        // de 35 dias cobre a parcela lançada à mão, que fica no dia 1 do mês (createInstallmentPurchase).
+        if (r.expectedDate && dayDiff(e.occurred_on, r.expectedDate) > 35) return;
+        pairs.push({ r: ri, e: ei, diff: r.expectedDate ? dayDiff(e.occurred_on, r.expectedDate) : 0 });
         return;
       }
+      if (cents(e.amount) !== cents(r.amount)) return;
+      // lançamento comum não casa com parcela gravada (ela é de outra linha da fatura)
+      if (e.installments > 1) return;
       if (r.transfer !== e.is_transfer) return;
       const diff = dayDiff(e.occurred_on, r.date);
       if (diff <= 1) pairs.push({ r: ri, e: ei, diff });

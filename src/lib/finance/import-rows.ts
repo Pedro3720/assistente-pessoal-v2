@@ -3,7 +3,7 @@ import type { ImportRowInput } from "@/lib/validation/finance";
 import { normalizeText } from "./text";
 import { suggestCategory, isCardPaymentText, type CategorizeContext, type CategorySource } from "./categorize";
 import { isOwnTransfer } from "./own-transfer";
-import type { DupCandidate } from "./import-plan";
+import { installmentDates, type DupCandidate } from "./import-plan";
 
 type Kind = "income" | "expense";
 
@@ -123,10 +123,21 @@ export function isPending(r: ImportRow): boolean {
 }
 
 /** Linhas no formato que `findDuplicateIds` compara. */
-export function dupCandidates(rows: ImportRow[]): DupCandidate[] {
+export function dupCandidates(
+  rows: ImportRow[],
+  plan: { card: { closing_day: number | null; due_day: number | null }; dueDate: string } | null = null
+): DupCandidate[] {
   return rows
     .filter((r) => r.kind !== "invoice_payment")
-    .map((r) => ({ id: r.id, amount: r.amount, type: r.type, date: r.date, installment: r.installment, transfer: r.kind === "transfer" }));
+    .map((r) => ({
+      id: r.id,
+      amount: r.amount,
+      type: r.type,
+      date: r.date,
+      installment: r.installment,
+      transfer: r.kind === "transfer",
+      expectedDate: r.installment && plan ? installmentDates(plan.card, plan.dueDate, r.installment.no, r.installment.no)[0] : null,
+    }));
 }
 
 /** Linhas marcadas no formato do servidor, ou a mensagem do que falta escolher. */

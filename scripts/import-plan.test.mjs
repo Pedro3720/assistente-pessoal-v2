@@ -138,3 +138,17 @@ test("destino padrão: PDF de banco sem conta ou cartão dele fica sem escolha",
   assert.equal(defaultCardId(st, [{ id: 5, name: "Cartão Inter", bank_id: 1, last4: "1111" }], [{ id: 1, name: "Inter" }]), null);
   assert.equal(defaultBankId({ ...st, bank: null }, [{ id: 1, name: "Inter" }]), 1);
 });
+
+test("findDuplicateIds: parcela com centavo de arredondamento, na data da fatura, e comum não casa com parcela", () => {
+  const ex = (id, amount, occurred_on, installments = 1, installment_no = 1) => ({ id, amount, type: "expense", occurred_on, is_transfer: false, installments, installment_no });
+  const parc = (id, amount, no, total, expectedDate) => ({ id, amount, type: "expense", date: "2026-03-15", installment: { no, total }, transfer: false, expectedDate });
+  // 1000 em 3x: gravada 333,34 (copiada da 1/3), lida 333,33 na fatura seguinte
+  assert.deepEqual([...findDuplicateIds([parc("a", 333.33, 2, 3, "2026-12-29")], [ex(1, 333.34, "2026-12-29", 3, 2)])], ["a"]);
+  // mesma parcela e valor, mas gravada meses longe da data desta fatura: outra compra
+  assert.equal(findDuplicateIds([parc("a", 50, 2, 3, "2026-12-29")], [ex(1, 50, "2026-06-29", 3, 2)]).size, 0);
+  // parcela lançada à mão fica no dia 1 do mês: ainda conta
+  assert.deepEqual([...findDuplicateIds([parc("a", 50, 2, 3, "2026-12-29")], [ex(1, 50, "2027-01-01", 3, 2)])], ["a"]);
+  // compra à vista de mesmo valor não "rouba" a parcela gravada
+  const comum = { id: "b", amount: 50, type: "expense", date: "2026-12-29", installment: null, transfer: false };
+  assert.equal(findDuplicateIds([comum], [ex(1, 50, "2026-12-29", 3, 2)]).size, 0);
+});

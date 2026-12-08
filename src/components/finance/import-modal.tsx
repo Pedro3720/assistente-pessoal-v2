@@ -164,7 +164,6 @@ export function ImportModal({
         ? prev.map((r) => (r.duplicate ? { ...r, duplicate: false, skip: r.kind === "invoice_payment" } : r))
         : prev
     );
-    setError(null);
     const target = st.kind === "cartao" ? cardId : bankId;
     if (target === null) {
       setDupState("idle");
@@ -182,7 +181,9 @@ export function ImportModal({
       .then((existing) => {
         if (!alive) return;
         setRows((prev) => {
-          const dup = findDuplicateIds(dupCandidates(prev), existing);
+          const card = st.kind === "cartao" ? cards.find((c) => c.id === cardId) : undefined;
+          const plan = card && st.dueDate ? { card, dueDate: st.dueDate } : null;
+          const dup = findDuplicateIds(dupCandidates(prev, plan), existing);
           return prev.map((r) => {
             const d = dup.has(r.id);
             return d === r.duplicate ? r : { ...r, duplicate: d, skip: d || r.kind === "invoice_payment" };
@@ -196,7 +197,7 @@ export function ImportModal({
     return () => {
       alive = false;
     };
-  }, [step, st, bankId, cardId, dupTick]);
+  }, [step, st, bankId, cardId, dupTick, cards]);
 
   const update = useCallback((id: string, changes: Partial<ImportRow>) => {
     setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...changes } : r)));
@@ -244,6 +245,9 @@ export function ImportModal({
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Erro ao importar.");
+      // a gravação pode ter dado certo e só a resposta se perdeu: confere os duplicados de novo antes de
+      // deixar tentar outra vez
+      setDupTick((t) => t + 1);
     } finally {
       importBusy.current = false;
       setImporting(false);
@@ -367,7 +371,7 @@ export function ImportModal({
               {isCard ? (
                 <SelectMenu
                   value={cardId === null ? "" : String(cardId)}
-                  onChange={(v) => setCardId(v === "" ? null : Number(v))}
+                  onChange={(v) => { setError(null); setCardId(v === "" ? null : Number(v)); }}
                   placeholder="Escolha o cartão"
                   className="md:w-56"
                   options={cards.map((c) => ({ value: String(c.id), label: cardLabel(c.name), icon: "credit-card" }))}
@@ -375,7 +379,7 @@ export function ImportModal({
               ) : (
                 <SelectMenu
                   value={bankId === null ? "" : String(bankId)}
-                  onChange={(v) => setBankId(v === "" ? null : Number(v))}
+                  onChange={(v) => { setError(null); setBankId(v === "" ? null : Number(v)); }}
                   placeholder="Escolha a conta"
                   className="md:w-56"
                   options={banks.map((b) => ({ value: String(b.id), label: b.name, icon: b.icon }))}

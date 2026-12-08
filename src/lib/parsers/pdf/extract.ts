@@ -32,13 +32,19 @@ export async function extractPdfLines(file: File): Promise<PdfLine[]> {
     throw new Error(OPEN_ERROR);
   }
   const items: RawItem[] = [];
-  for (let p = 1; p <= doc.numPages; p++) {
-    const content = await (await doc.getPage(p)).getTextContent();
-    for (const it of content.items) {
-      if ("str" in it && it.str.trim()) items.push({ page: p, x: it.transform[4], y: it.transform[5], s: it.str });
+  try {
+    for (let p = 1; p <= doc.numPages; p++) {
+      const content = await (await doc.getPage(p)).getTextContent();
+      for (const it of content.items) {
+        if ("str" in it && it.str.trim()) items.push({ page: p, x: it.transform[4], y: it.transform[5], s: it.str });
+      }
     }
+  } catch {
+    // página corrompida: mensagem nossa em vez da do pdf.js (em inglês)
+    throw new Error(OPEN_ERROR);
+  } finally {
+    await doc.destroy();
   }
-  await doc.destroy();
   if (items.length === 0) throw new Error(SCANNED_ERROR);
   return groupLines(items);
 }

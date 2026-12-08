@@ -31,11 +31,13 @@ export async function loadImportContext(): Promise<ImportContext> {
     supabase.from("category_rules").select("pattern,category_id"),
     supabase
       .from("transactions")
-      .select("description,type,category_id,occurred_on")
+      .select("description,type,category_id,occurred_on,purchase_group")
       .not("category_id", "is", null)
       .eq("reviewed", true)
       .eq("is_transfer", false)
       .gte("occurred_on", from)
+      // parcela futura não é escolha do usuário ainda: só o que já aconteceu entra no histórico
+      .lte("occurred_on", todayISO())
       .order("occurred_on", { ascending: false })
       .limit(5000),
   ]);
@@ -43,8 +45,19 @@ export async function loadImportContext(): Promise<ImportContext> {
   if (txRes.error) throw new Error(txRes.error.message);
   return {
     rules: (rulesRes.data ?? []) as ImportContext["rules"],
-    history: buildHistory((txRes.data ?? []) as Parameters<typeof buildHistory>[0]),
+    history: buildHistory(onePerPurchase((txRes.data ?? []) as (Parameters<typeof buildHistory>[0][number] & { purchase_group: string | null })[])),
   };
+}
+
+/** Uma compra parcelada conta uma vez no histórico, não uma por parcela (a lista vem da mais recente). */
+function onePerPurchase<T extends { purchase_group: string | null }>(rows: T[]): T[] {
+  const seen = new Set<string>();
+  return rows.filter((r) => {
+    if (!r.purchase_group) return true;
+    if (seen.has(r.purchase_group)) return false;
+    seen.add(r.purchase_group);
+    return true;
+  });
 }
 
 /** Lançamentos já gravados no destino e no período, para marcar "Já existe" na revisão. */
