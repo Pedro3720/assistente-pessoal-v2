@@ -4,8 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { renameInstallmentGroup } from "@/lib/actions/finance";
-import { DataTable, DataTableRow } from "@/components/ui/data-table";
-import { Money } from "@/components/ui/money";
+import { ROW, GLASS_FIELD } from "@/components/immersive";
+import { formatBRL } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { InstallmentGroup } from "@/lib/finance/installments";
 
@@ -51,18 +51,15 @@ export function CardInstallments({ groups }: { groups: InstallmentGroup[] }) {
 
   return (
     <div>
-      <h3 className="px-1 pb-2 text-sm font-semibold">Parcelamentos em aberto</h3>
+      <h3 className="px-1 pb-2 text-xs font-semibold uppercase tracking-wider text-white/55">Parcelamentos em aberto</h3>
 
-      <DataTable>
+      <div className="space-y-1">
         {groups.map((g) => {
           const editando = editingGroup === g.purchaseGroup;
           const salvando = savingGroup === g.purchaseGroup;
 
           return (
-            <DataTableRow
-              key={g.purchaseGroup}
-              className={cn(salvando && "pointer-events-none opacity-50")}
-            >
+            <div key={g.purchaseGroup} className={cn(ROW, salvando && "pointer-events-none opacity-50")}>
               <div className="min-w-0 flex-1">
                 {editando ? (
                   <input
@@ -74,40 +71,38 @@ export function CardInstallments({ groups }: { groups: InstallmentGroup[] }) {
                         e.preventDefault();
                         (e.target as HTMLInputElement).blur();
                       } else if (e.key === "Escape") {
-                        // este input está no DOM da carteira, então o Esc sobe
-                        // até o onKeyDown dela e fecharia a carteira inteira
-                        // junto com o cancelamento da edição
+                        // o Esc sobe até a janela e fecharia ela junto com o cancelamento da edição
                         e.stopPropagation();
                         setEditingGroup(null);
                       }
                     }}
                     autoFocus
                     maxLength={120}
-                    className="w-full rounded-lg border border-border bg-muted px-2 py-1 text-sm"
+                    className={cn(GLASS_FIELD, "py-1")}
                   />
                 ) : (
                   <button
                     type="button"
                     onClick={() => iniciarEdicao(g)}
                     disabled={salvando}
-                    className="block w-full truncate text-left font-medium hover:underline disabled:pointer-events-none"
+                    className="block w-full truncate text-left text-sm font-medium hover:underline disabled:pointer-events-none"
                   >
                     {g.titulo}
                   </button>
                 )}
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-white/60">
                   parcela {g.atual} de {g.total}
                 </p>
               </div>
 
-              <Money value={g.valorParcela} className="w-28 shrink-0 text-right font-medium" />
-            </DataTableRow>
+              <span className="w-28 shrink-0 text-right text-sm font-semibold tabular-nums text-white">{formatBRL(g.valorParcela)}</span>
+            </div>
           );
         })}
-      </DataTable>
+      </div>
 
-      <p className="mt-2 px-1 text-xs text-muted-foreground">
-        Falta pagar <Money value={totalFalta} className="font-medium" /> nas próximas faturas.
+      <p className="mt-2 px-1 text-xs text-white/60">
+        Falta pagar <span className="font-medium tabular-nums text-white">{formatBRL(totalFalta)}</span> nas próximas faturas.
       </p>
     </div>
   );

@@ -1,14 +1,20 @@
 import { redirect } from "next/navigation";
-import { getFinanceData, getCardPayments, getBankStatement } from "@/lib/data/finance";
+import { getFinanceData, getCardPayments, getBankStatement, getInstallmentRows } from "@/lib/data/finance";
+import { getPluggyItems } from "@/lib/data/pluggy";
+import { getBillsMonth } from "@/lib/data/bills";
+import { pluggyConfigurada } from "@/lib/pluggy/client";
+import { buildInstallmentGroups } from "@/lib/finance/installments";
+import { buildCardForecast } from "@/lib/finance/forecast";
 import { getPendingReview, getCategoryRules } from "@/lib/data/review";
-import { currentYearMonth, shiftMonth, monthLabel, todayISO } from "@/lib/dates";
+import { currentYearMonth, shiftMonth, monthLabel, monthBounds, todayISO } from "@/lib/dates";
 import { invoiceStatus } from "@/lib/finance/invoice-status";
 import { categoryTotals } from "@/lib/finance/category-totals";
-import { GlassCard, GlassError } from "@/components/immersive";
+import { GlassError } from "@/components/immersive";
 import { FinanceHeader } from "@/components/finance/finance-header";
 import { FinanceTabs, type Aba } from "@/components/finance/finance-tabs";
 import { SummaryView } from "@/components/finance/summary-view";
 import { TransactionsView } from "@/components/finance/transactions-view";
+import { AccountsView } from "@/components/finance/accounts-view";
 
 const ABAS: readonly Aba[] = ["resumo", "lancamentos", "contas", "proximos"];
 /** Endereços antigos (Onda 19 a 24) continuam funcionando. */
@@ -94,7 +100,38 @@ export default async function FinancasPage({
       />
     );
   } else {
-    body = <GlassCard body="padded"><p className="text-sm text-white/70">Em construção.</p></GlassCard>;
+    const [pluggyItems, cardPayments, installmentRows, billsMonth] = await Promise.all([
+      getPluggyItems().catch(() => []),
+      getCardPayments(year, month).catch(() => []),
+      getInstallmentRows().catch(() => []),
+      getBillsMonth(year, month, today),
+    ]);
+    const monthEnd = monthBounds(year, month).end;
+    const installmentGroupsByCard = buildInstallmentGroups(
+      installmentRows,
+      Object.fromEntries(data.cards.map((c) => [c.id, c.cycle_end ?? monthEnd]))
+    );
+    // contas mensais pagas no cartão entram na previsão das próximas faturas (antes: assinaturas)
+    const monthlyOnCard = billsMonth.bills
+      .filter((b) => b.repeat === "monthly" && b.type === "expense" && b.card_id)
+      .map((b) => ({ amount: b.amount, billing_day: Number(b.due_date.slice(8, 10)), card_id: b.card_id, active: b.active }));
+    const forecastByCard = Object.fromEntries(
+      data.cards.map((c) => [c.id, buildCardForecast(c.id, c.closing_day, c.due_day, installmentRows, monthlyOnCard, year, month)])
+    );
+    body = (
+      <AccountsView
+        banks={data.banks}
+        cards={data.cards}
+        categories={data.categories}
+        pluggyItems={pluggyItems}
+        pluggyEnabled={pluggyConfigurada()}
+        cardPayments={cardPayments}
+        invoiceRowsByCardId={data.invoiceRowsByCardId}
+        installmentGroupsByCard={installmentGroupsByCard}
+        forecastByCard={forecastByCard}
+        offset={offset}
+      />
+    );
   }
 
   return (

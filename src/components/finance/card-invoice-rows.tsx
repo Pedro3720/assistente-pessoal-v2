@@ -4,11 +4,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { updateTransactionCategory } from "@/lib/actions/finance";
-import { DataTable, DataTableRow } from "@/components/ui/data-table";
 import { BrandAvatar } from "@/components/ui/brand-avatar";
 import { CategoryChip } from "@/components/ui/category-chip";
-import { Money } from "@/components/ui/money";
 import { SelectMenu, type SelectOption } from "@/components/ui/select-menu";
+import { ROW } from "@/components/immersive";
+import { formatBRL } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { Category, Transaction } from "@/types/finance";
 
@@ -70,16 +70,17 @@ export function CardInvoiceRows({
     }
   }
 
+  const SECTION = "text-xs font-semibold uppercase tracking-wider text-white/55";
   return (
     <div>
       <div className="flex items-center justify-between gap-3 px-1 pb-2">
-        <h3 className="text-sm font-semibold">Movimentações da fatura</h3>
+        <h3 className={SECTION}>Movimentações da fatura</h3>
         {janela ? (
-          <span className="num text-xs text-muted-foreground">
+          <span className="text-xs tabular-nums text-white/60">
             {ddmm(janela.start)} a {ddmm(janela.end)}
           </span>
         ) : (
-          <span className="text-right text-xs text-muted-foreground">
+          <span className="text-right text-xs text-white/60">
             Sem fechamento e vencimento definidos, a fatura aparece acumulada. Defina as
             datas no cartão para ver por ciclo.
           </span>
@@ -87,11 +88,11 @@ export function CardInvoiceRows({
       </div>
 
       {transactions.length === 0 ? (
-        <p className="rounded-lg bg-card p-4 text-center text-sm text-muted-foreground">
+        <p className="rounded-2xl bg-white/8 p-4 text-center text-sm text-white/60">
           Nenhuma movimentação nesta fatura.
         </p>
       ) : (
-        <DataTable>
+        <div className="space-y-1">
           {transactions.map((t) => {
             const catId = overrides[t.id] !== undefined ? overrides[t.id] : t.category_id;
             const cat = catId ? (catById.get(catId) ?? null) : null;
@@ -118,52 +119,37 @@ export function CardInvoiceRows({
                 type="button"
                 onClick={() => setEditingId(t.id)}
                 disabled={salvando}
-                className="flex w-full items-center rounded-lg px-1 py-1 text-left hover:bg-accent disabled:pointer-events-none"
+                className="flex w-full items-center rounded-lg px-1 py-1 text-left text-white/80 hover:bg-white/10 disabled:pointer-events-none"
               >
                 {cat ? (
-                  <CategoryChip name={cat.name} color="var(--muted-foreground)" icon={cat.icon} />
+                  <CategoryChip name={cat.name} color="rgba(255,255,255,0.7)" icon={cat.icon} />
                 ) : (
-                  <span className="text-xs text-subtle-foreground">Sem categoria</span>
+                  <span className="text-xs text-white/50">Sem categoria</span>
                 )}
               </button>
             );
 
             return (
-              <DataTableRow
-                key={t.id}
-                className={cn(salvando && "pointer-events-none opacity-50")}
-              >
-                {/* decorativo: abaixo de sm a descrição já identifica a
-                    compra, e o espaço libera as ~40px que a segunda linha
-                    (categoria) precisa para respirar dentro da mesma altura
-                    de linha. */}
+              <div key={t.id} className={cn(ROW, salvando && "pointer-events-none opacity-50")}>
+                {/* decorativo: abaixo de sm a descrição já identifica a compra */}
                 <BrandAvatar name={t.description} size={28} className="hidden sm:flex" />
 
                 <div className="min-w-0 flex-1">
-                  <span className="block truncate font-medium">{t.description}</span>
-                  {/* abaixo de sm a categoria não é rótulo, é controle: clicar
-                      abre o seletor e salva na hora (a mesma função nova da
-                      Task 9). Escondê-la junto com a coluna, como a tabela de
-                      Transações faz com o rótulo dela, tiraria essa função do
-                      caso de uso principal do app (instalado via Capacitor, o
-                      celular é o normal, não o degradado). */}
+                  <span className="block truncate text-sm font-medium">{t.description}</span>
+                  {/* abaixo de sm a categoria é controle: clicar abre o seletor e salva na hora */}
                   <div className="sm:hidden">{categoriaControl}</div>
                 </div>
 
-                {/* em sm+ a categoria volta a ser coluna dedicada de 160px;
-                    abaixo disso ela já apareceu como segunda linha acima. */}
+                {/* em sm+ a categoria volta a ser coluna dedicada de 160px */}
                 <span className="hidden w-40 shrink-0 sm:block">{categoriaControl}</span>
 
-                <Money
-                  value={-Number(t.amount)}
-                  signed
-                  colorize
-                  className="w-28 shrink-0 text-right font-medium"
-                />
-              </DataTableRow>
+                <span className="w-28 shrink-0 text-right text-sm font-semibold tabular-nums text-white">
+                  {formatBRL(-Number(t.amount))}
+                </span>
+              </div>
             );
           })}
-        </DataTable>
+        </div>
       )}
     </div>
   );
