@@ -249,7 +249,7 @@ export function ImportModal({
             label: importing ? "Importando..." : `Importar ${selected.length}`,
             icon: importing ? RefreshCw : Check,
             onClick: handleImport,
-            disabled: importing || selected.length === 0,
+            disabled: importing || selected.length === 0 || (isCard ? cardId === null : bankId === null),
           }}
         />
       </div>

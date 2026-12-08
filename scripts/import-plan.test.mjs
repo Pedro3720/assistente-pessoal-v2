@@ -131,3 +131,10 @@ test("importRowInput recusa data impossível, parcela além do total e centavo q
   assert.equal(importRowInput.safeParse({ ...ok, amount: 0.1 + 0.2 }).success, false);
   assert.equal(importRangeInput.safeParse({ bankId: 1, cardId: null, from: "2026-12-05", to: "2026-12-01" }).success, false);
 });
+
+test("destino padrão: PDF de banco sem conta ou cartão dele fica sem escolha", () => {
+  const st = { layout: "bradesco-conta", kind: "conta", bank: "Bradesco", holder: null, cardLast4: ["9999"], dueDate: null, total: null, txs: [] };
+  assert.equal(defaultBankId(st, [{ id: 1, name: "Inter" }]), null);
+  assert.equal(defaultCardId(st, [{ id: 5, name: "Cartão Inter", bank_id: 1, last4: "1111" }], [{ id: 1, name: "Inter" }]), null);
+  assert.equal(defaultBankId({ ...st, bank: null }, [{ id: 1, name: "Inter" }]), 1);
+});

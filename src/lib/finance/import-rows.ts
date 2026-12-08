@@ -48,8 +48,9 @@ const contains = (hay: string, needle: string) => normalizeText(hay).includes(no
 
 /** Conta pré-selecionada: a que tem o nome do banco do PDF; com uma conta só, ela. */
 export function defaultBankId(st: ParsedStatement, banks: BankLite[]): number | null {
-  const byName = st.bank ? banks.find((b) => contains(b.name, st.bank!)) : undefined;
-  return byName?.id ?? (banks.length === 1 ? banks[0].id : null);
+  // PDF de um banco conhecido só vai para a conta desse banco; sem ela, o usuário escolhe.
+  if (st.bank) return banks.find((b) => contains(b.name, st.bank!))?.id ?? null;
+  return banks.length === 1 ? banks[0].id : null;
 }
 
 /** Cartão pré-selecionado: pelos 4 últimos dígitos, depois pelo banco, depois o único cartão. */
@@ -60,6 +61,8 @@ export function defaultCardId(st: ParsedStatement, cards: CardLite[], banks: Ban
     const bankIds = banks.filter((b) => contains(b.name, st.bank!)).map((b) => b.id);
     const byBank = cards.filter((c) => (c.bank_id !== null && bankIds.includes(c.bank_id)) || contains(c.name, st.bank!));
     if (byBank.length === 1) return byBank[0].id;
+    // fatura de um banco conhecido sem cartão dele: o usuário escolhe
+    return null;
   }
   return cards.length === 1 ? cards[0].id : null;
 }
