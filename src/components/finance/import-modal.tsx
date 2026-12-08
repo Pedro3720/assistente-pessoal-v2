@@ -1,13 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { X, Upload, ChevronRight, Check, AlertCircle, RefreshCw } from "lucide-react";
+import { Upload, ChevronRight, Check, AlertCircle, RefreshCw } from "lucide-react";
 import { parseFile, type ParsedTx } from "@/lib/parsers/ofx";
 import { bulkCreateTransactions } from "@/lib/actions/finance";
 import { formatBRL } from "@/lib/money";
 import { SelectMenu } from "@/components/ui/select-menu";
+import { GlassSheet, SheetFooter, useSheetClose } from "@/components/immersive";
+import { cardLabel } from "@/lib/finance/card-label";
 import { CategorySelect } from "./category-select";
 import type { BankWithBalance, CardWithInvoice, Category, TxType } from "@/types/finance";
 
@@ -111,9 +112,6 @@ export function ImportModal({
   const [importedCount, setImportedCount] = useState(0);
   const [bankId, setBankId] = useState<number | null>(banks.length === 1 ? banks[0].id : null);
   const fileRef = useRef<HTMLInputElement>(null);
-  // portal só depois de montar no cliente (evita mismatch de SSR)
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
 
   const resolveCat = useCallback(
     (name: string | null, type: TxType) =>
@@ -188,151 +186,153 @@ export function ImportModal({
   const LABELS: Record<Step, string> = { upload: "Arquivo", categorize: "Revisar", done: "Concluído" };
   const stepIdx = STEPS.indexOf(step);
 
-  if (!mounted) return null;
+  const subtitle =
+    step === "upload"
+      ? "Selecione um arquivo OFX ou CSV do seu banco"
+      : step === "categorize"
+        ? `${rows.length} transações em "${fileName}": revise e importe`
+        : `${importedCount} transações importadas`;
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
-      data-portal-root
-      onClick={onClose}
-    >
-      <div
-        className="flex w-full max-w-5xl flex-col rounded-2xl border border-border bg-popover shadow-2xl"
-        style={{ maxHeight: "92vh" }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* header + stepper */}
-        <div className="flex shrink-0 items-center justify-between border-b border-border px-6 py-4">
-          <div>
-            <h2 className="text-base font-semibold">Importar Extrato</h2>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              {step === "upload" && "Selecione um arquivo OFX ou CSV do seu banco"}
-              {step === "categorize" && `${rows.length} transações em "${fileName}": revise e importe`}
-              {step === "done" && `${importedCount} transações importadas`}
-            </p>
-          </div>
-          <button onClick={onClose} className="rounded-lg p-2 text-muted-foreground hover:bg-accent">
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+  const footer =
+    step === "categorize" ? (
+      <div className="space-y-2">
+        {parseError && (
+          <p className="flex items-center gap-1 text-xs text-red-300"><AlertCircle className="h-3 w-3" />{parseError}</p>
+        )}
+        <SheetFooter
+          secondary={{ label: "Trocar arquivo", onClick: () => { setStep("upload"); setRows([]); } }}
+          primary={{
+            label: importing ? "Importando..." : `Importar ${toImport.length}`,
+            icon: importing ? RefreshCw : Check,
+            onClick: handleImport,
+            disabled: importing || toImport.length === 0,
+          }}
+        />
+      </div>
+    ) : step === "done" ? (
+      <DoneFooter />
+    ) : undefined;
 
-        <div className="flex shrink-0 items-center gap-1 border-b border-border bg-muted/30 px-6 py-2.5">
+  return (
+    <GlassSheet title="Importar extrato" size="lg" onClose={onClose} footer={footer}>
+      <div className="space-y-4">
+        <p className="text-sm text-white/65">{subtitle}</p>
+
+        <div className="flex items-center gap-1">
           {STEPS.map((s, i) => (
             <div key={s} className="flex items-center gap-1.5">
               <div
                 className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-semibold ${
-                  i < stepIdx ? "bg-green-500 text-white" : i === stepIdx ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+                  i < stepIdx ? "bg-emerald-400 text-[#0B1220]" : i === stepIdx ? "bg-white text-[#0B1220]" : "bg-white/12 text-white/60"
                 }`}
               >
                 {i < stepIdx ? <Check className="h-3 w-3" /> : i + 1}
               </div>
-              <span className={`text-xs ${i === stepIdx ? "font-medium text-foreground" : "text-muted-foreground"}`}>
-                {LABELS[s]}
-              </span>
-              {i < STEPS.length - 1 && <ChevronRight className="mx-1 h-3 w-3 text-muted-foreground" />}
+              <span className={`text-xs ${i === stepIdx ? "font-medium text-white" : "text-white/60"}`}>{LABELS[s]}</span>
+              {i < STEPS.length - 1 && <ChevronRight className="mx-1 h-3 w-3 text-white/40" />}
             </div>
           ))}
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          {/* STEP 1 — Upload */}
-          {step === "upload" && (
-            <div className="flex min-h-80 flex-col items-center justify-center gap-6 p-10">
-              <div
-                onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
-                onDragLeave={() => setIsDragging(false)}
-                onDrop={(e) => { e.preventDefault(); setIsDragging(false); const f = e.dataTransfer.files[0]; if (f) handleFile(f); }}
-                onClick={() => fileRef.current?.click()}
-                className={`flex w-full max-w-md cursor-pointer flex-col items-center gap-5 rounded-2xl border-2 border-dashed p-12 transition-colors ${
-                  isDragging ? "border-primary bg-primary/5" : "border-border hover:border-primary/50 hover:bg-accent/30"
-                }`}
-              >
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted">
-                  <Upload className="h-7 w-7 text-muted-foreground" />
-                </div>
-                <div className="text-center">
-                  <p className="font-medium">Arraste o arquivo aqui</p>
-                  <p className="mt-1 text-sm text-muted-foreground">ou clique para selecionar</p>
-                </div>
-                <div className="flex gap-2">
-                  {[".ofx", ".csv", ".txt"].map((ext) => (
-                    <span key={ext} className="rounded-md bg-muted px-2 py-1 font-mono text-xs text-muted-foreground">{ext}</span>
-                  ))}
-                </div>
+        {step === "upload" && (
+          <div className="flex flex-col items-center gap-5">
+            <div
+              onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={(e) => { e.preventDefault(); setIsDragging(false); const f = e.dataTransfer.files[0]; if (f) handleFile(f); }}
+              onClick={() => fileRef.current?.click()}
+              className={`flex w-full max-w-md cursor-pointer flex-col items-center gap-5 rounded-2xl border-2 border-dashed p-10 transition-colors ${
+                isDragging ? "border-white/60 bg-white/10" : "border-white/25 bg-white/5 hover:bg-white/10"
+              }`}
+            >
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10">
+                <Upload className="h-7 w-7 text-white/80" />
               </div>
-              <input
-                ref={fileRef}
-                type="file"
-                accept=".ofx,.ofc,.csv,.txt"
-                className="hidden"
-                onChange={(e) => { if (e.target.files?.[0]) handleFile(e.target.files[0]); }}
-              />
-              {parseError && (
-                <div className="flex max-w-md items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>{parseError}</span>
-                </div>
-              )}
+              <div className="text-center">
+                <p className="font-medium text-white">Arraste o arquivo aqui</p>
+                <p className="mt-1 text-sm text-white/60">ou clique para selecionar</p>
+              </div>
+              <div className="flex gap-2">
+                {[".ofx", ".csv", ".txt"].map((ext) => (
+                  <span key={ext} className="rounded-md bg-white/10 px-2 py-1 font-mono text-xs text-white/70">{ext}</span>
+                ))}
+              </div>
             </div>
-          )}
-
-          {/* STEP 2 — Categorize */}
-          {step === "categorize" && (
-            <>
-              <div className="flex flex-wrap items-center gap-3 border-b border-border bg-muted/30 px-4 py-3">
-                <span className="text-xs font-medium text-muted-foreground">Conta deste extrato:</span>
-                <SelectMenu
-                  value={bankId === null ? "" : String(bankId)}
-                  onChange={(v) => setBankId(v === "" ? null : Number(v))}
-                  placeholder="Sem conta"
-                  className="w-44"
-                  options={[
-                    { value: "", label: "Sem conta" },
-                    ...banks.map((b) => ({ value: String(b.id), label: b.name, icon: b.icon })),
-                  ]}
-                />
-                <span className="num ml-auto text-xs text-muted-foreground">{toImport.length}/{rows.length} selecionadas</span>
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".ofx,.ofc,.csv,.txt"
+              className="hidden"
+              onChange={(e) => { if (e.target.files?.[0]) handleFile(e.target.files[0]); }}
+            />
+            {parseError && (
+              <div className="flex max-w-md items-start gap-2 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{parseError}</span>
               </div>
+            )}
+          </div>
+        )}
 
-              <table className="w-full text-sm">
-                <thead className="sticky top-0 z-10 bg-muted/90 backdrop-blur">
-                  <tr className="border-b border-border">
-                    <th className="w-10 py-3 pl-4 text-left">
+        {step === "categorize" && (
+          <>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-sm font-medium text-white/85">Conta deste extrato:</span>
+              <SelectMenu
+                value={bankId === null ? "" : String(bankId)}
+                onChange={(v) => setBankId(v === "" ? null : Number(v))}
+                placeholder="Sem conta"
+                className="w-44"
+                options={[
+                  { value: "", label: "Sem conta" },
+                  ...banks.map((b) => ({ value: String(b.id), label: b.name, icon: b.icon })),
+                ]}
+              />
+              <span className="num ml-auto text-xs text-white/60">{toImport.length}/{rows.length} selecionadas</span>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-white">
+                <thead>
+                  <tr className="border-b border-white/10">
+                    <th className="w-10 py-3 pl-2 text-left">
                       <input
                         type="checkbox"
+                        aria-label="Selecionar todas"
                         checked={rows.every((r) => !r.skip)}
                         onChange={(e) => setRows((prev) => prev.map((r) => ({ ...r, skip: !e.target.checked })))}
-                        className="accent-primary"
+                        className="h-4 w-4 accent-white"
                       />
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Data</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Descrição</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-muted-foreground">Valor</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Tipo</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">Categoria</th>
+                    <th className="px-3 py-3 text-left text-xs font-medium text-white/60">Data</th>
+                    <th className="px-3 py-3 text-left text-xs font-medium text-white/60">Descrição</th>
+                    <th className="px-3 py-3 text-right text-xs font-medium text-white/60">Valor</th>
+                    <th className="px-3 py-3 text-left text-xs font-medium text-white/60">Tipo</th>
+                    <th className="px-3 py-3 text-left text-xs font-medium text-white/60">Categoria</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border">
+                <tbody className="divide-y divide-white/10">
                   {rows.map((row) => (
-                    <tr key={row.id} className={`transition-colors hover:bg-accent/20 ${row.skip ? "opacity-35" : ""}`}>
-                      <td className="py-2.5 pl-4">
+                    <tr key={row.id} className={`transition-colors hover:bg-white/5 ${row.skip ? "opacity-35" : ""}`}>
+                      <td className="py-2.5 pl-2">
                         <input
                           type="checkbox"
+                          aria-label="Importar esta linha"
                           checked={!row.skip}
                           onChange={(e) => update(row.id, { skip: !e.target.checked })}
-                          className="accent-primary"
+                          className="h-4 w-4 accent-white"
                         />
                       </td>
-                      <td className="whitespace-nowrap px-4 py-2.5 text-xs text-muted-foreground">
+                      <td className="whitespace-nowrap px-3 py-2.5 text-xs text-white/60">
                         {new Date(row.date + "T00:00:00").toLocaleDateString("pt-BR")}
                       </td>
-                      <td className="max-w-[220px] px-4 py-2.5">
-                        <span className="block truncate text-xs" title={row.description}>{row.description}</span>
+                      <td className="max-w-[220px] px-3 py-2.5">
+                        <span className="block truncate text-xs text-white" title={row.description}>{row.description}</span>
                       </td>
-                      <td className={`num whitespace-nowrap px-4 py-3 text-right text-xs font-semibold ${row.type === "income" ? "text-positive" : "text-negative"}`}>
+                      <td className={`num whitespace-nowrap px-3 py-3 text-right text-xs font-semibold ${row.type === "income" ? "text-emerald-300" : "text-red-300"}`}>
                         {row.type === "income" ? "+" : "-"}{formatBRL(Math.abs(row.amount))}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-3">
                         <button
                           type="button"
                           disabled={row.skip}
@@ -343,22 +343,22 @@ export function ImportModal({
                           title="Alternar entre despesa e receita"
                           className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors disabled:opacity-50 ${
                             row.type === "income"
-                              ? "bg-positive/15 text-positive hover:bg-positive/25"
-                              : "bg-negative/15 text-negative hover:bg-negative/25"
+                              ? "bg-emerald-400/15 text-emerald-300 hover:bg-emerald-400/25"
+                              : "bg-red-400/15 text-red-300 hover:bg-red-400/25"
                           }`}
                         >
                           {row.type === "income" ? "Receita" : "Despesa"}
                         </button>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-3">
                         {row.isCardPayment ? (
                           <SelectMenu
                             value={row.cardId === null ? "" : String(row.cardId)}
                             disabled={row.skip}
                             placeholder="Fatura de qual cartão?"
-                            className="w-44 border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-400/40 dark:bg-amber-500/10 dark:text-amber-300"
+                            className="w-44"
                             onChange={(v) => update(row.id, { cardId: v === "" ? null : Number(v) })}
-                            options={cards.map((c) => ({ value: String(c.id), label: c.name, icon: "credit-card" }))}
+                            options={cards.map((c) => ({ value: String(c.id), label: cardLabel(c.name), icon: "credit-card" }))}
                           />
                         ) : (
                           <CategorySelect
@@ -374,54 +374,29 @@ export function ImportModal({
                   ))}
                 </tbody>
               </table>
-            </>
-          )}
-
-          {/* STEP 3 — Done */}
-          {step === "done" && (
-            <div className="flex min-h-64 flex-col items-center justify-center gap-5 p-12">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
-                <Check className="h-8 w-8 text-emerald-600" />
-              </div>
-              <div className="text-center">
-                <p className="text-base font-semibold">Importação concluída!</p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {importedCount} transação{importedCount !== 1 ? "ões adicionadas" : " adicionada"} com sucesso.
-                </p>
-              </div>
-              <button onClick={onClose} className="mt-1 rounded-xl bg-primary px-7 py-2.5 font-medium text-primary-foreground hover:bg-primary/90">
-                Fechar
-              </button>
             </div>
-          )}
-        </div>
+          </>
+        )}
 
-        {/* footer */}
-        {step === "categorize" && (
-          <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border bg-muted/20 px-5 py-3">
-            <div className="text-xs text-muted-foreground">
-              <span className="font-semibold text-foreground">{toImport.length}</span> de {rows.length} selecionadas
+        {step === "done" && (
+          <div className="flex flex-col items-center justify-center gap-4 py-8">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-400/15">
+              <Check className="h-8 w-8 text-emerald-300" />
             </div>
-            {parseError && (
-              <p className="flex items-center gap-1 text-xs text-red-600"><AlertCircle className="h-3 w-3" />{parseError}</p>
-            )}
-            <div className="flex gap-2">
-              <button onClick={() => { setStep("upload"); setRows([]); }} className="rounded-xl border border-border px-4 py-2 text-xs text-muted-foreground hover:bg-accent">
-                Trocar arquivo
-              </button>
-              <button
-                onClick={handleImport}
-                disabled={importing || toImport.length === 0}
-                className="flex items-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
-              >
-                {importing && <RefreshCw className="h-3 w-3 animate-spin" />}
-                {importing ? "Importando…" : `Importar ${toImport.length}`}
-              </button>
+            <div className="text-center">
+              <p className="text-base font-semibold text-white">Importação concluída!</p>
+              <p className="mt-1 text-sm text-white/60">
+                {importedCount} transaç{importedCount !== 1 ? "ões adicionadas" : "ão adicionada"} com sucesso.
+              </p>
             </div>
           </div>
         )}
       </div>
-    </div>,
-    document.body
+    </GlassSheet>
   );
+}
+
+function DoneFooter() {
+  const close = useSheetClose();
+  return <SheetFooter primary={{ label: "Fechar", onClick: close }} />;
 }

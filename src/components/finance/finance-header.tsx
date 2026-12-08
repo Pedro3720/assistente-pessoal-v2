@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, Plus, Upload, Tags, MoreHorizontal } from "lucide-react";
-import { toast } from "sonner";
 import { PageHero, HeroAction, HERO_GLASS, GlassSheet } from "@/components/immersive";
 import { ensureDefaultCategories } from "@/lib/actions/finance";
+import { CategoriesRulesSheet } from "./categories-rules-sheet";
 import { ImportModal } from "./import-modal";
 import { TransactionFormSheet } from "./transaction-form-sheet";
 import type { BankWithBalance, CardWithInvoice, Category, CategoryRule } from "@/types/finance";
@@ -48,14 +48,6 @@ export function FinanceHeader({
   useEffect(() => {
     if (categories.length === 0) ensureDefaultCategories().then(() => router.refresh()).catch(() => {});
   }, [categories.length, router]);
-
-  // até a Task 9: Categorias e regras ainda não tem janela
-  useEffect(() => {
-    if (catsOpen) {
-      toast.info("Disponível na próxima etapa");
-      setCatsOpen(false);
-    }
-  }, [catsOpen]);
 
   function goMonth(o: number) {
     const p = new URLSearchParams(params.toString());
@@ -128,7 +120,7 @@ export function FinanceHeader({
 
       {importOpen && <ImportModal banks={banks} cards={cards} categories={categories} onClose={() => setImportOpen(false)} />}
       {newOpen && <TransactionFormSheet banks={banks} cards={cards} categories={categories} defaultDate={defaultDate} onClose={() => setNewOpen(false)} />}
-      {/* catsOpen: CategoriesRulesSheet (Task 9). rules: usado pela Task 9. */}
+      {catsOpen && <CategoriesRulesSheet categories={categories} rules={rules} onClose={() => setCatsOpen(false)} />}
     </>
   );
 }

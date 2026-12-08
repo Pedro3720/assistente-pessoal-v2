@@ -6,8 +6,7 @@
  * futuro. Por isso "quantas parcelas já foram lançadas" não é "quantas linhas
  * existem" (isso já seria `installments` inteiro desde o dia da compra): é
  * quantas já caíram dentro da janela da fatura em foco. Roda no servidor (a
- * página monta os grupos e passa prontos ao componente client), mesmo padrão
- * de `category-chart.ts` com o donut.
+ * página monta os grupos e passa prontos ao componente client).
  */
 
 export type InstallmentRow = {

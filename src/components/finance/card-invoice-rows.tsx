@@ -23,13 +23,8 @@ function ddmm(iso: string): string {
  * lista as compras que compõem `fatura_mes` do cartão aberto, com a categoria
  * editável na própria linha.
  *
- * A cor da categoria aqui é sempre `var(--muted-foreground)`, não a paleta de
- * `categoryColor` (chart-1..5): essa paleta deriva da posição no ranking de
- * gasto do mês (um conceito do donut, que não existe nesta lista) e o
- * comentário em `category-chart.ts` é explícito que ela nunca deve ser
- * ciclada para outra coisa. A tabela de Transações (Onda 18) já resolveu o
- * mesmo problema do mesmo jeito, em `transactions-section.tsx`; aqui repete a
- * decisão para as duas telas não discordarem sobre a cor de uma categoria.
+ * A cor da categoria aqui é neutra (sem paleta por ranking de gasto), igual
+ * à das demais listas de lançamentos.
  */
 export function CardInvoiceRows({
   transactions,
