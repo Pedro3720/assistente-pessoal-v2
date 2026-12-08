@@ -8,3 +8,5 @@ export { DateTile, weekdayShort } from "./date-tile";
 export { GlassEmpty } from "./glass-empty";
 export { GlassError } from "./glass-error";
 export { SearchField, GLASS_FIELD } from "./search-field";
+export { GlassSheet, SheetFooter, useSheetClose } from "./glass-sheet";
+export { ConfirmProvider, useConfirm, type ConfirmOptions } from "./confirm-dialog";

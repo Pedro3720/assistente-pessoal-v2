@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { X } from "lucide-react";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+import { GlassSheet, SheetFooter, GLASS_FIELD } from "@/components/immersive";
 import { createTask, updateTask } from "@/lib/actions/task";
 import { formatTimeBR } from "@/lib/dates";
 import {
@@ -65,153 +66,145 @@ export function TaskModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div
-        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-border bg-popover p-6 shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between border-b border-border pb-4">
-          <button onClick={onClose} className="rounded-lg p-2 text-muted-foreground hover:bg-accent">
-            <X className="h-5 w-5" />
-          </button>
-          <h2 className="text-lg font-semibold">{editing ? "Editar Tarefa" : "Nova Tarefa"}</h2>
-          <div className="w-9" />
+    <GlassSheet
+      title={editing ? "Editar tarefa" : "Nova tarefa"}
+      onClose={onClose}
+      footer={
+        <SheetFooter
+          secondary={{ label: "Cancelar" }}
+          primary={{
+            label: saving ? "Salvando..." : editing ? "Salvar alterações" : "Criar tarefa",
+            onClick: save,
+            disabled: saving || !title.trim(),
+          }}
+        />
+      }
+    >
+      <div className="space-y-4">
+        <div className="space-y-1">
+          <label className="text-sm font-medium text-white/85">Título</label>
+          <input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            autoFocus
+            placeholder="O que precisa ser feito?"
+            className={GLASS_FIELD}
+          />
         </div>
 
-        <div className="mt-6 space-y-4">
-          <div className="space-y-1">
-            <label className="text-sm font-medium">Título</label>
+        <div className="space-y-1">
+          <label className="text-sm font-medium text-white/85">Descrição</label>
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={3}
+            placeholder="Detalhes (opcional)..."
+            className={cn(GLASS_FIELD, "resize-none")}
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="text-sm font-medium text-white/85">Status</label>
+          <div className="flex flex-wrap gap-2">
+            {STATUS_ORDER.map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setStatus(s)}
+                className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                  status === s ? "bg-white text-[#0B1220]" : "border border-white/15 bg-white/10 text-white/80 hover:bg-white/20"
+                }`}
+              >
+                {STATUS_META[s].label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="text-sm font-medium text-white/85">Prioridade</label>
+          <div className="flex flex-wrap gap-2">
+            {PRIORITY_ORDER.map((p) => (
+              <button
+                key={p}
+                type="button"
+                onClick={() => setPriority(p)}
+                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                  priority === p ? "bg-white text-[#0B1220]" : "border border-white/15 bg-white/10 text-white/80 hover:bg-white/20"
+                }`}
+              >
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: PRIORITY_META[p].dot }} />
+                {PRIORITY_META[p].label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-1">
+          <label className="text-sm font-medium text-white/85">Categoria</label>
+          <select
+            value={categoryId ?? ""}
+            onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : null)}
+            className={GLASS_FIELD}
+          >
+            <option value="">Sem categoria</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-1">
+          <label className="text-sm font-medium text-white/85">Prazo (opcional)</label>
+          <div className="grid grid-cols-2 gap-3">
             <input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              autoFocus
-              placeholder="O que precisa ser feito?"
-              className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm"
+              type="date"
+              value={dueOn}
+              onChange={(e) => {
+                const v = e.target.value;
+                setDueOn(v);
+                if (!v) {
+                  setDueTime("");
+                  setReminder(null);
+                }
+              }}
+              className={GLASS_FIELD}
+            />
+            <input
+              type="time"
+              value={dueTime}
+              disabled={!dueOn}
+              title={dueOn ? "Horário da tarefa" : "Escolha uma data primeiro"}
+              onChange={(e) => {
+                const v = e.target.value;
+                setDueTime(v);
+                // ao ganhar hora, já sugere 15 minutos antes; ao perder, zera
+                setReminder(v ? (reminder ?? 15) : null);
+              }}
+              className={cn(GLASS_FIELD, "disabled:opacity-50")}
             />
           </div>
+        </div>
 
+        {dueOn && dueTime && (
           <div className="space-y-1">
-            <label className="text-sm font-medium">Descrição</label>
-            <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              rows={3}
-              placeholder="Detalhes (opcional)..."
-              className="w-full resize-none rounded-lg border border-border bg-muted px-3 py-2 text-sm placeholder:text-muted-foreground"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium">Status</label>
-            <div className="flex flex-wrap gap-2">
-              {STATUS_ORDER.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => setStatus(s)}
-                  className={`rounded-lg px-3 py-1.5 text-sm transition-colors ${
-                    status === s ? "bg-accent text-accent-foreground ring-1 ring-primary/40" : "bg-muted text-muted-foreground hover:bg-accent"
-                  }`}
-                >
-                  {STATUS_META[s].label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium">Prioridade</label>
-            <div className="flex flex-wrap gap-2">
-              {PRIORITY_ORDER.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  onClick={() => setPriority(p)}
-                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-colors ${
-                    priority === p ? "bg-accent text-accent-foreground ring-1 ring-primary/40" : "bg-muted text-muted-foreground hover:bg-accent"
-                  }`}
-                >
-                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: PRIORITY_META[p].dot }} />
-                  {PRIORITY_META[p].label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-1">
-            <label className="text-sm font-medium">Categoria</label>
+            <label className="text-sm font-medium text-white/85">Lembrete</label>
             <select
-              value={categoryId ?? ""}
-              onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : null)}
-              className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm"
+              value={reminder === null ? "" : String(reminder)}
+              onChange={(e) => setReminder(e.target.value === "" ? null : Number(e.target.value))}
+              className={GLASS_FIELD}
             >
-              <option value="">Sem categoria</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
+              {TASK_REMINDER_OPTIONS.map((opt) => (
+                <option key={String(opt.value)} value={opt.value === null ? "" : String(opt.value)}>
+                  {opt.label}
                 </option>
               ))}
             </select>
           </div>
-
-          <div className="space-y-1">
-            <label className="text-sm font-medium">Prazo (opcional)</label>
-            <div className="grid grid-cols-2 gap-3">
-              <input
-                type="date"
-                value={dueOn}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  setDueOn(v);
-                  if (!v) {
-                    setDueTime("");
-                    setReminder(null);
-                  }
-                }}
-                className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm"
-              />
-              <input
-                type="time"
-                value={dueTime}
-                disabled={!dueOn}
-                title={dueOn ? "Horário da tarefa" : "Escolha uma data primeiro"}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  setDueTime(v);
-                  // ao ganhar hora, já sugere 15 minutos antes; ao perder, zera
-                  setReminder(v ? (reminder ?? 15) : null);
-                }}
-                className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm disabled:opacity-50"
-              />
-            </div>
-          </div>
-
-          {dueOn && dueTime && (
-            <div className="space-y-1">
-              <label className="text-sm font-medium">Lembrete</label>
-              <select
-                value={reminder === null ? "" : String(reminder)}
-                onChange={(e) => setReminder(e.target.value === "" ? null : Number(e.target.value))}
-                className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm"
-              >
-                {TASK_REMINDER_OPTIONS.map((opt) => (
-                  <option key={String(opt.value)} value={opt.value === null ? "" : String(opt.value)}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          <button
-            onClick={save}
-            disabled={saving || !title.trim()}
-            className="mt-2 w-full rounded-lg bg-primary py-3 font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-          >
-            {saving ? "Salvando..." : editing ? "Salvar alterações" : "Criar tarefa"}
-          </button>
-        </div>
+        )}
       </div>
-    </div>
+    </GlassSheet>
   );
 }

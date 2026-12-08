@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { X } from "lucide-react";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+import { GlassSheet, SheetFooter, GLASS_FIELD } from "@/components/immersive";
 import { createEvent, updateEvent } from "@/lib/actions/calendar";
 import { composeSP, spDateParts, todayISO } from "@/lib/dates";
 import { EVENT_CATEGORIES, REPEAT_OPTIONS, REMINDER_OPTIONS } from "@/lib/calendar/constants";
@@ -64,113 +65,109 @@ export function EventModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
-      <div
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-popover shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between border-b border-border px-5 py-4">
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground">
-            <X className="h-5 w-5" />
-          </button>
-          <button
-            onClick={save}
-            disabled={saving || !title.trim()}
-            className="rounded-lg bg-primary px-5 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-          >
-            {saving ? "Salvando..." : editing ? "Atualizar" : "Salvar"}
-          </button>
+    <GlassSheet
+      title={editing ? "Editar evento" : "Novo evento"}
+      onClose={onClose}
+      size="lg"
+      footer={
+        <SheetFooter
+          secondary={{ label: "Cancelar" }}
+          primary={{
+            label: saving ? "Salvando..." : editing ? "Atualizar" : "Salvar",
+            onClick: save,
+            disabled: saving || !title.trim(),
+          }}
+        />
+      }
+    >
+      <div className="space-y-5">
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Nome do evento"
+          autoFocus
+          className={cn(GLASS_FIELD, "text-lg font-semibold")}
+        />
+
+        <div className="space-y-1.5">
+          <label className="text-sm font-medium text-white/85">Categoria</label>
+          <div className="flex flex-wrap gap-2">
+            {EVENT_CATEGORIES.map((cat) => (
+              <button
+                key={cat.label}
+                type="button"
+                onClick={() => {
+                  setCategory(cat.label);
+                  setColor(cat.color);
+                }}
+                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                  category === cat.label ? "bg-white text-[#0B1220]" : "border border-white/15 bg-white/10 text-white/80 hover:bg-white/20"
+                }`}
+              >
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: cat.color }} />
+                {cat.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="space-y-5 p-5">
-          <input
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Nome do evento"
-            autoFocus
-            className="w-full border-b border-transparent bg-transparent pb-2 text-xl font-semibold outline-none placeholder:text-muted-foreground focus:border-primary/60"
+        <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium text-white/85">Início</label>
+            <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className={GLASS_FIELD} />
+            <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className={GLASS_FIELD} />
+          </div>
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium text-white/85">Fim</label>
+            <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className={GLASS_FIELD} />
+            <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className={GLASS_FIELD} />
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="text-sm font-medium text-white/85">Repetir</label>
+          <div className="flex flex-wrap gap-2">
+            {REPEAT_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setRepeat(opt.value)}
+                className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                  repeat === opt.value ? "bg-white text-[#0B1220]" : "border border-white/15 bg-white/10 text-white/80 hover:bg-white/20"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="text-sm font-medium text-white/85">Lembrete</label>
+          <select
+            value={reminder === null ? "" : String(reminder)}
+            onChange={(e) => setReminder(e.target.value === "" ? null : Number(e.target.value))}
+            className={GLASS_FIELD}
+          >
+            {REMINDER_OPTIONS.map((opt) => (
+              <option key={String(opt.value)} value={opt.value === null ? "" : String(opt.value)}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="text-sm font-medium text-white/85">Descrição</label>
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={3}
+            placeholder="Adicione uma descrição..."
+            className={cn(GLASS_FIELD, "resize-none")}
           />
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Categoria</label>
-            <div className="flex flex-wrap gap-2">
-              {EVENT_CATEGORIES.map((cat) => (
-                <button
-                  key={cat.label}
-                  type="button"
-                  onClick={() => {
-                    setCategory(cat.label);
-                    setColor(cat.color);
-                  }}
-                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-colors ${
-                    category === cat.label ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground hover:bg-accent"
-                  }`}
-                >
-                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: cat.color }} />
-                  {cat.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Início</label>
-              <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm" />
-              <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm" />
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Fim</label>
-              <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm" />
-              <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm" />
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Repetir</label>
-            <div className="flex flex-wrap gap-2">
-              {REPEAT_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => setRepeat(opt.value)}
-                  className={`rounded-lg px-3 py-1.5 text-sm transition-colors ${
-                    repeat === opt.value ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground hover:bg-accent"
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Lembrete</label>
-            <select
-              value={reminder === null ? "" : String(reminder)}
-              onChange={(e) => setReminder(e.target.value === "" ? null : Number(e.target.value))}
-              className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm"
-            >
-              {REMINDER_OPTIONS.map((opt) => (
-                <option key={String(opt.value)} value={opt.value === null ? "" : String(opt.value)}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Descrição</label>
-            <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              rows={3}
-              placeholder="Adicione uma descrição..."
-              className="w-full resize-none rounded-lg border border-border bg-muted px-3 py-2 text-sm placeholder:text-muted-foreground"
-            />
-          </div>
         </div>
       </div>
-    </div>
+    </GlassSheet>
   );
 }

@@ -26,7 +26,7 @@ import { TaskModal } from "./task-modal";
 import { TaskDetailModal } from "./task-detail-modal";
 import { TaskCategoryManager } from "./task-category-manager";
 import { Reveal } from "@/components/effects/reveal";
-import { PageHero, HeroAction, StatStrip, StatCard, PillTabs, GlassCard, GlassEmpty, ROW, type Pill } from "@/components/immersive";
+import { PageHero, HeroAction, StatStrip, StatCard, PillTabs, GlassCard, GlassEmpty, ROW, useConfirm, type Pill } from "@/components/immersive";
 import { BackgroundButton } from "@/components/appearance/background-button";
 import { taskSummary, taskStatusLine, isOverdue } from "@/lib/tasks/summary";
 import { cn } from "@/lib/utils";
@@ -43,6 +43,7 @@ const FILTERS: { value: Filter; label: string }[] = [
 
 export function TasksView({ tasks, categories }: { tasks: Task[]; categories: TaskCategory[] }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const today = todayISO();
   const [filter, setFilter] = useState<Filter>("all");
   const [catFilter, setCatFilter] = useState<number | "all">("all");
@@ -107,7 +108,7 @@ export function TasksView({ tasks, categories }: { tasks: Task[]; categories: Ta
   }
 
   async function remove(id: number) {
-    if (!confirm("Excluir esta tarefa?")) return;
+    if (!(await confirm({ title: "Excluir esta tarefa?" }))) return;
     const snapshot = order;
     setOrder((prev) => prev.filter((x) => x.id !== id)); // otimista
     try {

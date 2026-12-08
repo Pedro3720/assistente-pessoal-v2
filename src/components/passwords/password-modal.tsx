@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { X, Eye, EyeOff, RefreshCw } from "lucide-react";
+import { Eye, EyeOff, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
+import { GlassSheet, SheetFooter, GLASS_FIELD, HERO_GLASS } from "@/components/immersive";
+import { cn } from "@/lib/utils";
 import { createPassword, updatePassword } from "@/lib/actions/password";
 import type { PasswordItem } from "@/types/password";
 
@@ -52,101 +54,93 @@ export function PasswordModal({ editing, onClose }: { editing: PasswordItem | nu
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div
-        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-border bg-popover p-6 shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between border-b border-border pb-4">
-          <button onClick={onClose} className="rounded-lg p-2 text-muted-foreground hover:bg-accent">
-            <X className="h-5 w-5" />
-          </button>
-          <h2 className="text-lg font-semibold">{editing ? "Editar" : "Nova"} Senha</h2>
-          <div className="w-9" />
+    <GlassSheet
+      title={editing ? "Editar senha" : "Nova senha"}
+      onClose={onClose}
+      footer={
+        <SheetFooter
+          secondary={{ label: "Cancelar" }}
+          primary={{
+            label: saving ? "Salvando..." : editing ? "Salvar alterações" : "Salvar senha",
+            onClick: save,
+            disabled: saving || !title.trim(),
+          }}
+        />
+      }
+    >
+      <div className="space-y-4">
+        <div className="space-y-1">
+          <label className="text-sm font-medium text-white/85">Título</label>
+          <input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            autoFocus
+            placeholder="Ex: Gmail, Nubank..."
+            className={GLASS_FIELD}
+          />
         </div>
 
-        <div className="mt-6 space-y-4">
-          <div className="space-y-1">
-            <label className="text-sm font-medium">Título</label>
-            <input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              autoFocus
-              placeholder="Ex: Gmail, Nubank..."
-              className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm"
-            />
-          </div>
+        <div className="space-y-1">
+          <label className="text-sm font-medium text-white/85">Usuário / e-mail</label>
+          <input
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder="voce@exemplo.com"
+            className={GLASS_FIELD}
+          />
+        </div>
 
-          <div className="space-y-1">
-            <label className="text-sm font-medium">Usuário / e-mail</label>
-            <input
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="voce@exemplo.com"
-              className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div className="space-y-1">
-            <label className="text-sm font-medium">Senha</label>
-            <div className="flex gap-2">
-              <div className="relative flex-1">
-                <input
-                  type={show ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder={editing ? "•••••• (em branco = manter)" : "Digite ou gere"}
-                  className="w-full rounded-lg border border-border bg-muted px-3 py-2 pr-10 font-mono text-sm"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShow((v) => !v)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                >
-                  {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
+        <div className="space-y-1">
+          <label className="text-sm font-medium text-white/85">Senha</label>
+          <div className="flex gap-2">
+            <div className="relative flex-1">
+              <input
+                type={show ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={editing ? "•••••• (em branco = manter)" : "Digite ou gere"}
+                className={cn(GLASS_FIELD, "pr-10 font-mono")}
+              />
               <button
                 type="button"
-                onClick={() => { setPassword(generatePassword()); setShow(true); }}
-                className="flex items-center gap-1 rounded-lg border border-border px-3 text-xs text-muted-foreground hover:bg-accent"
-                title="Gerar senha forte"
+                onClick={() => setShow((v) => !v)}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-white/60 hover:text-white"
               >
-                <RefreshCw className="h-3.5 w-3.5" /> Gerar
+                {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
+            <button
+              type="button"
+              onClick={() => { setPassword(generatePassword()); setShow(true); }}
+              className={cn(HERO_GLASS, "h-auto px-3 text-xs")}
+              title="Gerar senha forte"
+            >
+              <RefreshCw className="h-3.5 w-3.5" /> Gerar
+            </button>
           </div>
+        </div>
 
-          <div className="space-y-1">
-            <label className="text-sm font-medium">URL</label>
-            <input
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://..."
-              className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm"
-            />
-          </div>
+        <div className="space-y-1">
+          <label className="text-sm font-medium text-white/85">URL</label>
+          <input
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            placeholder="https://..."
+            className={GLASS_FIELD}
+          />
+        </div>
 
-          <div className="space-y-1">
-            <label className="text-sm font-medium">Notas</label>
-            <textarea
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              rows={2}
-              placeholder="Observações (opcional)..."
-              className="w-full resize-none rounded-lg border border-border bg-muted px-3 py-2 text-sm placeholder:text-muted-foreground"
-            />
-          </div>
-
-          <button
-            onClick={save}
-            disabled={saving || !title.trim()}
-            className="mt-2 w-full rounded-lg bg-primary py-3 font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-          >
-            {saving ? "Salvando..." : editing ? "Salvar alterações" : "Salvar senha"}
-          </button>
+        <div className="space-y-1">
+          <label className="text-sm font-medium text-white/85">Notas</label>
+          <textarea
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            rows={2}
+            placeholder="Observações (opcional)..."
+            className={cn(GLASS_FIELD, "resize-none")}
+          />
         </div>
       </div>
-    </div>
+    </GlassSheet>
   );
 }

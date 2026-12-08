@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Plus, Trash2, Check, RotateCcw, Paperclip, X, Lightbulb } from "lucide-react";
 import { toast } from "sonner";
-import { GlassCard, GlassEmpty, ROW, HERO_GLASS, HERO_SOLID, GLASS_FIELD } from "@/components/immersive";
+import { GlassCard, GlassEmpty, ROW, HERO_GLASS, HERO_SOLID, GLASS_FIELD, useConfirm } from "@/components/immersive";
 import { cn } from "@/lib/utils";
 import { resizeImage } from "@/lib/images";
 import { createSuggestion, setSuggestionStatus, deleteSuggestion } from "@/lib/actions/suggestion";
@@ -20,6 +20,7 @@ function imagesOf(s: Suggestion): string[] {
 
 export function SuggestionsView({ suggestions }: { suggestions: Suggestion[] }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [saving, setSaving] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
@@ -84,7 +85,7 @@ export function SuggestionsView({ suggestions }: { suggestions: Suggestion[] }) 
   }
 
   async function remove(id: number) {
-    if (!confirm("Excluir esta sugestão?")) return;
+    if (!(await confirm({ title: "Excluir esta sugestão?" }))) return;
     try {
       await deleteSuggestion(id);
       router.refresh();

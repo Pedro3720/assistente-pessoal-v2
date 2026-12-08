@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  ChevronLeft, ChevronRight, Plus, Clock, Repeat,
-  Edit3, Trash2, X, CalendarDays, CalendarCheck, CalendarRange,
+  ChevronLeft, ChevronRight, Plus, Clock, Repeat, Edit3, Trash2,
+  CalendarDays, CalendarCheck, CalendarRange,
 } from "lucide-react";
 import { toast } from "sonner";
 import { deleteEvent } from "@/lib/actions/calendar";
@@ -13,7 +13,7 @@ import {
   EVENT_CATEGORIES, REPEAT_OPTIONS, MONTH_NAMES, WEEKDAY_SHORT,
 } from "@/lib/calendar/constants";
 import {
-  PageHero, HeroAction, StatStrip, StatCard, GlassCard, PillTabs, ListRow, DateTile, SearchField,
+  PageHero, HeroAction, StatStrip, StatCard, GlassCard, PillTabs, ListRow, DateTile, SearchField, GlassSheet, SheetFooter, useConfirm,
 } from "@/components/immersive";
 import { BackgroundButton } from "@/components/appearance/background-button";
 import { Reveal } from "@/components/effects/reveal";
@@ -44,6 +44,7 @@ export function CalendarView({
   summary: CalendarSummary;
 }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const today = todayISO();
 
   const [search, setSearch] = useState("");
@@ -108,7 +109,7 @@ export function CalendarView({
     setModalOpen(true);
   }
   async function remove(id: number) {
-    if (!confirm("Excluir este evento?")) return;
+    if (!(await confirm({ title: "Excluir este evento?" }))) return;
     try {
       await deleteEvent(id);
       setViewing(null);
@@ -297,97 +298,80 @@ export function CalendarView({
 
       {/* Popup: eventos do dia */}
       {dayPopup && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center" >
-          <div className="absolute inset-0 bg-black/60" onClick={() => setDayPopup(null)} />
-          <div className="relative mx-4 w-full max-w-md overflow-hidden rounded-2xl border border-border bg-popover shadow-2xl">
-            <div className="flex items-center justify-between border-b border-border px-5 py-4">
-              <h2 className="text-lg font-semibold">{formatDateBR(dayPopup.date)}</h2>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => { const d = dayPopup.date; setDayPopup(null); openNew(d); }}
-                  className="flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs text-primary-foreground hover:bg-primary/90"
-                >
-                  <Plus className="h-3 w-3" /> Novo
-                </button>
-                <button onClick={() => setDayPopup(null)} className="text-muted-foreground hover:text-foreground">
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-            </div>
-            <div className="max-h-[400px] space-y-2 overflow-y-auto p-4">
-              {dayPopup.items.map((o) => (
-                <button
-                  key={o.key}
-                  onClick={() => { setDayPopup(null); setViewing(o); }}
-                  className="w-full rounded-xl border border-border bg-muted p-3.5 text-left transition-colors hover:bg-accent"
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="mt-0.5 h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: o.event.color }} />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium">{o.event.title}</p>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {o.time}
-                        {o.event.category ? ` · ${o.event.category}` : ""}
-                      </p>
-                    </div>
+        <GlassSheet
+          title={formatDateBR(dayPopup.date)}
+          onClose={() => setDayPopup(null)}
+          footer={
+            <SheetFooter
+              primary={{
+                label: "Novo",
+                icon: Plus,
+                onClick: () => { const d = dayPopup.date; setDayPopup(null); openNew(d); },
+              }}
+            />
+          }
+        >
+          <div className="space-y-1">
+            {dayPopup.items.map((o) => (
+              <button
+                key={o.key}
+                onClick={() => { setDayPopup(null); setViewing(o); }}
+                className="w-full rounded-2xl px-2 py-2.5 text-left transition-colors hover:bg-white/10"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="mt-1 h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: o.event.color }} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-white">{o.event.title}</p>
+                    <p className="mt-1 text-xs text-white/60">
+                      {o.time}
+                      {o.event.category ? ` · ${o.event.category}` : ""}
+                    </p>
                   </div>
-                </button>
-              ))}
-            </div>
+                </div>
+              </button>
+            ))}
           </div>
-        </div>
+        </GlassSheet>
       )}
 
       {/* Popup: detalhe do evento */}
       {viewing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
-          <div className="absolute inset-0 bg-black/60" onClick={() => setViewing(null)} />
-          <div className="relative mx-4 w-full max-w-sm overflow-hidden rounded-2xl border border-border bg-popover shadow-2xl">
-            <div className="flex items-center justify-between border-b border-border px-5 py-4">
-              <button onClick={() => setViewing(null)} className="text-muted-foreground hover:text-foreground">
-                <X className="h-5 w-5" />
-              </button>
+        <GlassSheet
+          title={viewing.event.title}
+          onClose={() => setViewing(null)}
+          footer={
+            <SheetFooter
+              danger={{ label: "Excluir", icon: Trash2, onClick: () => remove(viewing.event.id) }}
+              primary={{ label: "Editar", icon: Edit3, onClick: () => openEdit(viewing.event) }}
+            />
+          }
+        >
+          <div className="space-y-3 text-sm text-white/70">
+            <div className="flex items-center gap-2">
+              <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: viewing.event.color }} />
+              <Clock className="h-4 w-4" />
+              <span>{formatDateBR(viewing.date)} às {viewing.time}</span>
+            </div>
+            {viewing.event.category && (
               <div className="flex items-center gap-2">
-                <button onClick={() => openEdit(viewing.event)} className="p-1 text-muted-foreground hover:text-primary" title="Editar">
-                  <Edit3 className="h-4 w-4" />
-                </button>
-                <button onClick={() => remove(viewing.event.id)} className="p-1 text-muted-foreground hover:text-red-500" title="Excluir">
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: viewing.event.color }} />
+                <span>{viewing.event.category}</span>
               </div>
-            </div>
-            <div className="space-y-4 p-5">
-              <div className="flex items-center gap-3">
-                <div className="h-3 w-3 rounded-full" style={{ backgroundColor: viewing.event.color }} />
-                <h2 className="text-lg font-semibold">{viewing.event.title}</h2>
+            )}
+            {viewing.event.repeat !== "none" && (
+              <div className="flex items-center gap-2">
+                <Repeat className="h-4 w-4" />
+                <span>{repeatLabel(viewing.event.repeat)}</span>
               </div>
-              <div className="space-y-3 text-sm text-muted-foreground">
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4" />
-                  <span>{formatDateBR(viewing.date)} às {viewing.time}</span>
-                </div>
-                {viewing.event.category && (
-                  <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: viewing.event.color }} />
-                    <span>{viewing.event.category}</span>
-                  </div>
-                )}
-                {viewing.event.repeat !== "none" && (
-                  <div className="flex items-center gap-2">
-                    <Repeat className="h-4 w-4" />
-                    <span>{repeatLabel(viewing.event.repeat)}</span>
-                  </div>
-                )}
-                {viewing.event.description && (
-                  <div className="border-t border-border pt-2 text-foreground">
-                    <p className="mb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">Descrição</p>
-                    <p className="text-sm">{viewing.event.description}</p>
-                  </div>
-                )}
+            )}
+            {viewing.event.description && (
+              <div className="border-t border-white/10 pt-2">
+                <p className="mb-1 text-xs font-medium uppercase tracking-wider text-white/60">Descrição</p>
+                <p className="text-sm text-white">{viewing.event.description}</p>
               </div>
-            </div>
+            )}
           </div>
-        </div>
+        </GlassSheet>
       )}
 
       {modalOpen && (

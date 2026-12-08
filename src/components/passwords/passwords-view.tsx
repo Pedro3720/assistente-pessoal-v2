@@ -20,12 +20,13 @@ import { Reveal } from "@/components/effects/reveal";
 import { BackgroundButton } from "@/components/appearance/background-button";
 import { cn } from "@/lib/utils";
 import {
-  PageHero, HeroAction, StatStrip, StatCard, GlassCard, GlassEmpty, SearchField, ROW,
+  PageHero, HeroAction, StatStrip, StatCard, GlassCard, GlassEmpty, SearchField, ROW, useConfirm,
 } from "@/components/immersive";
 import type { PasswordItem } from "@/types/password";
 
 export function PasswordsView({ passwords }: { passwords: PasswordItem[] }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<PasswordItem | null>(null);
@@ -45,7 +46,7 @@ export function PasswordsView({ passwords }: { passwords: PasswordItem[] }) {
 
   async function toggleProtection() {
     if (isProtected) {
-      if (!confirm("Desativar a proteção com Face ID do cofre?")) return;
+      if (!(await confirm({ title: "Desativar a proteção com Face ID do cofre?", confirmLabel: "Desativar" }))) return;
       disableVaultProtection();
       setIsProtected(false);
       toast.success("Proteção desativada");
@@ -118,7 +119,7 @@ export function PasswordsView({ passwords }: { passwords: PasswordItem[] }) {
   }
 
   async function remove(id: number) {
-    if (!confirm("Excluir esta senha?")) return;
+    if (!(await confirm({ title: "Excluir esta senha?" }))) return;
     try {
       await deletePassword(id);
       router.refresh();

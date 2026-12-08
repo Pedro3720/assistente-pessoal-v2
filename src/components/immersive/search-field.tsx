@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 /** Campo de vidro (busca, formulários das áreas e das telas de entrada). */
 export const GLASS_FIELD =
-  "h-auto w-full rounded-xl border border-white/15 bg-white/10 px-3 py-2.5 text-sm text-white placeholder:text-white/50 outline-none transition-colors focus:ring-0 focus:border-white/40 focus-visible:ring-2 focus-visible:ring-white/40";
+  "h-auto w-full rounded-xl border border-white/15 bg-white/10 px-3 py-2.5 text-sm text-white placeholder:text-white/50 outline-none transition-colors focus:ring-0 focus:border-white/40 focus-visible:ring-2 focus-visible:ring-white/40 [color-scheme:dark]";
 
 export function SearchField({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return (

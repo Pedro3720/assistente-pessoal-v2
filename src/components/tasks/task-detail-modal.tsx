@@ -1,7 +1,7 @@
 "use client";
 
 import { Bell, CalendarClock, Check, Edit3, RotateCcw, Trash2 } from "lucide-react";
-import { Modal } from "@/components/ui/modal";
+import { GlassSheet, SheetFooter } from "@/components/immersive";
 import { STATUS_META, PRIORITY_META, reminderLabel } from "@/lib/tasks/constants";
 import { formatDateBR, formatTimeBR, todayISO } from "@/lib/dates";
 import type { Task, TaskCategory } from "@/types/task";
@@ -28,11 +28,19 @@ export function TaskDetailModal({
 }) {
   const done = task.status === "completed";
   const overdue = Boolean(task.due_on && !done && task.due_on < todayISO());
-  const action =
-    "flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors";
 
   return (
-    <Modal onClose={onClose} title="Detalhes da tarefa">
+    <GlassSheet
+      title="Detalhes da tarefa"
+      onClose={onClose}
+      footer={
+        <SheetFooter
+          danger={{ label: "Excluir", icon: Trash2, onClick: onRemove }}
+          secondary={{ label: done ? "Reabrir" : "Concluir", icon: done ? RotateCcw : Check, onClick: onToggle }}
+          primary={{ label: "Editar", icon: Edit3, onClick: onEdit }}
+        />
+      }
+    >
       <div className="space-y-5">
         <div className="flex items-start gap-2">
           <span
@@ -42,7 +50,7 @@ export function TaskDetailModal({
           />
           <h3
             className={`break-words text-lg font-semibold leading-snug ${
-              done ? "text-muted-foreground line-through" : "text-foreground"
+              done ? "text-white/60 line-through" : "text-white"
             }`}
           >
             {task.title}
@@ -69,9 +77,9 @@ export function TaskDetailModal({
 
         <div className="space-y-2 text-sm">
           <div className="flex items-center gap-2">
-            <CalendarClock className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <CalendarClock className="h-4 w-4 shrink-0 text-white/60" />
             {task.due_on ? (
-              <span className={overdue ? "font-medium text-red-600 dark:text-red-400" : ""}>
+              <span className={overdue ? "font-medium text-red-300" : ""}>
                 <span className="num">{formatDateBR(task.due_on)}</span>
                 {task.due_time && (
                   <>
@@ -82,36 +90,23 @@ export function TaskDetailModal({
                 {overdue ? " (atrasada)" : ""}
               </span>
             ) : (
-              <span className="text-muted-foreground">Sem prazo</span>
+              <span className="text-white/60">Sem prazo</span>
             )}
           </div>
           <div className="flex items-center gap-2">
-            <Bell className="h-4 w-4 shrink-0 text-muted-foreground" />
-            <span className={task.reminder_minutes === null ? "text-muted-foreground" : ""}>
+            <Bell className="h-4 w-4 shrink-0 text-white/60" />
+            <span className={task.reminder_minutes === null ? "text-white/60" : ""}>
               {reminderLabel(task.reminder_minutes)}
             </span>
           </div>
         </div>
 
         {task.description ? (
-          <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{task.description}</p>
+          <p className="whitespace-pre-wrap break-words text-sm text-white/60">{task.description}</p>
         ) : (
-          <p className="text-sm text-muted-foreground/60">Sem descrição.</p>
+          <p className="text-sm text-white/50">Sem descrição.</p>
         )}
-
-        <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-          <button onClick={onToggle} className={`${action} bg-primary text-primary-foreground hover:bg-primary/90`}>
-            {done ? <RotateCcw className="h-4 w-4" /> : <Check className="h-4 w-4" />}
-            {done ? "Reabrir" : "Concluir"}
-          </button>
-          <button onClick={onEdit} className={`${action} bg-muted text-foreground hover:bg-accent`}>
-            <Edit3 className="h-4 w-4" /> Editar
-          </button>
-          <button onClick={onRemove} className={`${action} bg-muted text-red-600 hover:bg-accent dark:text-red-400`}>
-            <Trash2 className="h-4 w-4" /> Excluir
-          </button>
-        </div>
       </div>
-    </Modal>
+    </GlassSheet>
   );
 }
