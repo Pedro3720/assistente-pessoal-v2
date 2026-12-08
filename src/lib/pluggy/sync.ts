@@ -1,6 +1,8 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { pluggy, mapearValor } from "./client";
+import { matchRule } from "@/lib/finance/rules";
+import { autoLinkBills } from "@/lib/finance/bill-link";
 
 /**
  * Sincronização de transações da Pluggy para o Zênite.
@@ -53,6 +55,9 @@ export async function syncContas(
   let inseridas = 0;
   let lidas = 0;
 
+  const { data: ruleData } = await db.from("category_rules").select("pattern,category_id").eq("user_id", userId);
+  const rules = (ruleData ?? []) as { pattern: string; category_id: number }[];
+
   for (const conta of contas) {
     // fetchAllTransactions varre todas as páginas (fetchTransactions está deprecated)
     const transacoes = await client.fetchAllTransactions(conta.pluggyAccountId, { dateFrom });
@@ -66,14 +71,15 @@ export async function syncContas(
         description: t.description || "Lançamento",
         amount,
         type,
-        // chega sem categoria de propósito: quem categoriza é o usuário
-        category_id: null,
+        // a regra sugere a categoria; a revisão confirma
+        category_id: matchRule(t.description || "", rules),
         bank_id: conta.bankId,
         card_id: null,
         is_card_payment: false,
         occurred_on: new Date(t.date).toISOString().slice(0, 10),
         external_id: t.id,
         source: "pluggy",
+        reviewed: false,
       };
     });
 
@@ -85,6 +91,7 @@ export async function syncContas(
       .select("id");
 
     if (error) throw new Error(`Falha ao gravar transações: ${error.message}`);
+    await autoLinkBills(db, userId, (data ?? []).map((r) => r.id as number));
     inseridas += data?.length ?? 0;
   }
 

@@ -1,0 +1,82 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { requireUser } from "@/lib/auth/session";
+import { idParam, categoryIdParam } from "@/lib/validation/common";
+import { rulePatternInput } from "@/lib/validation/finance";
+import { normalizeText } from "@/lib/finance/text";
+import { matchRule } from "@/lib/finance/rules";
+
+function revalidate() {
+  revalidatePath("/financas");
+  revalidatePath("/");
+}
+
+/**
+ * Confirma a categoria de um lançamento e o marca como revisado. Com `rulePattern`, grava a regra
+ * (texto normalizado; o mesmo texto troca a categoria da regra existente) e aplica a categoria nos
+ * outros lançamentos ainda para revisar que batem com ela (continuam para revisar: a regra sugere,
+ * a revisão confirma). Devolve quantos outros receberam a categoria.
+ */
+export async function reviewTransaction(
+  id: number,
+  categoryId: number | null,
+  rulePattern: string | null
+): Promise<{ applied: number }> {
+  const rowId = idParam.parse(id);
+  const catId = categoryIdParam.parse(categoryId);
+  const { supabase, userId } = await requireUser();
+
+  const { error } = await supabase
+    .from("transactions")
+    .update({ category_id: catId, reviewed: true })
+    .eq("id", rowId);
+  if (error) throw new Error(error.message);
+
+  let applied = 0;
+  if (rulePattern !== null && catId !== null) {
+    const pattern = normalizeText(rulePatternInput.parse(rulePattern));
+    if (pattern.length < 2) throw new Error("Texto da regra muito curto");
+    const { error: ruleErr } = await supabase
+      .from("category_rules")
+      .upsert({ user_id: userId, pattern, category_id: catId }, { onConflict: "user_id,pattern" });
+    if (ruleErr) throw new Error(ruleErr.message);
+
+    const { data: pending } = await supabase
+      .from("transactions")
+      .select("id,description")
+      .eq("reviewed", false)
+      .eq("is_transfer", false)
+      .eq("is_card_payment", false);
+    const ids = (pending ?? [])
+      .filter((t) => matchRule(t.description as string, [{ pattern, category_id: catId }]) !== null)
+      .map((t) => t.id as number);
+    if (ids.length > 0) {
+      const { error: upErr } = await supabase.from("transactions").update({ category_id: catId }).in("id", ids);
+      if (upErr) throw new Error(upErr.message);
+      applied = ids.length;
+    }
+  }
+  revalidate();
+  return { applied };
+}
+
+const idsParam = z.array(idParam).min(1).max(500);
+
+/** Marca como revisados (botão "Revisado" da linha e "Marcar tudo como revisado"). */
+export async function markReviewed(ids: number[]) {
+  const rowIds = idsParam.parse(ids);
+  const { supabase } = await requireUser();
+  const { error } = await supabase.from("transactions").update({ reviewed: true }).in("id", rowIds);
+  if (error) throw new Error(error.message);
+  revalidate();
+}
+
+export async function deleteCategoryRule(id: number) {
+  const rowId = idParam.parse(id);
+  const { supabase } = await requireUser();
+  const { error } = await supabase.from("category_rules").delete().eq("id", rowId);
+  if (error) throw new Error(error.message);
+  revalidate();
+}

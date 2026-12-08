@@ -7,7 +7,8 @@ import {
   getCardPayments,
   getInstallmentRows,
 } from "@/lib/data/finance";
-import { getPluggyItems, getPendingCategorization } from "@/lib/data/pluggy";
+import { getPluggyItems } from "@/lib/data/pluggy";
+import { getPendingReview } from "@/lib/data/review";
 import { CategorizationQueue } from "@/components/finance/categorization-queue";
 import { currentYearMonth, shiftMonth, monthLabel, monthBounds, todayISO } from "@/lib/dates";
 import { MonthNav } from "@/components/finance/month-nav";
@@ -118,7 +119,7 @@ export default async function FinancasPage({
       totals: { previstoReceber: 0, previstoPagar: 0, saldoPrevisto: 0, pendentes: 0 },
     })),
     getPluggyItems().catch(() => []),
-    getPendingCategorization().catch(() => []),
+    getPendingReview().catch(() => []),
     getMonthlyExpenseSeries(year, month).catch(() => []),
     getCardPayments(year, month).catch(() => []),
     getInstallmentRows().catch(() => []),

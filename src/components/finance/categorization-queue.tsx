@@ -6,7 +6,7 @@ import { Check, Inbox, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { formatBRL } from "@/lib/money";
 import { formatDateBR } from "@/lib/dates";
-import { categorizeTransactions } from "@/lib/actions/pluggy";
+import { reviewTransaction } from "@/lib/actions/review";
 import { CategorySelect } from "./category-select";
 import { useAnimatedList } from "@/hooks/use-animated-list";
 import type { Category, Transaction } from "@/types/finance";
@@ -52,7 +52,7 @@ export function CategorizationQueue({
   async function aplicar(ids: number[], categoryId: number) {
     setSalvando(true);
     try {
-      await categorizeTransactions(ids, categoryId);
+      for (const id of ids) await reviewTransaction(id, categoryId, null);
       setSelecionadas(new Set());
       toast.success(
         ids.length === 1 ? "Transação categorizada." : `${ids.length} transações categorizadas.`

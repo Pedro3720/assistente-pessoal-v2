@@ -148,33 +148,6 @@ export async function savePluggyItem(itemId: string) {
 }
 
 /**
- * Aplica uma categoria a várias transações de uma vez (fila "Para categorizar").
- *
- * A escrita passa pelo client da sessão, então o RLS já garante que ninguém
- * categoriza transação de outra pessoa; o filtro por user_id é defesa extra.
- */
-export async function categorizeTransactions(ids: number[], categoryId: number) {
-  const { supabase, userId } = await requireUser();
-  await enforceRate("financeWrite", userId);
-
-  const limpos = ids.filter((id) => Number.isInteger(id) && id > 0);
-  if (limpos.length === 0) throw new Error("Nenhuma transação selecionada.");
-  if (!Number.isInteger(categoryId) || categoryId <= 0) {
-    throw new Error("Categoria inválida.");
-  }
-
-  const { error } = await supabase
-    .from("transactions")
-    .update({ category_id: categoryId })
-    .eq("user_id", userId)
-    .in("id", limpos);
-
-  if (error) throw new Error(`Não foi possível categorizar: ${error.message}`);
-  revalidate();
-  return { atualizadas: limpos.length };
-}
-
-/**
  * Desconecta um banco.
  *
  * Apaga o item na Pluggy (para parar a coleta e a cobrança por conexão),

@@ -19,6 +19,8 @@ import {
 } from "@/lib/validation/finance";
 import type { PlannedItem } from "@/types/finance";
 import { DEFAULT_CATEGORIES } from "@/lib/finance/defaults";
+import { autoLinkBills } from "@/lib/finance/bill-link";
+import { matchRule } from "@/lib/finance/rules";
 
 function revalidate() {
   revalidatePath("/financas");
@@ -34,6 +36,10 @@ function normalizeTx(input: TransactionInput): TransactionInput {
 }
 
 // ─── Categorias ───────────────────────────────────────────
+function categoryError(error: { code?: string; message: string }): Error {
+  return new Error(error.code === "23505" ? "Já existe uma categoria com esse nome." : error.message);
+}
+
 export async function ensureDefaultCategories() {
   const { supabase, userId } = await requireUser();
   const { count, error } = await supabase
@@ -43,7 +49,9 @@ export async function ensureDefaultCategories() {
   if ((count ?? 0) > 0) return;
 
   const rows = DEFAULT_CATEGORIES.map((c) => ({ ...c, user_id: userId }));
-  const { error: insErr } = await supabase.from("categories").insert(rows);
+  const { error: insErr } = await supabase
+    .from("categories")
+    .upsert(rows, { onConflict: "user_id,kind,name_key", ignoreDuplicates: true });
   if (insErr) throw new Error(insErr.message);
   revalidate();
 }
@@ -56,7 +64,7 @@ export async function createCategory(raw: unknown) {
     .insert({ ...input, user_id: userId })
     .select()
     .single();
-  if (error) throw new Error(error.message);
+  if (error) throw categoryError(error);
   revalidate();
   return data;
 }
@@ -66,7 +74,7 @@ export async function updateCategory(id: number, raw: unknown) {
   const input = categoryInput.partial().parse(raw);
   const { supabase } = await requireUser();
   const { error } = await supabase.from("categories").update(input).eq("id", rowId);
-  if (error) throw new Error(error.message);
+  if (error) throw categoryError(error);
   revalidate();
 }
 
@@ -142,15 +150,20 @@ export async function deleteCard(id: number) {
 }
 
 // ─── Transações ───────────────────────────────────────────
-export async function createTransaction(raw: unknown) {
+export async function createTransaction(raw: unknown): Promise<{ id: number }> {
   const input = normalizeTx(transactionInput.parse(raw));
   const { supabase, userId } = await requireUser();
   await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("transactions")
-    .insert({ ...input, user_id: userId });
+    .insert({ ...input, user_id: userId })
+    .select("id")
+    .single();
   if (error) throw new Error(error.message);
+  const id = (data as { id: number }).id;
+  await autoLinkBills(supabase, userId, [id]);
   revalidate();
+  return { id };
 }
 
 export async function updateTransaction(id: number, raw: unknown) {
@@ -329,9 +342,24 @@ export async function bulkCreateTransactions(raw: unknown) {
   const arr = transactionInput.array().parse(raw);
   const { supabase, userId } = await requireUser();
   await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");
-  const rows = arr.map((t) => ({ ...normalizeTx(t), user_id: userId }));
-  const { error } = await supabase.from("transactions").insert(rows);
+  const { data: ruleData } = await supabase.from("category_rules").select("pattern,category_id");
+  const rules = (ruleData ?? []) as { pattern: string; category_id: number }[];
+  const rows = arr.map((t) => {
+    const base = normalizeTx(t);
+    const category_id =
+      base.category_id ?? (base.is_card_payment ? null : matchRule(base.description, rules));
+    return {
+      ...base,
+      category_id,
+      // o que o usuário já categorizou na tela de importar conta como revisado
+      reviewed: base.category_id !== null || base.is_card_payment,
+      source: "ofx" as const,
+      user_id: userId,
+    };
+  });
+  const { data, error } = await supabase.from("transactions").insert(rows).select("id");
   if (error) throw new Error(error.message);
+  await autoLinkBills(supabase, userId, (data ?? []).map((r) => r.id as number));
   revalidate();
 }
 
