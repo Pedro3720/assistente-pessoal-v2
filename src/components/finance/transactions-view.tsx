@@ -52,6 +52,17 @@ export function TransactionsView({
   useEffect(() => {
     if (filtro === "revisar") setPill("review");
   }, [filtro]);
+  // Saindo de "Para revisar", o ?filtro=revisar sai da URL: assim o próximo "Ver para revisar" muda a
+  // URL de novo e o efeito acima volta a valer.
+  const choosePill = (p: Pill) => {
+    setPill(p);
+    if (p !== "review" && filtro === "revisar") {
+      const params = new URLSearchParams(searchParams.toString());
+      params.delete("filtro");
+      const qs = params.toString();
+      router.replace(qs ? `?${qs}` : "?", { scroll: false });
+    }
+  };
   const [search, setSearch] = useState("");
   const [cat, setCat] = useState("");
   const [open, setOpen] = useState<Transaction | null>(null);
@@ -129,7 +140,7 @@ export function TransactionsView({
         <PillTabs<Pill>
           label="Filtro de revisão"
           value={pill}
-          onChange={setPill}
+          onChange={choosePill}
           items={[
             { value: "all", label: "Todos" },
             { value: "review", label: "Para revisar", count: pending.length },
