@@ -28,7 +28,8 @@ export function parseInterConta(lines: PdfLine[]): ParsedStatement {
     const day = DAY.exec(first.s);
     if (day) {
       const m = monthFromName(day[2]);
-      if (m) date = isoDate(Number(day[3]), m, Number(day[1]));
+      // Mês que não reconhecemos: melhor pular os lançamentos do dia do que datá-los no dia anterior.
+      date = m ? isoDate(Number(day[3]), m, Number(day[1])) : null;
       continue;
     }
     if (!date || first.x >= 100) continue;
