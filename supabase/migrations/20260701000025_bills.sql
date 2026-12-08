@@ -76,6 +76,9 @@ select p.user_id, p.description, p.amount, p.type, p.category_id, p.bank_id, p.c
          select 1 from public.subscriptions s
           where s.user_id = p.user_id
             and lower(btrim(s.name)) = lower(btrim(p.description))
+            -- só quando a conta mensal começa neste mês; se ela começa no mês seguinte, a agendada
+            -- deste mês continua sendo a única ocorrência e é copiada normalmente
+            and coalesce(s.billing_day, 1) >= extract(day from current_date)::int
             and p.due_date >= date_trunc('month', current_date)::date
             and p.due_date <  (date_trunc('month', current_date) + interval '1 month')::date
        )
