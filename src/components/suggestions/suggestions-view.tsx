@@ -109,7 +109,7 @@ export function SuggestionsView({ suggestions }: { suggestions: Suggestion[] }) 
               name="description"
               rows={4}
               placeholder="Explique o que gostaria de melhorar…"
-              className={GLASS_FIELD}
+              className={`${GLASS_FIELD} resize-none`}
             />
           </div>
 

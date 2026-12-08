@@ -200,7 +200,7 @@ export function CalendarView({
                 <button
                   key={day}
                   onClick={() => clickDay(dateStr)}
-                  className={`min-w-0 min-h-[76px] border-b border-r border-white/10 p-1.5 text-left align-top transition-colors hover:bg-white/10 md:min-h-[116px] md:p-2 ${
+                  className={`min-w-0 @container min-h-[76px] border-b border-r border-white/10 p-1.5 text-left align-top transition-colors hover:bg-white/10 md:min-h-[116px] md:p-2 ${
                     weekend ? "bg-white/[0.03]" : ""
                   }`}
                 >
@@ -216,8 +216,8 @@ export function CalendarView({
                     {day}
                   </span>
 
-                  {/* celular: pontinhos coloridos (a grade precisa do espaço para o dia) */}
-                  <span className="mt-1 flex flex-wrap items-center gap-1 md:hidden">
+                  {/* célula estreita: pontinhos coloridos (a grade precisa do espaço para o dia) */}
+                  <span className="mt-1 flex flex-wrap items-center gap-1 @[88px]:hidden">
                     {dayEvents.slice(0, 3).map((o) => (
                       <span
                         key={o.key}
@@ -232,10 +232,8 @@ export function CalendarView({
                     )}
                   </span>
 
-                  {/* desktop: evento escrito, que aqui cabe.
-                      Layout em bloco (não flex) de propósito: item flex com
-                      `truncate` não encolhe sem min-w-0 e estoura a grade. */}
-                  <span className="mt-1 hidden md:block">
+                  {/* célula larga: evento escrito. Layout em bloco (não flex) de propósito: item flex com truncate não encolhe sem min-w-0 e estoura a grade. */}
+                  <span className="mt-1 hidden @[88px]:block">
                     {dayEvents.slice(0, 2).map((o) => (
                       <span
                         key={o.key}

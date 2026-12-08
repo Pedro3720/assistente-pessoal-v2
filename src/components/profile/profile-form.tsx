@@ -27,7 +27,7 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
   }
 
   return (
-    <form action={action} className="max-w-md space-y-5">
+    <form action={action} className="space-y-5">
       <div className="space-y-1.5">
         <label htmlFor="display_name" className="text-sm font-medium text-white/85">Como quer ser chamado(a)</label>
         <Input id="display_name" name="display_name" defaultValue={profile?.display_name ?? ""} placeholder="Seu nome" required className={GLASS_FIELD} />
@@ -43,7 +43,7 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
       <button
         type="submit"
         disabled={saving}
-        className={HERO_SOLID}
+        className={`${HERO_SOLID} w-full justify-center`}
       >
         {saving ? "Salvando..." : "Salvar"}
       </button>

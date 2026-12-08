@@ -194,7 +194,7 @@ export function TasksView({ tasks, categories }: { tasks: Task[]; categories: Ta
         </GlassCard>
       ) : (
         <GlassCard body="list">
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+          <DndContext id="tasks-dnd" sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
             <SortableContext items={shown.map((t) => t.id)} strategy={verticalListSortingStrategy}>
               <div className="space-y-1">
                 {shown.map((t) => {

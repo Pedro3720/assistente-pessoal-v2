@@ -78,7 +78,7 @@ export default async function Dashboard() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2 [text-shadow:none]">
-            <HeroAction href="/calendario" icon={Plus}>Evento</HeroAction>
+            <HeroAction href="/calendario" icon={Plus} keepLabel>Evento</HeroAction>
             <HeroAction href="/tarefas" icon={Plus} variant="solid">Nova tarefa</HeroAction>
             <BackgroundButton />
           </div>

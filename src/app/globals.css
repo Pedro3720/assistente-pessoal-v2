@@ -238,19 +238,24 @@ main h1 + p {
   animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* ─── Scrollbar custom ───────────────────────────────────── */
-.dark ::-webkit-scrollbar {
+/* ─── Scrollbar custom (Onda 27: vale em todo lugar, inclusive nas janelas) ─── */
+html,
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(233, 237, 245, 0.14) transparent;
+}
+::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
-.dark ::-webkit-scrollbar-track {
+::-webkit-scrollbar-track {
   background: transparent;
 }
-.dark ::-webkit-scrollbar-thumb {
+::-webkit-scrollbar-thumb {
   background: rgba(233, 237, 245, 0.14);
   border-radius: 999px;
 }
-.dark ::-webkit-scrollbar-thumb:hover {
+::-webkit-scrollbar-thumb:hover {
   background: rgba(233, 237, 245, 0.22);
 }
 

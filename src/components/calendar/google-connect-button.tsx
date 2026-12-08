@@ -8,9 +8,9 @@ import { cn } from "@/lib/utils";
 export function GoogleConnectButton({ connected, email }: { connected: boolean; email: string | null }) {
   if (connected) {
     return (
-      <div className={cn(HERO_GLASS, "gap-2 pr-3")}>
+      <div className={cn(HERO_GLASS, "gap-2 px-3")}>
         <CalendarCheck2 className="h-4 w-4 shrink-0 text-emerald-300" />
-        <span className="max-w-[160px] truncate text-white/90" title={email ?? ""}>
+        <span className="hidden max-w-[160px] truncate text-white/90 sm:inline" title={email ?? ""}>
           {email ?? "Google conectado"}
         </span>
         <form action={disconnectGoogle}>
@@ -24,9 +24,12 @@ export function GoogleConnectButton({ connected, email }: { connected: boolean; 
   return (
     <a
       href="/api/google/connect"
-      className={HERO_GLASS}
+      aria-label="Conectar Google Agenda"
+      title="Conectar Google Agenda"
+      className={cn(HERO_GLASS, "w-10 justify-center px-0 sm:w-auto sm:px-4")}
     >
-      <Link2 className="h-4 w-4" /> Conectar Google Agenda
+      <Link2 className="h-4 w-4" />
+      <span className="hidden sm:inline">Conectar Google Agenda</span>
     </a>
   );
 }

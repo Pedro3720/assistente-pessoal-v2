@@ -17,6 +17,7 @@ export function HeroAction({
   disabled,
   title,
   className,
+  keepLabel = false,
 }: {
   icon?: LucideIcon;
   children: ReactNode;
@@ -26,30 +27,39 @@ export function HeroAction({
   disabled?: boolean;
   title?: string;
   className?: string;
+  keepLabel?: boolean;
 }) {
-  const cls = cn(variant === "solid" ? HERO_SOLID : HERO_GLASS, className);
+  // celular: ação de vidro com ícone vira botão redondo só com o ícone (o nome fica no aria-label/title)
+  const iconOnly = variant === "glass" && Boolean(Icon) && !keepLabel;
+  const label = typeof children === "string" ? children : undefined;
+  const cls = cn(
+    variant === "solid" ? HERO_SOLID : HERO_GLASS,
+    iconOnly && "w-10 justify-center px-0 sm:w-auto sm:px-4",
+    className
+  );
   const inner = (
     <>
       {Icon && <Icon className="h-4 w-4" />}
-      {children}
+      {iconOnly ? <span className="hidden sm:inline">{children}</span> : children}
     </>
   );
+  const a11y = iconOnly ? { "aria-label": label, title: title ?? label } : { title };
   if (href?.startsWith("#")) {
     return (
-      <a href={href} className={cls} title={title}>
+      <a href={href} className={cls} {...a11y}>
         {inner}
       </a>
     );
   }
   if (href) {
     return (
-      <Link href={href} className={cls} title={title}>
+      <Link href={href} className={cls} {...a11y}>
         {inner}
       </Link>
     );
   }
   return (
-    <button type="button" onClick={onClick} disabled={disabled} className={cls} title={title}>
+    <button type="button" onClick={onClick} disabled={disabled} className={cls} {...a11y}>
       {inner}
     </button>
   );

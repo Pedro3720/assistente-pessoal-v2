@@ -6,6 +6,7 @@ import { DownloadCloud, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { importFromGoogle } from "@/lib/actions/calendar";
 import { HERO_GLASS } from "@/components/immersive";
+import { cn } from "@/lib/utils";
 
 export function GoogleImportButton({ year, month }: { year: number; month: number }) {
   const router = useRouter();
@@ -28,10 +29,12 @@ export function GoogleImportButton({ year, month }: { year: number; month: numbe
     <button
       onClick={run}
       disabled={loading}
-      className={HERO_GLASS}
+      aria-label="Importar do Google"
+      title="Importar do Google"
+      className={cn(HERO_GLASS, "w-10 justify-center px-0 sm:w-auto sm:px-4")}
     >
       {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <DownloadCloud className="h-4 w-4" />}
-      Importar do Google
+      <span className="hidden sm:inline">Importar do Google</span>
     </button>
   );
 }
