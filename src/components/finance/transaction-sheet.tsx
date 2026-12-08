@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { Check, Trash2, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { GlassSheet, SheetFooter, GLASS_FIELD, useConfirm, useSheetClose } from "@/components/immersive";
+import { DateField } from "@/components/ui/date-field";
+import { GlassCheckbox } from "@/components/ui/glass-checkbox";
 import {
   updateTransaction, deleteTransaction, deleteTransferGroup, deleteTransactionGroup, renameInstallmentGroup,
 } from "@/lib/actions/finance";
@@ -181,7 +183,7 @@ function Body({ tx, all, categories, banks, cards }: { tx: Transaction; all: Tra
       </p>
       <div className="grid grid-cols-2 gap-3">
         <label className="block space-y-1.5"><span className={LABEL}>Valor</span><MoneyInput value={amount} onChange={setAmount} /></label>
-        <label className="block space-y-1.5"><span className={LABEL}>Data</span><input type="date" className={GLASS_FIELD} value={date} onChange={(e) => setDate(e.target.value)} /></label>
+        <div className="space-y-1.5"><span className={LABEL}>Data</span><DateField value={date} onChange={setDate} aria-label="Data" /></div>
       </div>
       <label className="block space-y-1.5"><span className={LABEL}>Descrição</span><input className={GLASS_FIELD} value={description} onChange={(e) => setDescription(e.target.value)} /></label>
       {!tx.is_card_payment && (
@@ -193,7 +195,7 @@ function Body({ tx, all, categories, banks, cards }: { tx: Transaction; all: Tra
       {canRule && (
         <div className="space-y-2 rounded-2xl bg-white/8 p-3">
           <label className="flex items-center gap-2 text-sm text-white/85">
-            <input type="checkbox" checked={ruleOn} onChange={(e) => setRuleOn(e.target.checked)} className="h-4 w-4 accent-white" />
+            <GlassCheckbox checked={ruleOn} onChange={setRuleOn} />
             Sempre usar esta categoria quando a descrição tiver:
           </label>
           <input className={GLASS_FIELD} value={pattern} onChange={(e) => setPattern(e.target.value)} disabled={!ruleOn} aria-label="Texto da regra" />

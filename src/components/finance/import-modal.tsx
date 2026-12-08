@@ -8,6 +8,7 @@ import { bulkCreateTransactions } from "@/lib/actions/finance";
 import { formatBRL } from "@/lib/money";
 import { SelectMenu } from "@/components/ui/select-menu";
 import { GlassSheet, SheetFooter, useSheetClose } from "@/components/immersive";
+import { GlassCheckbox } from "@/components/ui/glass-checkbox";
 import { cardLabel } from "@/lib/finance/card-label";
 import { CategorySelect } from "./category-select";
 import type { BankWithBalance, CardWithInvoice, Category, TxType } from "@/types/finance";
@@ -299,12 +300,10 @@ export function ImportModal({
                 <thead>
                   <tr className="border-b border-white/10">
                     <th className="w-10 py-3 pl-2 text-left">
-                      <input
-                        type="checkbox"
+                      <GlassCheckbox
                         aria-label="Selecionar todas"
                         checked={rows.every((r) => !r.skip)}
-                        onChange={(e) => setRows((prev) => prev.map((r) => ({ ...r, skip: !e.target.checked })))}
-                        className="h-4 w-4 accent-white"
+                        onChange={(c) => setRows((prev) => prev.map((r) => ({ ...r, skip: !c })))}
                       />
                     </th>
                     <th className="px-3 py-3 text-left text-xs font-medium text-white/60">Data</th>
@@ -318,12 +317,10 @@ export function ImportModal({
                   {rows.map((row) => (
                     <tr key={row.id} className={`transition-colors hover:bg-white/5 ${row.skip ? "opacity-35" : ""}`}>
                       <td className="py-2.5 pl-2">
-                        <input
-                          type="checkbox"
+                        <GlassCheckbox
                           aria-label="Importar esta linha"
                           checked={!row.skip}
-                          onChange={(e) => update(row.id, { skip: !e.target.checked })}
-                          className="h-4 w-4 accent-white"
+                          onChange={(c) => update(row.id, { skip: !c })}
                         />
                       </td>
                       <td className="whitespace-nowrap px-3 py-2.5 text-xs text-white/60">

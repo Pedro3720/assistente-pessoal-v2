@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 import { toast } from "sonner";
 import { GlassSheet, SheetFooter, PillTabs, GLASS_FIELD, useSheetClose } from "@/components/immersive";
+import { DateField } from "@/components/ui/date-field";
 import { SelectMenu } from "@/components/ui/select-menu";
 import { createTransaction, createInstallmentPurchase, createTransfer } from "@/lib/actions/finance";
 import { cycleWindow } from "@/lib/finance/billing-cycle";
@@ -123,10 +124,10 @@ function Form({ banks, cards, categories, defaultDate }: { banks: BankWithBalanc
           <span className={LABEL}>{tipo === "card" && nParcelas > 1 ? "Valor total" : "Valor"}</span>
           <MoneyInput value={amount} onChange={setAmount} />
         </label>
-        <label className="block space-y-1.5">
+        <div className="space-y-1.5">
           <span className={LABEL}>Data</span>
-          <input type="date" className={GLASS_FIELD} value={date} onChange={(e) => setDate(e.target.value)} />
-        </label>
+          <DateField value={date} onChange={setDate} aria-label="Data" />
+        </div>
       </div>
 
       {tipo === "transfer" ? (

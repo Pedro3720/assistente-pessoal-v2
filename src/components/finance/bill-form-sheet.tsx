@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { Check, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { GlassSheet, SheetFooter, PillTabs, GLASS_FIELD, useConfirm, useSheetClose } from "@/components/immersive";
+import { DateField } from "@/components/ui/date-field";
+import { GlassCheckbox } from "@/components/ui/glass-checkbox";
 import { SelectMenu } from "@/components/ui/select-menu";
 import { createBill, updateBill, deleteBill } from "@/lib/actions/bills";
 import { parseBRL } from "@/lib/money";
@@ -126,7 +128,7 @@ function Form({ bill, draft, defaultDate, categories, banks, cards }: { bill?: B
       <label className="block space-y-1.5"><span className={LABEL}>Descrição</span><input className={GLASS_FIELD} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ex.: aluguel" autoFocus /></label>
       <div className="grid grid-cols-2 gap-3">
         <label className="block space-y-1.5"><span className={LABEL}>Valor</span><MoneyInput value={amount} onChange={setAmount} /></label>
-        <label className="block space-y-1.5"><span className={LABEL}>{repeat === "once" ? "Vencimento" : "Primeiro vencimento"}</span><input type="date" className={GLASS_FIELD} value={dueDate} onChange={(e) => setDueDate(e.target.value)} /></label>
+        <div className="space-y-1.5"><span className={LABEL}>{repeat === "once" ? "Vencimento" : "Primeiro vencimento"}</span><DateField value={dueDate} onChange={setDueDate} aria-label="Vencimento" /></div>
       </div>
       <div className="space-y-1.5">
         <span className={LABEL}>Repete</span>
@@ -141,7 +143,7 @@ function Form({ bill, draft, defaultDate, categories, banks, cards }: { bill?: B
       <div className="space-y-1.5"><span className={LABEL}>{type === "expense" ? "Paga com" : "Entra em"}</span><SelectMenu value={payWith} options={payOptions} onChange={setPayWith} /></div>
       {bill && repeat !== "once" && (
         <label className="flex items-center gap-2 text-sm text-white/85">
-          <input type="checkbox" checked={!active} onChange={(e) => setActive(!e.target.checked)} className="h-4 w-4 accent-white" />
+          <GlassCheckbox checked={!active} onChange={(c) => setActive(!c)} />
           Pausada (não aparece nos próximos meses)
         </label>
       )}

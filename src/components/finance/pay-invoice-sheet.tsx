@@ -4,7 +4,8 @@ import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 import { toast } from "sonner";
-import { GlassSheet, SheetFooter, GLASS_FIELD, useSheetClose } from "@/components/immersive";
+import { GlassSheet, SheetFooter, useSheetClose } from "@/components/immersive";
+import { DateField } from "@/components/ui/date-field";
 import { SelectMenu } from "@/components/ui/select-menu";
 import { createTransaction } from "@/lib/actions/finance";
 import { todayISO } from "@/lib/dates";
@@ -70,7 +71,7 @@ function Form({ card, banks, defaultAmount }: { card: CardWithInvoice; banks: Ba
     <form id="pay-invoice" onSubmit={submit} className="space-y-4" aria-busy={saving}>
       <div className="grid grid-cols-2 gap-3">
         <label className="block space-y-1.5"><span className={LABEL}>Valor</span><MoneyInput value={amount} onChange={setAmount} /></label>
-        <label className="block space-y-1.5"><span className={LABEL}>Data</span><input type="date" className={GLASS_FIELD} value={date} onChange={(e) => setDate(e.target.value)} /></label>
+        <div className="space-y-1.5"><span className={LABEL}>Data</span><DateField value={date} onChange={setDate} aria-label="Data" /></div>
       </div>
       <div className="space-y-1.5">
         <span className={LABEL}>Pagar com</span>
