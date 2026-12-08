@@ -12,7 +12,7 @@ import { formatBRL } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { Category, Transaction } from "@/types/finance";
 
-/** "DD/MM" a partir de um "YYYY-MM-DD", igual ao helper local de card-detail.tsx. */
+/** "DD/MM" a partir de um "YYYY-MM-DD". */
 function ddmm(iso: string): string {
   const [, m, d] = iso.split("-");
   return `${d}/${m}`;

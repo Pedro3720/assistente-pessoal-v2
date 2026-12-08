@@ -138,7 +138,7 @@ export type FinanceData = Awaited<ReturnType<typeof getFinanceData>>;
  * Pagamentos de fatura de cartão numa janela ampla o bastante para cobrir o
  * ciclo, que pode começar no mês anterior ao vencimento quando o cartão fecha
  * depois do dia de vencimento. Sem essa folga, uma fatura já paga apareceria
- * como fechada (ver invoiceStatus em components/finance/card-detail.tsx).
+ * como fechada (ver invoiceStatus em lib/finance/invoice-status.ts).
  */
 export async function getCardPayments(year: number, month: number): Promise<Transaction[]> {
   const supabase = await createClient();
