@@ -36,6 +36,18 @@ export async function reviewTransaction(
     .eq("id", rowId);
   if (error) throw new Error(error.message);
 
+  // Parcela importada: as parcelas futuras da mesma compra ficam com a mesma categoria.
+  const { data: own } = await supabase.from("transactions").select("purchase_group").eq("id", rowId).single();
+  const group = (own?.purchase_group as string | null) ?? null;
+  if (group) {
+    const { error: groupErr } = await supabase
+      .from("transactions")
+      .update({ category_id: catId })
+      .eq("purchase_group", group)
+      .neq("id", rowId);
+    if (groupErr) throw new Error(groupErr.message);
+  }
+
   let applied = 0;
   if (rulePattern !== null && catId !== null) {
     const pattern = normalizeText(rulePatternInput.parse(rulePattern));

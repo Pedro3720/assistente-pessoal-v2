@@ -1,0 +1,178 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { randomUUID } from "node:crypto";
+import { requireUser } from "@/lib/auth/session";
+import { enforceRate } from "@/lib/ratelimit";
+import { importRangeInput, importStatementInput } from "@/lib/validation/finance";
+import { buildHistory, type HistoryEntry } from "@/lib/finance/categorize";
+import { installmentDates, type ExistingTx } from "@/lib/finance/import-plan";
+import { autoLinkBills } from "@/lib/finance/bill-link";
+import { addDaysISO, todayISO } from "@/lib/dates";
+
+function revalidate() {
+  revalidatePath("/financas");
+  revalidatePath("/");
+}
+
+export type ImportContext = {
+  rules: { pattern: string; category_id: number }[];
+  history: Record<string, HistoryEntry[]>;
+};
+
+/**
+ * Regras do usuário e histórico de categorias por loja (lançamentos revisados dos últimos 12 meses),
+ * para a tela de importação sugerir a categoria.
+ */
+export async function loadImportContext(): Promise<ImportContext> {
+  const { supabase } = await requireUser();
+  const from = addDaysISO(todayISO(), -365);
+  const [rulesRes, txRes] = await Promise.all([
+    supabase.from("category_rules").select("pattern,category_id"),
+    supabase
+      .from("transactions")
+      .select("description,type,category_id,occurred_on")
+      .not("category_id", "is", null)
+      .eq("reviewed", true)
+      .eq("is_transfer", false)
+      .gte("occurred_on", from)
+      .order("occurred_on", { ascending: false })
+      .limit(5000),
+  ]);
+  if (rulesRes.error) throw new Error(rulesRes.error.message);
+  if (txRes.error) throw new Error(txRes.error.message);
+  return {
+    rules: (rulesRes.data ?? []) as ImportContext["rules"],
+    history: buildHistory((txRes.data ?? []) as Parameters<typeof buildHistory>[0]),
+  };
+}
+
+/** Lançamentos já gravados no destino e no período, para marcar "Já existe" na revisão. */
+export async function findImportDuplicates(raw: unknown): Promise<ExistingTx[]> {
+  const { bankId, cardId, from, to } = importRangeInput.parse(raw);
+  if ((bankId === null) === (cardId === null)) throw new Error("Escolha a conta ou o cartão de destino.");
+  const { supabase } = await requireUser();
+  let q = supabase
+    .from("transactions")
+    .select("id,amount,type,occurred_on,is_transfer,installments,installment_no")
+    .gte("occurred_on", from)
+    .lte("occurred_on", to)
+    .limit(2000);
+  q = cardId !== null ? q.eq("card_id", cardId).eq("is_card_payment", false) : q.eq("bank_id", bankId as number);
+  const { data, error } = await q;
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((r) => ({
+    id: r.id as number,
+    amount: Number(r.amount),
+    type: r.type as ExistingTx["type"],
+    occurred_on: r.occurred_on as string,
+    is_transfer: Boolean(r.is_transfer),
+    installments: Number(r.installments) || 1,
+    installment_no: Number(r.installment_no) || 1,
+  }));
+}
+
+export type ImportResult = { imported: number; pending: number; transfers: number; installmentsCreated: number };
+
+/**
+ * Grava as linhas marcadas na revisão, num insert só (ou entra tudo, ou nada):
+ *  • normal: um lançamento, revisado conforme a certeza da categoria;
+ *  • installment: a parcela lida e as seguintes até a última, cada uma no fechamento da sua fatura;
+ *    só a parcela lida carrega o "para revisar";
+ *  • transfer: par de transferência entre a conta do extrato e a outra conta;
+ *  • card_payment: pagamento de fatura saindo da conta, sempre para revisar.
+ * O que vem de arquivo grava `source = 'ofx'` (a restrição do banco só aceita manual, ofx e pluggy).
+ */
+export async function importStatement(raw: unknown): Promise<ImportResult> {
+  const { bankId, cardId, dueDate, rows } = importStatementInput.parse(raw);
+  if ((bankId === null) === (cardId === null)) throw new Error("Escolha a conta ou o cartão de destino.");
+  const { supabase, userId } = await requireUser();
+  await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");
+
+  const { data: bankRows, error: bankErr } = await supabase.from("banks").select("id,name");
+  if (bankErr) throw new Error(bankErr.message);
+  const bankName = (id: number) => ((bankRows ?? []).find((b) => b.id === id)?.name as string | undefined) ?? "outra conta";
+
+  let card: { closing_day: number | null; due_day: number | null } | null = null;
+  if (cardId !== null) {
+    const { data, error } = await supabase.from("credit_cards").select("closing_day,due_day").eq("id", cardId).single();
+    if (error || !data) throw new Error("Cartão não encontrado.");
+    card = data as { closing_day: number | null; due_day: number | null };
+  }
+
+  const blank = {
+    category_id: null as number | null,
+    bank_id: bankId,
+    card_id: cardId,
+    is_card_payment: false,
+    is_transfer: false,
+    transfer_group: null as string | null,
+    purchase_group: null as string | null,
+    installments: 1,
+    installment_no: 1,
+    reviewed: true,
+    source: "ofx" as const,
+    user_id: userId,
+  };
+  const inserts: Record<string, unknown>[] = [];
+  const result: ImportResult = { imported: 0, pending: 0, transfers: 0, installmentsCreated: 0 };
+
+  for (const r of rows) {
+    if (r.kind === "normal") {
+      inserts.push({ ...blank, description: r.description, amount: r.amount, type: r.type, category_id: r.categoryId, occurred_on: r.date, reviewed: r.reviewed });
+      result.imported += 1;
+      if (!r.reviewed) result.pending += 1;
+    } else if (r.kind === "installment") {
+      if (!card || !dueDate) throw new Error("Parcelas só entram pela fatura do cartão, com vencimento.");
+      if (r.no > r.total) throw new Error("Parcela inválida.");
+      const dates = installmentDates(card, dueDate, r.no, r.total);
+      const group = randomUUID();
+      dates.forEach((date, i) => {
+        const j = r.no + i;
+        inserts.push({
+          ...blank,
+          description: `${r.description} (${j}/${r.total})`,
+          amount: r.amount,
+          type: "expense",
+          category_id: r.categoryId,
+          occurred_on: date,
+          purchase_group: group,
+          installments: r.total,
+          installment_no: j,
+          reviewed: i === 0 ? r.reviewed : true,
+        });
+      });
+      result.imported += 1;
+      if (!r.reviewed) result.pending += 1;
+      result.installmentsCreated += dates.length - 1;
+    } else if (r.kind === "transfer") {
+      if (bankId === null) throw new Error("Transferência só entra pelo extrato de uma conta.");
+      if (r.otherBankId === bankId) throw new Error("A transferência precisa ir para outra conta.");
+      const from = r.direction === "out" ? bankId : r.otherBankId;
+      const to = r.direction === "out" ? r.otherBankId : bankId;
+      const t = {
+        ...blank,
+        card_id: null,
+        description: `Transferência: ${bankName(from)} para ${bankName(to)}`,
+        amount: r.amount,
+        occurred_on: r.date,
+        is_transfer: true,
+        transfer_group: randomUUID(),
+      };
+      inserts.push({ ...t, type: "expense", bank_id: from }, { ...t, type: "income", bank_id: to });
+      result.imported += 1;
+      result.transfers += 1;
+    } else {
+      if (bankId === null) throw new Error("Pagamento de fatura só entra pelo extrato de uma conta.");
+      inserts.push({ ...blank, description: r.description, amount: r.amount, type: "expense", card_id: r.cardId, is_card_payment: true, occurred_on: r.date, reviewed: false });
+      result.imported += 1;
+      result.pending += 1;
+    }
+  }
+
+  const { data, error } = await supabase.from("transactions").insert(inserts).select("id");
+  if (error) throw new Error(error.message);
+  await autoLinkBills(supabase, userId, (data ?? []).map((x) => x.id as number));
+  revalidate();
+  return result;
+}
