@@ -37,7 +37,6 @@ export function TimeField({
   const wrapRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const [text, setText] = useState(value);
-  const [edited, setEdited] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [navigated, setNavigated] = useState(false);
@@ -48,7 +47,6 @@ export function TimeField({
   if (prev !== value) {
     setPrev(value);
     setText(value);
-    setEdited(false);
     setNavigated(false);
   }
 
@@ -59,11 +57,9 @@ export function TimeField({
       setText(v);
       if (v !== value) onChange(v);
     }
-    setEdited(false);
   }
   function choose(slot: string) {
     setText(slot);
-    setEdited(false);
     if (slot !== value) onChange(slot);
     setOpen(false);
   }
@@ -101,7 +97,6 @@ export function TimeField({
       const next = (active + (e.key === "ArrowDown" ? 1 : -1) + SLOTS.length) % SLOTS.length;
       setActive(next);
       setNavigated(true);
-      setEdited(false);
       scrollToIndex(next, false);
       return;
     }
@@ -140,7 +135,6 @@ export function TimeField({
         onClick={openList}
         onChange={(e) => {
           setText(e.target.value);
-          setEdited(true);
           setNavigated(false);
         }}
         onBlur={commit}
