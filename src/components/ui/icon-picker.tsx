@@ -1,6 +1,5 @@
 "use client";
 
-import { cn } from "@/lib/utils";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown } from "lucide-react";
@@ -112,7 +111,7 @@ export function IconPicker({
             aria-label="Escolher ícone"
             data-portal-root
             style={{ top: pos.top, left: pos.left, width: pos.width }}
-            className={cn("imm-glass-strong fixed z-[120] rounded-2xl border border-white/15 p-2 text-white shadow-2xl", "bg-[rgb(12_16_26/0.97)]")}
+            className={"fixed z-[120] rounded-2xl border border-white/15 bg-[rgb(12_16_26/0.97)] p-2 text-white shadow-2xl backdrop-blur-xl"}
           >
             {withBanks && (
               <div className="mb-2 flex gap-1 rounded-lg bg-white/10 p-0.5">
