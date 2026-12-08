@@ -1,6 +1,7 @@
 "use client";
 
-import { Input } from "@/components/ui/input";
+import { GLASS_FIELD } from "@/components/immersive";
+import { cn } from "@/lib/utils";
 
 /** Centavos (inteiro) → "1.234,56". */
 function formatCentavos(cents: number): string {
@@ -37,12 +38,12 @@ export function MoneyInput({
 
   return (
     <div className="relative">
-      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-white/60">
         R$
       </span>
-      <Input
+      <input
         inputMode="numeric"
-        className="num pl-9"
+        className={cn(GLASS_FIELD, "num pl-9")}
         value={value}
         autoFocus={autoFocus}
         placeholder={placeholder}

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { PageHero, HeroAction, HERO_GLASS, GlassSheet } from "@/components/immersive";
 import { ensureDefaultCategories } from "@/lib/actions/finance";
 import { ImportModal } from "./import-modal";
+import { TransactionFormSheet } from "./transaction-form-sheet";
 import type { BankWithBalance, CardWithInvoice, Category, CategoryRule } from "@/types/finance";
 
 export function FinanceHeader({
@@ -16,6 +17,7 @@ export function FinanceHeader({
   cards,
   categories,
   rules,
+  defaultDate,
 }: {
   monthLabel: string;
   offset: number;
@@ -23,6 +25,7 @@ export function FinanceHeader({
   cards: CardWithInvoice[];
   categories: Category[];
   rules: CategoryRule[];
+  defaultDate: string;
 }) {
   const router = useRouter();
   const params = useSearchParams();
@@ -46,13 +49,7 @@ export function FinanceHeader({
     if (categories.length === 0) ensureDefaultCategories().then(() => router.refresh()).catch(() => {});
   }, [categories.length, router]);
 
-  // até as Tasks 6 e 9: Novo lançamento e Categorias e regras ainda não têm janela
-  useEffect(() => {
-    if (newOpen) {
-      toast.info("Disponível na próxima etapa");
-      setNewOpen(false);
-    }
-  }, [newOpen]);
+  // até a Task 9: Categorias e regras ainda não tem janela
   useEffect(() => {
     if (catsOpen) {
       toast.info("Disponível na próxima etapa");
@@ -130,7 +127,8 @@ export function FinanceHeader({
       )}
 
       {importOpen && <ImportModal banks={banks} cards={cards} categories={categories} onClose={() => setImportOpen(false)} />}
-      {/* newOpen: TransactionFormSheet (Task 6). catsOpen: CategoriesRulesSheet (Task 9). rules: usado pela Task 9. */}
+      {newOpen && <TransactionFormSheet banks={banks} cards={cards} categories={categories} defaultDate={defaultDate} onClose={() => setNewOpen(false)} />}
+      {/* catsOpen: CategoriesRulesSheet (Task 9). rules: usado pela Task 9. */}
     </>
   );
 }

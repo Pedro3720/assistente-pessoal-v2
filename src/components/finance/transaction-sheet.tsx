@@ -1,0 +1,185 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Check, Trash2, Pencil } from "lucide-react";
+import { toast } from "sonner";
+import { GlassSheet, SheetFooter, GLASS_FIELD, useConfirm, useSheetClose } from "@/components/immersive";
+import {
+  updateTransaction, deleteTransaction, deleteTransferGroup, deleteTransactionGroup, renameInstallmentGroup,
+} from "@/lib/actions/finance";
+import { reviewTransaction } from "@/lib/actions/review";
+import { suggestPattern } from "@/lib/finance/rules";
+import { formatBRL, parseBRL } from "@/lib/money";
+import { formatDateBR } from "@/lib/dates";
+import { MoneyInput } from "./money-input";
+import { CategorySelect } from "./category-select";
+import type { BankWithBalance, CardWithInvoice, Category, Transaction } from "@/types/finance";
+
+const LABEL = "text-sm font-medium text-white/85";
+const SOURCE: Record<Transaction["source"], string> = { manual: "Lançado à mão", ofx: "Importado de extrato", pluggy: "Chegou pelo Open Finance" };
+
+/** Janela de um lançamento: ver, editar, revisar (com regra) e excluir. */
+export function TransactionSheet({
+  tx,
+  all,
+  categories,
+  banks,
+  cards,
+  onClose,
+}: {
+  tx: Transaction;
+  /** lançamentos do mês, para achar a outra perna da transferência */
+  all: Transaction[];
+  categories: Category[];
+  banks: BankWithBalance[];
+  cards: CardWithInvoice[];
+  onClose: () => void;
+}) {
+  const pending = !tx.reviewed;
+  const footerLabel = pending ? "Salvar e marcar revisado" : "Salvar";
+  return (
+    <GlassSheet
+      title={tx.is_transfer ? "Transferência" : tx.is_card_payment ? "Pagamento de fatura" : "Lançamento"}
+      onClose={onClose}
+      footer={<Footer tx={tx} label={footerLabel} />}
+    >
+      <Body tx={tx} all={all} categories={categories} banks={banks} cards={cards} />
+    </GlassSheet>
+  );
+}
+
+function Footer({ tx, label }: { tx: Transaction; label: string }) {
+  const router = useRouter();
+  const confirm = useConfirm();
+  const close = useSheetClose();
+  async function remove() {
+    const group = tx.transfer_group ?? tx.purchase_group;
+    const msg = tx.transfer_group
+      ? "Excluir a transferência (os dois lançamentos)?"
+      : tx.purchase_group
+        ? "Excluir a compra parcelada inteira (todas as parcelas)?"
+        : `Excluir "${tx.description}"?`;
+    if (!(await confirm({ title: "Excluir lançamento", message: msg, confirmLabel: "Excluir", tone: "danger" }))) return;
+    try {
+      if (tx.transfer_group) await deleteTransferGroup(tx.transfer_group);
+      else if (tx.purchase_group && group) await deleteTransactionGroup(group);
+      else await deleteTransaction(tx.id);
+      toast.success("Lançamento excluído.");
+      router.refresh();
+      close();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Erro ao excluir");
+    }
+  }
+  if (tx.is_transfer) return <SheetFooter danger={{ label: "Excluir", icon: Trash2, onClick: remove }} primary={{ label: "Fechar", onClick: close }} />;
+  return (
+    <SheetFooter
+      danger={{ label: "Excluir", icon: Trash2, onClick: remove }}
+      secondary={{ label: "Cancelar" }}
+      primary={{ label, icon: Check, type: "submit", form: "tx-edit" }}
+    />
+  );
+}
+
+function Body({ tx, all, categories, banks, cards }: { tx: Transaction; all: Transaction[]; categories: Category[]; banks: BankWithBalance[]; cards: CardWithInvoice[] }) {
+  const router = useRouter();
+  const close = useSheetClose();
+  const [description, setDescription] = useState(tx.description);
+  const [amount, setAmount] = useState(String(tx.amount).replace(".", ","));
+  const [date, setDate] = useState(tx.occurred_on);
+  const [categoryId, setCategoryId] = useState<number | null>(tx.category_id);
+  const [ruleOn, setRuleOn] = useState(false);
+  const [pattern, setPattern] = useState(suggestPattern(tx.description));
+  const [saving, setSaving] = useState(false);
+
+  const bank = banks.find((b) => b.id === tx.bank_id);
+  const card = cards.find((c) => c.id === tx.card_id);
+  const pending = !tx.reviewed;
+  const canRule = pending && !tx.is_card_payment && categoryId !== null;
+
+  if (tx.is_transfer) {
+    const other = all.find((t) => t.transfer_group === tx.transfer_group && t.id !== tx.id);
+    const from = banks.find((b) => b.id === (tx.type === "expense" ? tx.bank_id : other?.bank_id));
+    const to = banks.find((b) => b.id === (tx.type === "expense" ? other?.bank_id : tx.bank_id));
+    return (
+      <div className="space-y-2 text-sm text-white/75">
+        <p className="font-display text-3xl font-bold tabular-nums text-white">{formatBRL(Number(tx.amount))}</p>
+        <p>{tx.description}</p>
+        <p>De <b className="text-white">{from?.name ?? "?"}</b> para <b className="text-white">{to?.name ?? "?"}</b>, em {formatDateBR(tx.occurred_on)}.</p>
+        <p className="text-xs text-white/55">Para mudar uma transferência, exclua e lance de novo.</p>
+      </div>
+    );
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const value = parseBRL(amount);
+    if (!description.trim() || !value || value <= 0) return toast.error("Preencha a descrição e um valor válido.");
+    setSaving(true);
+    try {
+      await updateTransaction(tx.id, {
+        description: description.trim(), amount: value, type: tx.type, category_id: categoryId,
+        bank_id: tx.bank_id, card_id: tx.card_id, is_card_payment: tx.is_card_payment, occurred_on: date,
+      });
+      if (pending) {
+        const { applied } = await reviewTransaction(tx.id, categoryId, canRule && ruleOn ? pattern : null);
+        toast.success(applied > 0 ? `Revisado. A regra também categorizou ${applied} outro(s).` : "Revisado.");
+      } else toast.success("Lançamento salvo.");
+      router.refresh();
+      close();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erro ao salvar");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function rename() {
+    if (!tx.purchase_group) return;
+    const novo = window.prompt("Novo nome da compra (todas as parcelas):", description.replace(/\s*\(\d+\/\d+\)\s*$/, ""));
+    if (!novo?.trim()) return;
+    try {
+      await renameInstallmentGroup(tx.purchase_group, novo.trim());
+      router.refresh();
+      close();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Erro ao renomear");
+    }
+  }
+
+  return (
+    <form id="tx-edit" onSubmit={submit} className="space-y-4" aria-busy={saving}>
+      <p className="text-xs text-white/60">
+        {SOURCE[tx.source]}
+        {bank ? ` · ${bank.name}` : card ? ` · ${card.name}` : ""}
+        {tx.installments > 1 ? ` · parcela ${tx.installment_no}/${tx.installments}` : ""}
+      </p>
+      <div className="grid grid-cols-2 gap-3">
+        <label className="block space-y-1.5"><span className={LABEL}>Valor</span><MoneyInput value={amount} onChange={setAmount} /></label>
+        <label className="block space-y-1.5"><span className={LABEL}>Data</span><input type="date" className={GLASS_FIELD} value={date} onChange={(e) => setDate(e.target.value)} /></label>
+      </div>
+      <label className="block space-y-1.5"><span className={LABEL}>Descrição</span><input className={GLASS_FIELD} value={description} onChange={(e) => setDescription(e.target.value)} /></label>
+      {!tx.is_card_payment && (
+        <div className="space-y-1.5">
+          <span className={LABEL}>Categoria</span>
+          <CategorySelect value={categoryId} categories={categories} kind={tx.type} onChange={setCategoryId} />
+        </div>
+      )}
+      {canRule && (
+        <div className="space-y-2 rounded-2xl bg-white/8 p-3">
+          <label className="flex items-center gap-2 text-sm text-white/85">
+            <input type="checkbox" checked={ruleOn} onChange={(e) => setRuleOn(e.target.checked)} className="h-4 w-4 accent-white" />
+            Sempre usar esta categoria quando a descrição tiver:
+          </label>
+          <input className={GLASS_FIELD} value={pattern} onChange={(e) => setPattern(e.target.value)} disabled={!ruleOn} aria-label="Texto da regra" />
+        </div>
+      )}
+      {tx.purchase_group && (
+        <button type="button" onClick={rename} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-white/75 hover:bg-white/10 hover:text-white">
+          <Pencil className="h-3.5 w-3.5" /> Renomear a compra parcelada
+        </button>
+      )}
+    </form>
+  );
+}

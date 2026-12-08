@@ -74,7 +74,7 @@ export function CategorySelect({
           }}
           autoFocus
           placeholder="Nome da categoria"
-          className="min-w-0 flex-1 rounded-lg border border-border bg-muted px-2 py-1.5 text-xs"
+          className="min-w-0 flex-1 rounded-lg border border-white/15 bg-white/10 px-2 py-1.5 text-xs text-white placeholder:text-white/50 outline-none focus:border-white/40"
         />
       </div>
       <div className="flex gap-1.5">
@@ -82,14 +82,14 @@ export function CategorySelect({
           type="button"
           onClick={salvar}
           disabled={saving || !form.name.trim()}
-          className="flex-1 rounded-lg bg-primary py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50"
+          className="flex-1 rounded-lg bg-white/20 py-1.5 text-xs font-semibold text-white hover:bg-white/30 disabled:opacity-50"
         >
           {saving ? "Salvando..." : "Salvar"}
         </button>
         <button
           type="button"
           onClick={() => setForm(null)}
-          className="rounded-lg border border-border px-2 py-1.5 text-xs text-muted-foreground hover:bg-accent"
+          className="rounded-lg border border-white/15 px-2 py-1.5 text-xs text-white/70 hover:bg-white/10"
         >
           Cancelar
         </button>
@@ -103,7 +103,7 @@ export function CategorySelect({
       options={options}
       disabled={disabled}
       placeholder="Sem categoria"
-      className="w-44"
+      className="w-full"
       onChange={(v) => onChange(v === "" ? null : Number(v))}
       onEditOption={(o) => {
         const c = categories.find((x) => String(x.id) === o.value);
@@ -116,7 +116,7 @@ export function CategorySelect({
           <button
             type="button"
             onClick={() => setForm({ id: null, name: "", icon: "tag" })}
-            className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs font-medium text-primary hover:bg-accent"
+            className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs font-medium text-white/80 hover:bg-white/10"
           >
             <Plus className="h-3.5 w-3.5" /> Nova categoria
           </button>

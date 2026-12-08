@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getFinanceData, getCardPayments } from "@/lib/data/finance";
+import { getFinanceData, getCardPayments, getBankStatement } from "@/lib/data/finance";
 import { getPendingReview, getCategoryRules } from "@/lib/data/review";
 import { currentYearMonth, shiftMonth, monthLabel, todayISO } from "@/lib/dates";
 import { invoiceStatus } from "@/lib/finance/invoice-status";
@@ -8,6 +8,7 @@ import { GlassCard, GlassError } from "@/components/immersive";
 import { FinanceHeader } from "@/components/finance/finance-header";
 import { FinanceTabs, type Aba } from "@/components/finance/finance-tabs";
 import { SummaryView } from "@/components/finance/summary-view";
+import { TransactionsView } from "@/components/finance/transactions-view";
 
 const ABAS: readonly Aba[] = ["resumo", "lancamentos", "contas", "proximos"];
 /** Endereços antigos (Onda 19 a 24) continuam funcionando. */
@@ -39,6 +40,7 @@ export default async function FinancasPage({
   const { year, month } = shiftMonth(cy, cm, offset);
   const today = todayISO();
   const label = monthLabel(year, month);
+  const defaultDate = offset === 0 ? today : `${year}-${String(month).padStart(2, "0")}-01`;
 
   let data: Awaited<ReturnType<typeof getFinanceData>>;
   let now: Awaited<ReturnType<typeof getFinanceData>>;
@@ -74,6 +76,23 @@ export default async function FinancasPage({
         monthLabel={label}
       />
     );
+  } else if (aba === "lancamentos") {
+    const conta = sp.conta && /^[bc]\d+$/.test(sp.conta) ? sp.conta : null;
+    const statement = conta?.startsWith("b")
+      ? await getBankStatement(Number(conta.slice(1)), year, month).catch(() => null)
+      : null;
+    body = (
+      <TransactionsView
+        transactions={data.monthTransactions}
+        pending={pending}
+        categories={data.categories}
+        banks={data.banks}
+        cards={data.cards}
+        statement={statement}
+        conta={conta}
+        offset={offset}
+      />
+    );
   } else {
     body = <GlassCard body="padded"><p className="text-sm text-white/70">Em construção.</p></GlassCard>;
   }
@@ -87,6 +106,7 @@ export default async function FinancasPage({
         cards={data.cards}
         categories={data.categories}
         rules={rules}
+        defaultDate={defaultDate}
       />
       <FinanceTabs aba={aba} offset={offset} pending={pending.length} />
       {body}
