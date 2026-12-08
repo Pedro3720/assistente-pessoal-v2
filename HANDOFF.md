@@ -127,7 +127,7 @@
 - **Onda 23 (07/12/2026): COMPLETA na `main` (merge fast-forward até `d7dc382` em 07/12/2026, build ok), enviada ao GitHub em 07/12/2026.**
   Calendário, Tarefas, Senhas, Sugestões, Perfil e telas de entrada no padrão imersivo do Dashboard (ver 3.27). Sem
   migração. Revisão final feita e corrigida (`12615ed`). Branch apagado.
-- **Onda 24 (07/12/2026): no branch `onda24-janelas-imersivas`, sem merge e sem push.** Janelas de Tarefas, Calendário, Senhas, Sugestões e gavetas Criar/Mais no padrão imersivo, com `GlassSheet` e `useConfirm` no lugar de `confirm()` (ver 3.28). Sem migração.
+- **Onda 24 (07/12/2026): no branch `onda24-janelas-imersivas`, sem merge e sem push.** Janelas de Tarefas, Calendário, Senhas, painel Fundo e gavetas Criar/Mais no padrão imersivo, com `GlassSheet`; `useConfirm` no lugar de `confirm()` (inclusive em Sugestões) (ver 3.28). Sem migração.
 
 ## 3. Histórico do que já foi entregue
 ### 3.1 Base + Melhorias v2/v3 (specs/planos `2026-07-02-melhorias-v2*` e `2026-07-03-melhorias-v3*`)
@@ -1198,6 +1198,7 @@ visível ao usuário.
 - **`confirm()` do navegador trocado por `useConfirm`** nas telas tocadas. Confirmação nova nunca usa `confirm()`.
 - **Conferido no navegador (PC e 375px):** Fundo, Nova tarefa, detalhes da tarefa, Categorias com confirmação por cima (Cancelar e Esc no celular), Novo evento, detalhe e eventos do dia, Nova senha, confirmações de excluir (só canceladas, nada apagado) e gavetas Criar e Mais.
 - **Revisão final (correções):** Cancelar do rodapé fecha com animação (`useSheetClose()` no `GlassSheet`, `secondary.onClick` opcional no `SheetFooter`); rodapé aceita `icon`; `ConfirmProvider` fica por fora do `AppearanceProvider`.
+- **Gaveta do celular que não reabria (corrigido):** o `onAnimationEnd` do vaul só dispara quando o próprio vaul fecha (arrastar, Esc, toque fora). Fechando pelo estado (X, Cancelar, item Fundo da gaveta Mais) o pai nunca sabia, e a janela ou gaveta não abria de novo até recarregar. O hook `useDrawerClose` (`src/hooks/use-drawer-close.ts`) avisa o pai ao fim da saída (500 ms); usado no `GlassSheet` do celular e nas gavetas Criar e Mais (o bug do X dessas gavetas já existia na `main`). Conferido em 375px: Fundo, Mais para Fundo, Criar e Nova tarefa com Cancelar, todos reabrem.
 - **Pendências da onda 24:** foco preso/devolvido no `GlassSheet` e no `ConfirmDialog` (no celular o Enter não confirma, toque e Esc funcionam).
 - **Pendências da onda 24:** fechar só quando o mousedown começa no fundo (hoje arrastar de dentro para fora fecha, igual ao modal antigo).
 - **Pendências da onda 24:** `ConfirmDialog` sem trava de rolagem no celular.

@@ -8,6 +8,7 @@ import { Drawer } from "vaul";
 import { fade, fadeScale } from "@/lib/motion";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { useIsMobile } from "@/hooks/use-is-mobile";
+import { useDrawerClose } from "@/hooks/use-drawer-close";
 import { cn } from "@/lib/utils";
 import { HERO_GLASS, HERO_SOLID } from "./hero-action";
 import { isConfirmOpen } from "./confirm-dialog";
@@ -124,8 +125,9 @@ function guardConfirm(e: Event) {
 
 function MobileSheet({ title, onClose, children, footer, backdrop = "default" }: Props) {
   const [open, setOpen] = useState(true);
+  const close = useDrawerClose(setOpen, onClose);
   return (
-    <SheetCloseContext.Provider value={() => setOpen(false)}>
+    <SheetCloseContext.Provider value={close}>
     <Drawer.Root
       open={open}
       onOpenChange={setOpen}
@@ -147,7 +149,7 @@ function MobileSheet({ title, onClose, children, footer, backdrop = "default" }:
           <div className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-white/30" />
           <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-3">
             <Drawer.Title className="min-w-0 break-words font-display text-lg font-bold tracking-tight text-white">{title}</Drawer.Title>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Fechar" className={CLOSE}>
+            <button type="button" onClick={close} aria-label="Fechar" className={CLOSE}>
               <X className="h-4 w-4" />
             </button>
           </div>

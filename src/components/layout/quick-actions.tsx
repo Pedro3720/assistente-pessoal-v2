@@ -5,6 +5,7 @@ import { useTransitionRouter } from "next-view-transitions";
 import { Wallet, ListChecks, Calendar, X } from "lucide-react";
 import { Drawer } from "vaul";
 import { Pressable } from "@/components/effects/pressable";
+import { useDrawerClose } from "@/hooks/use-drawer-close";
 
 const ACTIONS = [
   { label: "Nova transação", href: "/financas?new=1", icon: Wallet },
@@ -23,6 +24,7 @@ export function QuickActions({ onClose }: { onClose: () => void }) {
   // nasce fechada e abre no mount, garantindo a animação de entrada
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(true), []);
+  const close = useDrawerClose(setOpen, onClose);
 
   return (
     <Drawer.Root
@@ -43,7 +45,7 @@ export function QuickActions({ onClose }: { onClose: () => void }) {
           <div className="mb-2 flex items-center justify-between">
             <Drawer.Title className="font-display text-lg font-bold tracking-tight">Criar</Drawer.Title>
             <button
-              onClick={() => setOpen(false)}
+              onClick={close}
               aria-label="Fechar"
               className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-white/10 text-white/80 hover:bg-white/20 hover:text-white"
             >

@@ -6,6 +6,7 @@ import { ListChecks, Shield, Lightbulb, Cog, User, LogOut, X, ImageIcon } from "
 import { Drawer } from "vaul";
 import { logout } from "@/lib/actions/auth";
 import { useAppearance } from "@/components/appearance/appearance-provider";
+import { useDrawerClose } from "@/hooks/use-drawer-close";
 
 type Item = { label: string; href: string; icon: ElementType };
 
@@ -20,6 +21,7 @@ export function MoreSheet({ isAdmin, onClose }: { isAdmin: boolean; onClose: () 
   // nasce fechada e abre no mount, garantindo a animação de entrada
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(true), []);
+  const close = useDrawerClose(setOpen, onClose);
 
   const items: Item[] = [
     { label: "Tarefas", href: "/tarefas", icon: ListChecks },
@@ -48,7 +50,7 @@ export function MoreSheet({ isAdmin, onClose }: { isAdmin: boolean; onClose: () 
           <div className="mb-2 flex items-center justify-between">
             <Drawer.Title className="font-display text-lg font-bold tracking-tight">Mais</Drawer.Title>
             <button
-              onClick={() => setOpen(false)}
+              onClick={close}
               aria-label="Fechar"
               className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-white/10 text-white/80 hover:bg-white/20 hover:text-white"
             >
@@ -82,7 +84,7 @@ export function MoreSheet({ isAdmin, onClose }: { isAdmin: boolean; onClose: () 
           <button
             type="button"
             onClick={() => {
-              setOpen(false);
+              close();
               openSheet();
             }}
             className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium hover:bg-white/10"
