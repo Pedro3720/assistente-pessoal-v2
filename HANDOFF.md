@@ -1394,12 +1394,11 @@ visível ao usuário.
 - **Supabase:** CLI instalada e ligada; histórico de migrações reparado com `supabase migration repair` (6 registros avulsos do conector viraram "reverted", as 27 locais "applied"). Só a tabela de controle mudou, nenhum dado.
 - **Vercel:** removida a integração Supabase da Vercel (tipo externo, sem recurso gerenciado), que levou 13 variáveis sem uso (`POSTGRES_*`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET`).
 - **Preview sem segredos:** 14 variáveis (Pluggy, Upstash, `CRON_SECRET`, VAPID privada e subject, `ADMIN_EMAIL`, Google, `SUPABASE_SECRET_KEY`, `APP_ENCRYPTION_KEY`) agora valem só em Produção. No Preview ficam só as `NEXT_PUBLIC_*`. Os previews do Dependabot continuam buildando, mas não acessam o banco nem os serviços reais.
+- **Chaves antigas (JWT `anon` e `service_role`) desligadas no Supabase** em 15/12/2026 (Settings, API Keys, Legacy). Nada usava: código, `pg_cron` e 24 h de logs conferidos; o app só usa `sb_publishable` e `sb_secret`. Dá para religar no mesmo lugar.
 - **Região padrão do projeto na Vercel:** `gru1` (antes `iad1`; o `vercel.json` já mandava).
 - **Variáveis que o código lê e não existem na Vercel:** `NEXT_PUBLIC_GOOGLE_LOGIN_ON` (sem ela o botão "Entrar com Google" não aparece em produção) e `APP_URL` (o Pluggy cai na `VERCEL_URL`). Decisão do dono.
 
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
-
-- **Chaves antigas (JWT `anon` e `service_role`) do Supabase ainda ativas:** nada usa (código, `pg_cron` e 24 h de logs conferidos). Desligar em Supabase, Settings, API Keys, Legacy API Keys.
 
 - **Onda 34 (desempenho):** região conferida em produção. Vale o dono sentir no uso do dia a dia (celular e PC). Melhorias que ficaram fora: esqueletos de carregamento, Finanças com menos esperas em fila, menos JS no cliente e ligar o Speed Insights (mudar o banco de região não é preciso).
 
