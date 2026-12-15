@@ -18,10 +18,3 @@ export function donutArcs(shares: number[], opts: { radius: number; width: numbe
     return arc;
   });
 }
-
-/** Quanto das receitas do mês já saiu, em % arredondado. Null sem receita. */
-export function incomeShare(expense: number, income: number): { pct: number; over: boolean } | null {
-  if (!(income > 0)) return null;
-  const pct = Math.round((expense / income) * 100);
-  return { pct, over: pct > 100 };
-}

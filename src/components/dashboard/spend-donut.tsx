@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { Link } from "next-view-transitions";
 import type { CategoryTotal } from "@/lib/finance/category-totals";
-import { donutArcs, incomeShare } from "@/lib/finance/donut";
+import { donutArcs } from "@/lib/finance/donut";
 import { formatBRL } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
@@ -14,11 +14,13 @@ const GAP = 5;
 const C = 2 * Math.PI * R;
 
 const plain = (v: number) => formatBRL(v).replace(/^R\$\s?/, "");
-const short = (s: string) => (s.length > 18 ? `${s.slice(0, 17)}...` : s);
+const short = (s: string) => (s.length > 16 ? `${s.slice(0, 15)}...` : s);
+/** Valor do centro: 22 até 8 caracteres ("5.534,89"), 19 acima, para não encostar no anel. */
+const valueSize = (v: string) => (v.length > 8 ? 19 : 22);
 const isLink = (key: string) => key !== "outros" && key !== "none";
 
-/** Rosca dos maiores gastos do mês (Onda 33): anel fino, legenda em duas linhas e destaque por categoria. */
-export function SpendDonut({ items, total, income }: { items: CategoryTotal[]; total: number; income: number }) {
+/** Rosca dos maiores gastos do mês (Onda 33): anel fino, centro grande, legenda em duas linhas e destaque por categoria. */
+export function SpendDonut({ items, total }: { items: CategoryTotal[]; total: number }) {
   const [active, setActive] = useState<number | null>(null);
   const [drawn, setDrawn] = useState(false);
   // toque: o primeiro destaca, o segundo abre o link (guardado no pointerdown, antes do foco mudar o destaque)
@@ -30,11 +32,9 @@ export function SpendDonut({ items, total, income }: { items: CategoryTotal[]; t
   }, []);
 
   const arcs = donutArcs(items.map((it) => it.share), { radius: R, width: W, gapDeg: GAP });
-  const share = incomeShare(total, income);
   const cur = active === null ? null : items[active];
-  const badge = share ? `${share.pct}% das receitas` : null;
-  const badgeW = badge ? badge.length * 4.4 + 12 : 0;
-  const live = cur ? `${cur.name}: ${plain(cur.total)}, ${Math.round(cur.share * 100)}% do total` : `Saiu ${plain(total)}${badge ? `, ${badge}` : ""}`;
+  const value = plain(cur ? cur.total : total);
+  const live = cur ? `${cur.name}: ${value}, ${Math.round(cur.share * 100)}% do total` : `Saiu ${value}`;
 
   const hoverOn = (k: number) => (e: PointerEvent) => {
     if (e.pointerType === "mouse") setActive(k);
@@ -56,10 +56,10 @@ export function SpendDonut({ items, total, income }: { items: CategoryTotal[]; t
   const toggle = (k: number) => () => setActive((a) => (a === k ? null : k));
 
   return (
-    // a legenda vai ao lado só quando o próprio card tem espaço (no Dashboard ele estreita em telas médias)
+    // a legenda vai ao lado só quando o próprio card tem espaço (340px) (no Dashboard ele estreita em telas médias)
     <div className="@container">
-    <div className="flex flex-col items-center gap-3 @[300px]:flex-row @[300px]:items-start">
-      <svg viewBox="0 0 160 160" className="h-32 w-32 shrink-0 @[300px]:h-28 @[300px]:w-28 @[380px]:h-32 @[380px]:w-32" role="img" aria-label="Maiores gastos do mês">
+    <div className="flex flex-col items-center gap-3 @[340px]:flex-row @[340px]:items-start">
+      <svg viewBox="0 0 160 160" className="h-40 w-40 shrink-0 @[340px]:h-36 @[340px]:w-36 @[380px]:h-40 @[380px]:w-40" role="img" aria-label="Maiores gastos do mês">
         <circle cx="80" cy="80" r={R} fill="none" stroke="rgb(255 255 255 / 0.06)" strokeWidth={W} />
         {arcs.map((arc, k) => (
           <circle
@@ -79,28 +79,13 @@ export function SpendDonut({ items, total, income }: { items: CategoryTotal[]; t
             onClick={toggle(k)}
           />
         ))}
-        {cur ? (
-          <>
-            <text x="80" y="70" textAnchor="middle" fill={cur.color} fontSize="10" fontWeight="600">{short(cur.name)}</text>
-            <text x="80" y="89" textAnchor="middle" fill="#fff" fontSize="16" fontWeight="700" style={{ fontFamily: "var(--font-display)" }}>
-              {plain(cur.total)}
-            </text>
-            <text x="80" y="104" textAnchor="middle" fill="rgb(255 255 255 / 0.55)" fontSize="8.5">{Math.round(cur.share * 100)}% do total</text>
-          </>
-        ) : (
-          <>
-            <text x="80" y={badge ? 72 : 76} textAnchor="middle" fill="rgb(255 255 255 / 0.6)" fontSize="10">Saiu</text>
-            <text x="80" y={badge ? 90 : 94} textAnchor="middle" fill="#fff" fontSize="15" fontWeight="700" style={{ fontFamily: "var(--font-display)" }}>
-              {plain(total)}
-            </text>
-            {badge && share && (
-              <>
-                <rect x={80 - badgeW / 2} y="98" width={badgeW} height="16" rx="8" fill={share.over ? "rgb(251 113 133 / 0.16)" : "rgb(74 222 128 / 0.14)"} />
-                <text x="80" y="109.5" textAnchor="middle" fill={share.over ? "#fda4af" : "#86efac"} fontSize="8.5" fontWeight="600">{badge}</text>
-              </>
-            )}
-          </>
-        )}
+        {/* centro: só o rótulo e o valor, grandes (o % fica na legenda) */}
+        <text x="80" y="72" textAnchor="middle" fill={cur ? cur.color : "rgb(255 255 255 / 0.65)"} fontSize={cur ? 12 : 13} fontWeight={cur ? 600 : 400}>
+          {cur ? short(cur.name) : "Saiu"}
+        </text>
+        <text x="80" y="96" textAnchor="middle" fill="#fff" fontSize={valueSize(value)} fontWeight="700" style={{ fontFamily: "var(--font-display)" }}>
+          {value}
+        </text>
       </svg>
       <span className="sr-only" aria-live="polite">{live}</span>
       <ul className="w-full min-w-0 flex-1 space-y-0.5">

@@ -140,7 +140,7 @@ export default async function Dashboard() {
             {topSpend.length === 0 ? (
               <p className="py-6 text-center text-sm text-white/65">Nenhum gasto neste mês ainda.</p>
             ) : (
-              <SpendDonut items={topSpend} total={expense} income={income} />
+              <SpendDonut items={topSpend} total={expense} />
             )}
           </div>
           <div className="mt-5 space-y-3">

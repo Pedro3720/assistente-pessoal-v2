@@ -1,7 +1,7 @@
 // Rodar: node --import ./scripts/ts-hooks.mjs --test scripts/rosca.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { donutArcs, incomeShare } from "../src/lib/finance/donut.ts";
+import { donutArcs } from "../src/lib/finance/donut.ts";
 
 const opts = { radius: 62, width: 11, gapDeg: 5 };
 const C = 2 * Math.PI * 62;
@@ -24,11 +24,4 @@ test("fatia minúscula fica com o comprimento mínimo e uma fatia só fecha o an
   const arcs = donutArcs([0.995, 0.005], opts);
   assert.equal(arcs[1].length, 0.01);
   assert.deepEqual(donutArcs([1], opts), [{ length: C, startDeg: -90 }]);
-});
-
-test("selo: quanto das receitas já saiu", () => {
-  assert.deepEqual(incomeShare(5534.89, 3291.42), { pct: 168, over: true });
-  assert.deepEqual(incomeShare(1000, 2000), { pct: 50, over: false });
-  assert.deepEqual(incomeShare(1000, 1000), { pct: 100, over: false });
-  assert.equal(incomeShare(1000, 0), null);
 });

@@ -92,3 +92,18 @@ Referências pesquisadas: Budget Tracking Mobile App (Cansaas, Contra), Module B
 
 - Subcategorias de gasto: anotadas no HANDOFF para depois.
 - A lista "Gastos por categoria" do Resumo de Finanças não muda nesta onda.
+
+## Ajuste de 15/12/2026 (centro maior)
+
+Pedido do dono depois de ver no ar: "Saiu" e o valor estavam pequenos demais.
+
+- **Selo removido.** A decisão 3 foi revertida: o "% das receitas" sai do centro e `incomeShare` sai do código. O % de cada categoria continua na legenda.
+- **Centro maior:**
+  - "Saiu" passa a 13px e o valor a 22px.
+  - Valor com mais de 8 caracteres cai para 19px, para não encostar no anel.
+  - No destaque, o centro mostra só o nome (12px, cortado em 16 caracteres) e o valor, sem "% do total".
+- **Anel maior:**
+  - 160px quando a legenda fica embaixo e quando o card tem 380px ou mais;
+  - 144px entre 340 e 380px.
+  - A legenda vai ao lado só a partir de 340px de card (antes 300px). Assim, no celular, o anel fica centralizado e a legenda inteira embaixo.
+
