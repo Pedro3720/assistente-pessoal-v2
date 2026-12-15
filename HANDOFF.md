@@ -1362,6 +1362,14 @@ visível ao usuário.
 - **Sem nada gravado:** campos "Parcela __ de __" na revisão. Preenchidos, criam esta parcela e as seguintes; vazios, gravam só a parcela desta fatura, no fechamento, com " (parcela)" na descrição.
 - Testes `scripts/parcela-antiga.test.mjs` (85 de 85 passam). Conferido no app com leitura inventada (sem importar). Sem migração.
 
+### 3.40 Onda 33: rosca do Dashboard em anel fino (branch `onda33-rosca`)
+- Spec `docs/superpowers/specs/2026-12-15-rosca-anel-fino-design.md`, plano `docs/superpowers/plans/2026-12-15-rosca-anel-fino.md`. Referências: Budget Tracking (Cansaas), Module Bank, Qazyna e FinPay; guias Adobe Spectrum, PatternFly e Nuxt Charts.
+- **Anel fino** (`src/components/dashboard/spend-donut.tsx`, agora Client Component): pontas redondas, respiro de 5° entre as fatias, trilho apagado, desenho de entrada em 700 ms. Geometria e selo em `src/lib/finance/donut.ts` (`donutArcs`, `incomeShare`), testes em `scripts/rosca.test.mjs` (88 de 88).
+- **Centro:** "Saiu" e o total, com o selo "N% das receitas" (vermelho acima de 100%, verde até 100%, some sem receita). O Dashboard passa `income` ao componente.
+- **Legenda em duas linhas** (nome inteiro, "valor · %" embaixo, sem quebrar). Fica ao lado do anel quando o card tem 300px ou mais (container query `@container`), embaixo quando estreita.
+- **Destaque:** mouse ou foco numa linha ou fatia engrossa a fatia, apaga as outras e troca o centro para a categoria. No toque, o primeiro destaca e o segundo abre os lançamentos.
+- Conferido no app (computador, card estreito, 375px com toque simulado). Sem migração.
+
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 
 > **Roteiro combinado com o dono em 2026-12-07 (só começa quando ele mandar seguir):**
