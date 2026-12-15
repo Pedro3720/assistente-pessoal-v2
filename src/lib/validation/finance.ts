@@ -137,6 +137,12 @@ export const importStatementInput = z.object({
   cardCycle: z.object({ closingDay: z.number().int().min(1).max(31), dueDay: z.number().int().min(1).max(31) }).nullable().optional(),
 });
 
+/** Conferência da importação: fatura de um vencimento ou saldo da conta num dia. */
+export const reconcileInput = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("card"), cardId: importId, closingDay: z.number().int().min(1).max(31), dueDay: z.number().int().min(1).max(31), dueDate: importDate }),
+  z.object({ kind: z.literal("bank"), bankId: importId, date: importDate }),
+]);
+
 export const importRangeInput = z.object({
   bankId: importId.nullable(),
   cardId: importId.nullable(),
