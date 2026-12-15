@@ -1354,6 +1354,14 @@ visível ao usuário.
 - **Dados convertidos (15/12/2026, com OK do dono):** o "Pix enviado" de 13/12 passou para o Cartão Inter e o par de transferência "Pix no crédito" foi apagado. Saldo da conta Inter (R$ 15,51), Saiu de dezembro e fatura de janeiro do Cartão Inter ficaram iguais.
 - **Mesclada e enviada** na main em 15/12/2026.
 
+### 3.39 Parcela de compra antiga na fatura (branch `fix-parcela-antiga`)
+- Spec `docs/superpowers/specs/2026-12-15-parcela-antiga-design.md`, plano `docs/superpowers/plans/2026-12-15-parcela-antiga.md`.
+- **Problema:** a fatura aberta do Bradesco lista a parcela de compra antiga com a data da compra original e sem "parcela N/T"; a importação gravava como compra nova e duplicava a parcela já gravada (na data de fechamento).
+- **Regra** (`src/lib/finance/old-installment.ts`): com cartão de ciclo conhecido, linha de gasto comum sem número de parcela e com data antes do período da fatura vira `kind: "old_installment"` (selo "Parcela de compra antiga"). Sem vencimento na leitura, ele é deduzido pelo ciclo (`inferDueDate`, fatura que contém a compra mais recente). Cartão sem ciclo: nada muda.
+- **"Já existe"** (`findOldInstallmentDups`): parcela gravada (`installments > 1`) com a mesma primeira palavra de `merchantKey`, valor até R$ 0,10 de diferença e data até 35 dias do fechamento.
+- **Sem nada gravado:** campos "Parcela __ de __" na revisão. Preenchidos, criam esta parcela e as seguintes; vazios, gravam só a parcela desta fatura, no fechamento, com " (parcela)" na descrição.
+- Testes `scripts/parcela-antiga.test.mjs` (85 de 85 passam). Conferido no app com leitura inventada (sem importar). Sem migração.
+
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 
 > **Roteiro combinado com o dono em 2026-12-07 (só começa quando ele mandar seguir):**
