@@ -25,7 +25,8 @@
 - Stack: Next 16.2.9 (App Router) · React 19 · TS strict · Tailwind v4 · @supabase/ssr + supabase-js · Zod ·
   GSAP + Three.js · lucide-react · sonner · @dnd-kit · sharp (gerar assets) · IBM Plex Mono (números).
 
-## 2. Estado atual (2026-12-08)
+## 2. Estado atual (2026-12-15)
+- **Onda 34 (desempenho: funções em `gru1`, sessão uma vez por requisição, sem refresh repetido) pronta na branch `desempenho`, aguardando o OK do dono para mesclar e enviar**, sem migração, testes 93/93 e build ok (ver 3.41).
 - **Onda 30 (rosca dos maiores gastos no Dashboard) mesclada na `main` e enviada ao GitHub em 08/12/2026**, sem migração, testes 52/52 e build ok (ver 3.35).
 - **Onda 29 (Resumo de Finanças mais visual) mesclada na `main` e enviada ao GitHub em 08/12/2026**, sem migração, testes 49/49 e build ok (ver 3.34).
 - **Onda 28 (importação de extrato e fatura em PDF) e Onda 28b (estorno no cartão) mescladas na `main` e enviadas ao GitHub em 08/12/2026**, sem migração, testes 45/45 e build ok (ver 3.32 e 3.33).
@@ -1370,7 +1371,23 @@ visível ao usuário.
 - **Destaque:** mouse ou foco numa linha ou fatia engrossa a fatia, apaga as outras e troca o centro para a categoria. No toque, o primeiro destaca e o segundo abre os lançamentos.
 - Conferido no app (computador, card estreito, 375px com toque simulado). Sem migração.
 
+### 3.41 Onda 34: desempenho sem mudar o visual (branch `desempenho`, aguardando OK para mesclar)
+- Spec `docs/superpowers/specs/2026-12-15-desempenho-design.md`, plano `docs/superpowers/plans/2026-12-15-desempenho.md`. Relatório com as medições na pasta de notas da sessão (`desempenho-relatorio-2026-12-15.md`).
+- **Causa principal:** as funções da Vercel rodavam em `iad1` (Washington) e o banco fica em `sa-east-1` (São Paulo). Cada ida ao Supabase custava de 340 a 770 ms; de `gru1` custa de 12 a 45 ms. O Dashboard em produção esperava cerca de 2,2 s em fila.
+- **Região:** `vercel.json` com `"regions": ["gru1"]` (Hobby permite uma região).
+- **Middleware:** o matcher deixa de rodar em `sw.js`, `manifest.webmanifest`, `offline.html`, `pdf.worker.min.mjs` e imagens (cada um custava uma conferência de login).
+- **Sessão uma vez por requisição:** `getAuthUser()` em `src/lib/auth/user.ts` (`cache()` do React). `requireUser`, `assertAdmin`, `getProfile` (também em `cache()`), o layout, o Dashboard, o Perfil e o admin usam ele. Layout e Dashboard buscam sessão, perfil e dados em paralelo (`Promise.all`).
+- **Sem refresh repetido:** a Server Action com `revalidatePath` já devolve a tela nova; o `router.refresh()` depois dela montava a página uma segunda vez. Removido de 13 componentes de Finanças e de 11 do resto do app.
+- **Refresh que ficam (de propósito):** `new-password-form` 1, `finance-header` 1, `import-modal` 1, `reset-finance-sheet` 1, `connect-bank` 1, `pluggy-connections` 2, `account-sheet` 1 (depois do `syncPluggyItem`), `google-import-button` 1. Ou são ações sem `revalidatePath`, ou mudam dados de várias telas de uma vez.
+- **Testes de guarda** (`scripts/desempenho.test.mjs`): região `gru1`; o matcher deixa de fora os arquivos do PWA e pega as páginas; `auth.getUser(` só em `lib/auth/user.ts`, no middleware, no `google-identity` e em `app/api/**`; a lista de refresh permitidos acima.
+- **Medido no dev (tempo de servidor, antes e depois):** Tarefas 101 a 152 para 71 a 141 ms; Calendário 290 a 358 para 130 a 210 ms; Finanças 332 a 509 para 244 a 289 ms; Dashboard cerca de 600 para 156 a 165 ms. Cada salvar faz agora uma só ida ao servidor (de 400 a 900 ms no dev, que roda daqui para `sa-east-1`).
+- **Conferido no app:** criar, editar e excluir em Finanças (lançamento e conta a pagar), Tarefas, Calendário, Senhas e Sugestões, e salvar o Perfil. Itens "TESTE desempenho" apagados e o banco conferido sem nenhum.
+- **Achado:** muitas navegações seguidas estouram o limite do Supabase Auth (429 `over_request_rate_limit`) e derrubam a sessão do localhost. Com a sessão por requisição isso fica mais raro, mas testes automáticos devem ter pausa entre cliques.
+- Commits `7935495`, `4afe6d1`, `f2b9e96`, `e54fb50`, `0f39a53`, `cc535ae` (e o merge da `main`). Sem migração.
+
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
+
+- **Onda 34 (desempenho), depois do deploy:** conferir `x-vercel-id` com `gru1::gru1`, o tempo das consultas nos logs do Supabase (esperado abaixo de 50 ms) e as métricas da Vercel. Melhorias que ficaram fora: esqueletos de carregamento, Finanças com menos esperas em fila, menos JS no cliente e ligar o Speed Insights (mudar o banco de região não é preciso).
 
 > **Roteiro combinado com o dono em 2026-12-07 (só começa quando ele mandar seguir):**
 > - **Redesign das demais áreas no padrão do Dashboard da Onda 22** (o dono gostou muito do Dashboard:
@@ -1511,8 +1528,9 @@ visível ao usuário.
 
 ## 5. Regras de ouro / convenções
 - **Arquitetura:** Server Components **leem** (`src/lib/data/*`); Server Actions **mutam** (`src/lib/actions/*`,
-  `"use server"`, Zod em `src/lib/validation/*`, `user_id` via `auth.getUser()`, `revalidatePath`). Tipos em
+  `"use server"`, Zod em `src/lib/validation/*`, `user_id` via `requireUser()`, `revalidatePath`, sem `router.refresh()` depois). Tipos em
   `src/types/*`. **RLS `own_rows`** em toda tabela. Sem `any`. Componentes pequenos, regra de negócio fora do JSX.
+- **Sessão no servidor sempre por `getAuthUser()`** (`src/lib/auth/user.ts`, uma ida ao Supabase por requisição). Não chame `supabase.auth.getUser()` direto em página, layout ou action; o teste `scripts/desempenho.test.mjs` barra.
 - **Service role** (bypassa RLS): só em `lib/supabase/admin.ts` (`server-only`), **sempre** após `assertAdmin()`.
 - **Datas:** fuso SP fixo via `src/lib/dates.ts` (nunca `toISOString().split`). **Dinheiro:** `src/lib/money.ts`
   (`formatBRL`/`parseBRL`). **Cripto:** `src/lib/crypto.ts` (AES-256-GCM, `APP_ENCRYPTION_KEY` — se perder,
