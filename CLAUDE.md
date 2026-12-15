@@ -118,6 +118,10 @@ Ver `HANDOFF.md` seção 5 ("Regras de ouro") para arquitetura (Server Component
 Server Actions mutam, RLS `own_rows`, datas via `src/lib/dates.ts`, dinheiro via
 `src/lib/money.ts`, janelas via `GlassSheet` de `@/components/immersive`, etc.).
 
-- Validação de cada mudança: **`npm run build`** (não há framework de testes) + verificação
-  manual no app. A CLI do Supabase é bloqueada nesta máquina: migrações são rodadas
-  manualmente colando o SQL no Supabase → SQL Editor.
+- Validação de cada mudança: **`npm test`** (testes em `scripts/*.test.mjs`, rodados com
+  `node --test`) + **`npm run build`** + verificação manual no app.
+- **CLI do Supabase funciona nesta máquina** desde 15/12/2026 (logada e com a pasta ligada ao
+  projeto; comandos remotos levam `--remote`). Migração nova: criar o arquivo em
+  `supabase/migrations/`, conferir com `supabase migration list --remote` e rodar
+  `supabase db push --remote` **só com o OK do dono**. Colar o SQL no Supabase → SQL Editor
+  continua valendo como alternativa. A **Vercel CLI** também está logada (pasta principal).
