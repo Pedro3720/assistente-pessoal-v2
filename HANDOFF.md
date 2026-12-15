@@ -1351,7 +1351,8 @@ visível ao usuário.
 - **Conferência** (`src/lib/finance/reconcile.ts`, ação `loadReconcile`): aviso no alto do bloco comparando o total da fatura (ou o saldo mais recente) do print com o que o Zênite terá depois de importar (gravado + linhas marcadas). Verde quando bate, amarelo com a diferença. Substitui o aviso antigo "a soma lida não bate".
 - **Vídeo:** `/importar-prints` aceita `.mp4`/`.mov` na pasta e tira quadros com o ffmpeg (2 por segundo, sem repetidos). Só no computador.
 - **Testes:** `scripts/onda32-rules.test.mjs` e `scripts/reconcile.test.mjs`; 80/80. Conferido no app com leitura de teste e com a leitura real (saldo confere em 13/12), sem importar. Sem migração.
-- **Falta:** converter o Pix no crédito de 13/12 já gravado (Pix enviado passa para o Cartão Inter, par de transferência apagado), com o OK do dono, e o OK para mesclar.
+- **Dados convertidos (15/12/2026, com OK do dono):** o "Pix enviado" de 13/12 passou para o Cartão Inter e o par de transferência "Pix no crédito" foi apagado. Saldo da conta Inter (R$ 15,51), Saiu de dezembro e fatura de janeiro do Cartão Inter ficaram iguais.
+- **Falta:** o OK para mesclar.
 
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 
