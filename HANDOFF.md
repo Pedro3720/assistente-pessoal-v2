@@ -26,7 +26,7 @@
   GSAP + Three.js · lucide-react · sonner · @dnd-kit · sharp (gerar assets) · IBM Plex Mono (números).
 
 ## 2. Estado atual (2026-12-15)
-- **Onda 34 (desempenho: funções em `gru1`, sessão uma vez por requisição, sem refresh repetido) pronta na branch `desempenho`, aguardando o OK do dono para mesclar e enviar**, sem migração, testes 93/93 e build ok (ver 3.41).
+- **Onda 34 (desempenho: funções em `gru1`, sessão uma vez por requisição, sem refresh repetido) mesclada na `main` e enviada ao GitHub em 15/12/2026**, sem migração, testes 93/93 e build ok (ver 3.41).
 - **Onda 30 (rosca dos maiores gastos no Dashboard) mesclada na `main` e enviada ao GitHub em 08/12/2026**, sem migração, testes 52/52 e build ok (ver 3.35).
 - **Onda 29 (Resumo de Finanças mais visual) mesclada na `main` e enviada ao GitHub em 08/12/2026**, sem migração, testes 49/49 e build ok (ver 3.34).
 - **Onda 28 (importação de extrato e fatura em PDF) e Onda 28b (estorno no cartão) mescladas na `main` e enviadas ao GitHub em 08/12/2026**, sem migração, testes 45/45 e build ok (ver 3.32 e 3.33).
@@ -1371,7 +1371,7 @@ visível ao usuário.
 - **Destaque:** mouse ou foco numa linha ou fatia engrossa a fatia, apaga as outras e troca o centro para a categoria. No toque, o primeiro destaca e o segundo abre os lançamentos.
 - Conferido no app (computador, card estreito, 375px com toque simulado). Sem migração.
 
-### 3.41 Onda 34: desempenho sem mudar o visual (branch `desempenho`, aguardando OK para mesclar)
+### 3.41 Onda 34: desempenho sem mudar o visual (branch `desempenho`, mesclada na main em 15/12/2026)
 - Spec `docs/superpowers/specs/2026-12-15-desempenho-design.md`, plano `docs/superpowers/plans/2026-12-15-desempenho.md`. Relatório com as medições na pasta de notas da sessão (`desempenho-relatorio-2026-12-15.md`).
 - **Causa principal:** as funções da Vercel rodavam em `iad1` (Washington) e o banco fica em `sa-east-1` (São Paulo). Cada ida ao Supabase custava de 340 a 770 ms; de `gru1` custa de 12 a 45 ms. O Dashboard em produção esperava cerca de 2,2 s em fila.
 - **Região:** `vercel.json` com `"regions": ["gru1"]` (Hobby permite uma região).
@@ -1384,10 +1384,11 @@ visível ao usuário.
 - **Conferido no app:** criar, editar e excluir em Finanças (lançamento e conta a pagar), Tarefas, Calendário, Senhas e Sugestões, e salvar o Perfil. Itens "TESTE desempenho" apagados e o banco conferido sem nenhum.
 - **Achado:** muitas navegações seguidas estouram o limite do Supabase Auth (429 `over_request_rate_limit`) e derrubam a sessão do localhost. Com a sessão por requisição isso fica mais raro, mas testes automáticos devem ter pausa entre cliques.
 - Commits `7935495`, `4afe6d1`, `f2b9e96`, `e54fb50`, `0f39a53`, `cc535ae` (e o merge da `main`). Sem migração.
+- **Conferido em produção (15/12/2026, depois do deploy):** `x-vercel-id` `gru1::gru1` nas páginas; nos logs do Supabase as chamadas do servidor (inclusive o cron de lembretes) passaram de `IAD` com 450 a 800 ms para `GRU` com 15 a 38 ms.
 
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 
-- **Onda 34 (desempenho), depois do deploy:** conferir `x-vercel-id` com `gru1::gru1`, o tempo das consultas nos logs do Supabase (esperado abaixo de 50 ms) e as métricas da Vercel. Melhorias que ficaram fora: esqueletos de carregamento, Finanças com menos esperas em fila, menos JS no cliente e ligar o Speed Insights (mudar o banco de região não é preciso).
+- **Onda 34 (desempenho):** região conferida em produção. Vale o dono sentir no uso do dia a dia (celular e PC). Melhorias que ficaram fora: esqueletos de carregamento, Finanças com menos esperas em fila, menos JS no cliente e ligar o Speed Insights (mudar o banco de região não é preciso).
 
 > **Roteiro combinado com o dono em 2026-12-07 (só começa quando ele mandar seguir):**
 > - **Redesign das demais áreas no padrão do Dashboard da Onda 22** (o dono gostou muito do Dashboard:
