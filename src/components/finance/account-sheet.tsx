@@ -47,7 +47,6 @@ function AccountFooter({ bank, onEdit }: { bank: BankWithBalance; onEdit: () => 
     try {
       await deleteBank(bank.id);
       toast.success("Conta excluída.");
-      router.refresh();
       close();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao excluir");
@@ -123,7 +122,6 @@ function BankForm({ bank }: { bank?: BankWithBalance }) {
       if (bank) await updateBank(bank.id, input);
       else await createBank(input);
       toast.success("Conta salva.");
-      router.refresh();
       close();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao salvar");

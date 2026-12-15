@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { useRouter } from "next/navigation";
 import { Plus, Pencil, Trash2, Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { GlassSheet, PillTabs, ListRow, GLASS_FIELD, GlassEmpty, useConfirm } from "@/components/immersive";
@@ -16,7 +15,6 @@ type Editing = { id: number | null; name: string; icon: string } | null;
 
 /** Categorias (despesa e receita) e regras de categoria, numa janela só. */
 export function CategoriesRulesSheet({ categories, rules, onClose }: { categories: Category[]; rules: CategoryRule[]; onClose: () => void }) {
-  const router = useRouter();
   const confirm = useConfirm();
   const [tab, setTab] = useState<Tab>("expense");
   const [editing, setEditing] = useState<Editing>(null);
@@ -36,7 +34,6 @@ export function CategoriesRulesSheet({ categories, rules, onClose }: { categorie
       if (editing.id) await updateCategory(editing.id, input);
       else await createCategory(input);
       setEditing(null);
-      router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao salvar");
     } finally {
@@ -49,7 +46,6 @@ export function CategoriesRulesSheet({ categories, rules, onClose }: { categorie
     if (!(await confirm({ title: "Excluir categoria", message: `Excluir "${c.name}"? Os lançamentos dela ficam sem categoria e as regras dela somem.`, confirmLabel: "Excluir", tone: "danger" }))) return;
     try {
       await deleteCategory(c.id);
-      router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao excluir");
     }
@@ -59,7 +55,6 @@ export function CategoriesRulesSheet({ categories, rules, onClose }: { categorie
     if (!(await confirm({ title: "Excluir regra", message: `Excluir a regra "${r.pattern}"? Os lançamentos já categorizados não mudam.`, confirmLabel: "Excluir", tone: "danger" }))) return;
     try {
       await deleteCategoryRule(r.id);
-      router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao excluir");
     }

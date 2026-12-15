@@ -123,7 +123,6 @@ export function TransactionsView({
     try {
       await markReviewed(ids);
       toast.success(ids.length > 1 ? `${ids.length} lançamentos revisados.` : "Revisado.");
-      router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao revisar");
     }

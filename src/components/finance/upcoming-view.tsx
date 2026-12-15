@@ -74,7 +74,6 @@ export function UpcomingView({
     if (!(await confirm({ title: "Desfazer", message: `Voltar "${o.description}" para em aberto? O lançamento ligado continua existindo.`, confirmLabel: "Desfazer" }))) return;
     try {
       await unpayBill(o.bill_id, o.date);
-      router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao desfazer");
     }
@@ -91,7 +90,6 @@ export function UpcomingView({
         due_date: `${year}-${mm}-${String(Math.min(c.billing_day, last)).padStart(2, "0")}`, active: true,
       });
       toast.success(`"${c.name}" virou conta mensal.`);
-      router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao adicionar");
     } finally {

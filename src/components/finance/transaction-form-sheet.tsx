@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 import { toast } from "sonner";
 import { GlassSheet, SheetFooter, PillTabs, GLASS_FIELD, useSheetClose } from "@/components/immersive";
@@ -53,7 +52,6 @@ export function TransactionFormSheet({
 }
 
 function Form({ banks, cards, categories, defaultDate }: { banks: BankWithBalance[]; cards: CardWithInvoice[]; categories: Category[]; defaultDate: string }) {
-  const router = useRouter();
   const close = useSheetClose();
   const [tipo, setTipo] = useState<Tipo>("expense");
   const [description, setDescription] = useState("");
@@ -95,7 +93,6 @@ function Form({ banks, cards, categories, defaultDate }: { banks: BankWithBalanc
         await createTransaction({ description: description.trim(), amount: value, type: tipo, category_id: categoryId, bank_id: bankId ? Number(bankId) : null, card_id: null, is_card_payment: false, occurred_on: date });
       }
       toast.success("Lançamento salvo.");
-      router.refresh();
       close();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao salvar");

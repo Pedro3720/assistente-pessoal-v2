@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { useRouter } from "next/navigation";
 import { Check, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { GlassSheet, SheetFooter, PillTabs, GLASS_FIELD, useConfirm, useSheetClose } from "@/components/immersive";
@@ -45,7 +44,6 @@ export function BillFormSheet({
 }
 
 function Footer({ bill }: { bill?: Bill }) {
-  const router = useRouter();
   const confirm = useConfirm();
   const close = useSheetClose();
   async function remove() {
@@ -54,7 +52,6 @@ function Footer({ bill }: { bill?: Bill }) {
     try {
       await deleteBill(bill.id);
       toast.success("Conta excluída.");
-      router.refresh();
       close();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao excluir");
@@ -70,7 +67,6 @@ function Footer({ bill }: { bill?: Bill }) {
 }
 
 function Form({ bill, draft, defaultDate, categories, banks, cards }: { bill?: Bill; draft?: BillDraft; defaultDate: string; categories: Category[]; banks: BankWithBalance[]; cards: CardWithInvoice[] }) {
-  const router = useRouter();
   const close = useSheetClose();
   const src = bill ?? draft ?? {};
   const [type, setType] = useState<TxType>(src.type ?? "expense");
@@ -101,7 +97,6 @@ function Form({ bill, draft, defaultDate, categories, banks, cards }: { bill?: B
       if (bill) await updateBill(bill.id, input);
       else await createBill(input);
       toast.success("Conta salva.");
-      router.refresh();
       close();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao salvar");

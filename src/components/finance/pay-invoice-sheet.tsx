@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 import { toast } from "sonner";
 import { GlassSheet, SheetFooter, useSheetClose } from "@/components/immersive";
@@ -35,7 +34,6 @@ export function PayInvoiceSheet({
 }
 
 function Form({ card, banks, defaultAmount }: { card: CardWithInvoice; banks: BankWithBalance[]; defaultAmount: number }) {
-  const router = useRouter();
   const close = useSheetClose();
   const [amount, setAmount] = useState(defaultAmount > 0 ? toMoneyInput(defaultAmount) : "");
   const [bankId, setBankId] = useState(String(card.bank_id ?? banks[0]?.id ?? ""));
@@ -57,7 +55,6 @@ function Form({ card, banks, defaultAmount }: { card: CardWithInvoice; banks: Ba
         bank_id: Number(bankId), card_id: card.id, is_card_payment: true, occurred_on: date,
       });
       toast.success("Fatura paga.");
-      router.refresh();
       close();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao pagar");

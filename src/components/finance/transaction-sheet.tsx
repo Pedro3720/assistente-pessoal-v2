@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { useRouter } from "next/navigation";
 import { Check, Trash2, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { GlassSheet, SheetFooter, GLASS_FIELD, useConfirm, useSheetClose } from "@/components/immersive";
@@ -55,7 +54,6 @@ export function TransactionSheet({
 }
 
 function Footer({ tx, label }: { tx: Transaction; label: string }) {
-  const router = useRouter();
   const confirm = useConfirm();
   const close = useSheetClose();
   async function remove() {
@@ -71,7 +69,6 @@ function Footer({ tx, label }: { tx: Transaction; label: string }) {
       else if (tx.purchase_group && group) await deleteTransactionGroup(group);
       else await deleteTransaction(tx.id);
       toast.success("Lançamento excluído.");
-      router.refresh();
       close();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao excluir");
@@ -81,7 +78,6 @@ function Footer({ tx, label }: { tx: Transaction; label: string }) {
     try {
       await markReviewed([tx.id]);
       toast.success("Revisado.");
-      router.refresh();
       close();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao revisar");
@@ -105,7 +101,6 @@ function Footer({ tx, label }: { tx: Transaction; label: string }) {
 }
 
 function Body({ tx, all, categories, banks, cards }: { tx: Transaction; all: Transaction[]; categories: Category[]; banks: BankWithBalance[]; cards: CardWithInvoice[] }) {
-  const router = useRouter();
   const close = useSheetClose();
   const [description, setDescription] = useState(tx.description);
   const [amount, setAmount] = useState(toMoneyInput(Number(tx.amount)));
@@ -157,7 +152,6 @@ function Body({ tx, all, categories, banks, cards }: { tx: Transaction; all: Tra
         const { applied } = await reviewTransaction(tx.id, categoryId, canRule && ruleOn ? pattern : null);
         toast.success(applied > 0 ? `Revisado. A regra também categorizou ${applied} outro(s).` : "Revisado.");
       } else toast.success("Lançamento salvo.");
-      router.refresh();
       close();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao salvar");
@@ -172,7 +166,6 @@ function Body({ tx, all, categories, banks, cards }: { tx: Transaction; all: Tra
     if (!newName.trim()) return toast.error("Digite o novo nome.");
     try {
       await renameInstallmentGroup(tx.purchase_group, newName.trim());
-      router.refresh();
       close();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao renomear");

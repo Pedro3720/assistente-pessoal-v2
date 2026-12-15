@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { useRouter } from "next/navigation";
 import { Check, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { GlassSheet, SheetFooter, useSheetClose } from "@/components/immersive";
@@ -33,7 +32,6 @@ function Body({
   cands: Transaction[] | null;
   setCands: (c: Transaction[]) => void;
 }) {
-  const router = useRouter();
   const close = useSheetClose();
   const [choice, setChoice] = useState<Choice>({ kind: "create" });
   const [saving, setSaving] = useState(false);
@@ -59,7 +57,6 @@ function Body({
       const mode: PayMode = choice.kind === "link" ? { kind: "link", transactionId: choice.id } : choice;
       await payBill(occ.bill_id, occ.date, mode);
       toast.success(occ.type === "income" ? "Marcado como recebido." : "Marcado como pago.");
-      router.refresh();
       close();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao salvar");

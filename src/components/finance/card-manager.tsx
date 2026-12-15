@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 import { toast } from "sonner";
 import { parseBRL } from "@/lib/money";
@@ -55,7 +54,6 @@ export function CardForm({
 }
 
 function Form({ banks, card }: { banks: BankWithBalance[]; card?: CardWithInvoice }) {
-  const router = useRouter();
   const close = useSheetClose();
   const [saving, setSaving] = useState(false);
   const busy = useRef(false);
@@ -94,7 +92,6 @@ function Form({ banks, card }: { banks: BankWithBalance[]; card?: CardWithInvoic
       if (card) await updateCard(card.id, input);
       else await createCard(input);
       toast.success("Cartão salvo.");
-      router.refresh();
       close();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao salvar cartão");

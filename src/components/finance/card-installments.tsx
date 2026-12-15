@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { renameInstallmentGroup } from "@/lib/actions/finance";
 import { ROW, GLASS_FIELD } from "@/components/immersive";
@@ -19,7 +18,6 @@ import type { InstallmentGroup } from "@/lib/finance/installments";
  * `purchase_group` via `buildInstallmentGroups`.
  */
 export function CardInstallments({ groups }: { groups: InstallmentGroup[] }) {
-  const router = useRouter();
   const [editingGroup, setEditingGroup] = useState<string | null>(null);
   const [titulo, setTitulo] = useState("");
   const [savingGroup, setSavingGroup] = useState<string | null>(null);
@@ -41,7 +39,6 @@ export function CardInstallments({ groups }: { groups: InstallmentGroup[] }) {
     setSavingGroup(g.purchaseGroup);
     try {
       await renameInstallmentGroup(g.purchaseGroup, novoTitulo);
-      router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao renomear parcelamento");
     } finally {

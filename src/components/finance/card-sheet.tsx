@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { Pencil, Trash2, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { GlassSheet, SheetFooter, HERO_SOLID, useConfirm, useSheetClose } from "@/components/immersive";
@@ -71,7 +70,6 @@ export function CardSheet({
 }
 
 function Footer({ card, onEdit }: { card: CardWithInvoice; onEdit: () => void }) {
-  const router = useRouter();
   const confirm = useConfirm();
   const close = useSheetClose();
   async function remove() {
@@ -79,7 +77,6 @@ function Footer({ card, onEdit }: { card: CardWithInvoice; onEdit: () => void })
     try {
       await deleteCard(card.id);
       toast.success("Cartão excluído.");
-      router.refresh();
       close();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao excluir");

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { createCategory, updateCategory } from "@/lib/actions/finance";
@@ -31,7 +30,6 @@ export function CategorySelect({
   disabled?: boolean;
   onChange: (id: number | null) => void;
 }) {
-  const router = useRouter();
   const [form, setForm] = useState<{ id: number | null; name: string; icon: string } | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -54,7 +52,6 @@ export function CategorySelect({
         toast.success("Categoria atualizada");
       }
       setForm(null);
-      router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao salvar categoria");
     } finally {

@@ -48,3 +48,31 @@ test("auth.getUser() no servidor só passa pelo helper getAuthUser", () => {
     .filter((f) => /auth\.getUser\(/.test(read(f)));
   assert.deepEqual(achados, []);
 });
+
+// Onde router.refresh() continua: fluxos raros que não dá para conferir sem mexer em
+// dado real ou serviço externo (ver tabela do plano). O número é a quantidade por arquivo.
+const REFRESH_PERMITIDO = {
+  "src/components/auth/new-password-form.tsx": 1, // troca de sessão + router.push("/")
+  "src/components/finance/finance-header.tsx": 1, // categorias iniciais (usuário novo)
+  "src/components/finance/import-modal.tsx": 1, // Importar
+  "src/components/finance/reset-finance-sheet.tsx": 1, // Zerar Finanças
+  "src/components/finance/connect-bank.tsx": 1, // Pluggy
+  "src/components/finance/pluggy-connections.tsx": 2, // Pluggy: desconectar e sincronizar
+  "src/components/finance/account-sheet.tsx": 1, // Pluggy: sincronizar
+  "src/components/calendar/google-import-button.tsx": 1, // Google Agenda
+};
+
+function refreshCount(prefix) {
+  const out = {};
+  for (const f of walk("src").filter((f) => f.startsWith(prefix))) {
+    const n = (read(f).match(/router\.refresh\(\)/g) ?? []).length;
+    if (n) out[f] = n;
+  }
+  return out;
+}
+const permitidoEm = (prefix) =>
+  Object.fromEntries(Object.entries(REFRESH_PERMITIDO).filter(([f]) => f.startsWith(prefix)));
+
+test("Finanças: sem router.refresh() depois de ação que já revalida", () => {
+  assert.deepEqual(refreshCount("src/components/finance/"), permitidoEm("src/components/finance/"));
+});

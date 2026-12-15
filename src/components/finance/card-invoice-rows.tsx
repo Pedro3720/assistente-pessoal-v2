@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { updateTransactionCategory } from "@/lib/actions/finance";
 import { BrandAvatar } from "@/components/ui/brand-avatar";
@@ -36,7 +35,6 @@ export function CardInvoiceRows({
   categories: Category[];
   janela: { start: string; end: string } | null;
 }) {
-  const router = useRouter();
   const [editingId, setEditingId] = useState<number | null>(null);
   const [savingId, setSavingId] = useState<number | null>(null);
   // categoria otimista por transação: mostra o valor novo assim que o
@@ -56,7 +54,6 @@ export function CardInvoiceRows({
     setSavingId(t.id);
     try {
       await updateTransactionCategory(t.id, novoId);
-      router.refresh();
     } catch (e) {
       setOverrides((o) => ({ ...o, [t.id]: anterior }));
       toast.error(e instanceof Error ? e.message : "Erro ao salvar categoria");
