@@ -103,7 +103,6 @@ export function TasksView({ tasks, categories }: { tasks: Task[]; categories: Ta
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao atualizar");
       setOrder(tasks); // reverte
-      router.refresh();
     }
   }
 
@@ -116,7 +115,6 @@ export function TasksView({ tasks, categories }: { tasks: Task[]; categories: Ta
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao excluir");
       setOrder(snapshot); // reverte
-      router.refresh();
     }
   }
 
@@ -130,7 +128,6 @@ export function TasksView({ tasks, categories }: { tasks: Task[]; categories: Ta
     setOrder(next); // otimista
     try {
       await reorderTasks(next.map((t) => t.id));
-      router.refresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao reordenar");
       setOrder(tasks); // reverte

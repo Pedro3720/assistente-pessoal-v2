@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   Plus, Globe, Eye, EyeOff, Copy, Edit3, Trash2, ExternalLink, KeyRound, User,
   Fingerprint, ShieldCheck,
@@ -25,7 +24,6 @@ import {
 import type { PasswordItem } from "@/types/password";
 
 export function PasswordsView({ passwords }: { passwords: PasswordItem[] }) {
-  const router = useRouter();
   const confirm = useConfirm();
   const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
@@ -122,7 +120,6 @@ export function PasswordsView({ passwords }: { passwords: PasswordItem[] }) {
     if (!(await confirm({ title: "Excluir esta senha?" }))) return;
     try {
       await deletePassword(id);
-      router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao excluir");
     }

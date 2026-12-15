@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Plus, Trash2, Check, RotateCcw, Paperclip, X, Lightbulb } from "lucide-react";
 import { toast } from "sonner";
@@ -19,7 +18,6 @@ function imagesOf(s: Suggestion): string[] {
 }
 
 export function SuggestionsView({ suggestions }: { suggestions: Suggestion[] }) {
-  const router = useRouter();
   const confirm = useConfirm();
   const [saving, setSaving] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
@@ -67,7 +65,6 @@ export function SuggestionsView({ suggestions }: { suggestions: Suggestion[] }) 
       toast.success("Sugestão registrada");
       form.reset();
       clearFiles();
-      router.refresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao registrar");
     } finally {
@@ -78,7 +75,6 @@ export function SuggestionsView({ suggestions }: { suggestions: Suggestion[] }) 
   async function toggle(s: Suggestion) {
     try {
       await setSuggestionStatus(s.id, s.status === "feito" ? "aberto" : "feito");
-      router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro");
     }
@@ -88,7 +84,6 @@ export function SuggestionsView({ suggestions }: { suggestions: Suggestion[] }) 
     if (!(await confirm({ title: "Excluir esta sugestão?" }))) return;
     try {
       await deleteSuggestion(id);
-      router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro");
     }

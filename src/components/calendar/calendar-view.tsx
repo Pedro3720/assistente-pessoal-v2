@@ -114,7 +114,6 @@ export function CalendarView({
       await deleteEvent(id);
       setViewing(null);
       setDayPopup(null);
-      router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao excluir");
     }

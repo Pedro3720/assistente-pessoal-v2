@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { GLASS_FIELD, HERO_SOLID } from "@/components/immersive";
@@ -10,7 +9,6 @@ import { updateProfile } from "@/lib/actions/profile";
 import type { Profile } from "@/types/profile";
 
 export function ProfileForm({ profile }: { profile: Profile | null }) {
-  const router = useRouter();
   const [saving, setSaving] = useState(false);
 
   async function action(formData: FormData) {
@@ -18,7 +16,6 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
     try {
       await updateProfile(formData);
       toast.success("Perfil atualizado");
-      router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao salvar");
     } finally {

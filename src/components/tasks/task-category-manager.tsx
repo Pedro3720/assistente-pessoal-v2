@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Plus, Trash2, Check, Pencil, X } from "lucide-react";
 import { toast } from "sonner";
 import { GlassSheet, GLASS_FIELD, HERO_SOLID, useConfirm } from "@/components/immersive";
@@ -35,7 +34,6 @@ export function TaskCategoryManager({
   categories: TaskCategory[];
   onClose: () => void;
 }) {
-  const router = useRouter();
   const confirm = useConfirm();
   const [name, setName] = useState("");
   const [color, setColor] = useState(TASK_CATEGORY_COLORS[0]);
@@ -49,7 +47,6 @@ export function TaskCategoryManager({
       await createTaskCategory({ name: name.trim(), color });
       setName("");
       setColor(TASK_CATEGORY_COLORS[0]);
-      router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao criar");
     }
@@ -60,7 +57,6 @@ export function TaskCategoryManager({
     try {
       await updateTaskCategory(id, { name: editName.trim(), color: editColor });
       setEditingId(null);
-      router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao salvar");
     }
@@ -70,7 +66,6 @@ export function TaskCategoryManager({
     if (!(await confirm({ title: "Excluir esta categoria?", message: "As tarefas dela ficam sem categoria." }))) return;
     try {
       await deleteTaskCategory(id);
-      router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao excluir");
     }

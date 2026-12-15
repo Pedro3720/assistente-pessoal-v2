@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Trash2, Check, RotateCcw, Mail, Lightbulb } from "lucide-react";
 import { toast } from "sonner";
@@ -18,7 +17,6 @@ function imagesOf(s: SuggestionWithAuthor): string[] {
 }
 
 export function AdminSuggestionsView({ suggestions }: { suggestions: SuggestionWithAuthor[] }) {
-  const router = useRouter();
   const confirm = useConfirm();
   const [filter, setFilter] = useState<"todas" | "aberto" | "feito">("todas");
 
@@ -27,7 +25,6 @@ export function AdminSuggestionsView({ suggestions }: { suggestions: SuggestionW
   async function toggle(s: SuggestionWithAuthor) {
     try {
       await adminSetSuggestionStatus(s.id, s.status === "feito" ? "aberto" : "feito");
-      router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro");
     }
@@ -37,7 +34,6 @@ export function AdminSuggestionsView({ suggestions }: { suggestions: SuggestionW
     if (!(await confirm({ title: "Excluir esta sugestão do usuário?" }))) return;
     try {
       await adminDeleteSuggestion(id);
-      router.refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro");
     }

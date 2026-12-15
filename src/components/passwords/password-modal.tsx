@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Eye, EyeOff, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { GlassSheet, SheetFooter, GLASS_FIELD, HERO_GLASS } from "@/components/immersive";
@@ -19,7 +18,6 @@ function generatePassword(len = 16): string {
 }
 
 export function PasswordModal({ editing, onClose }: { editing: PasswordItem | null; onClose: () => void }) {
-  const router = useRouter();
   const [title, setTitle] = useState(editing?.title ?? "");
   const [username, setUsername] = useState(editing?.username ?? "");
   const [password, setPassword] = useState("");
@@ -44,7 +42,6 @@ export function PasswordModal({ editing, onClose }: { editing: PasswordItem | nu
     try {
       if (editing) await updatePassword(editing.id, payload);
       else await createPassword(payload);
-      router.refresh();
       onClose();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao salvar");

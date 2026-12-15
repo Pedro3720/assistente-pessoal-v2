@@ -76,3 +76,7 @@ const permitidoEm = (prefix) =>
 test("Finanças: sem router.refresh() depois de ação que já revalida", () => {
   assert.deepEqual(refreshCount("src/components/finance/"), permitidoEm("src/components/finance/"));
 });
+
+test("App inteiro: router.refresh() só nos fluxos permitidos", () => {
+  assert.deepEqual(refreshCount("src/"), REFRESH_PERMITIDO);
+});

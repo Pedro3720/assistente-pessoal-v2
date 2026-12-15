@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { GlassSheet, SheetFooter, GLASS_FIELD } from "@/components/immersive";
@@ -22,7 +21,6 @@ export function EventModal({
   presetDate: string | null;
   onClose: () => void;
 }) {
-  const router = useRouter();
   const start = editing ? spDateParts(editing.starts_at) : { date: presetDate ?? todayISO(), time: "12:00" };
   const end = editing?.ends_at ? spDateParts(editing.ends_at) : { date: start.date, time: "13:00" };
 
@@ -62,7 +60,6 @@ export function EventModal({
     try {
       if (editing) await updateEvent(editing.id, payload);
       else await createEvent(payload);
-      router.refresh();
       onClose();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao salvar");

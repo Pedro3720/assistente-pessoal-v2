@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { GlassSheet, SheetFooter, GLASS_FIELD } from "@/components/immersive";
@@ -28,7 +27,6 @@ export function TaskModal({
   categories: TaskCategory[];
   onClose: () => void;
 }) {
-  const router = useRouter();
   const [title, setTitle] = useState(editing?.title ?? "");
   const [description, setDescription] = useState(editing?.description ?? "");
   const [status, setStatus] = useState<TaskStatus>(editing?.status ?? "pending");
@@ -59,7 +57,6 @@ export function TaskModal({
     try {
       if (editing) await updateTask(editing.id, payload);
       else await createTask(payload);
-      router.refresh();
       onClose();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao salvar");
