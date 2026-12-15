@@ -13,9 +13,9 @@ type Kind = "income" | "expense";
  * próprias contas; card_payment: pagamento de fatura pela conta; invoice_payment: o pagamento da fatura
  * anterior que aparece dentro da fatura (fica de fora); card_cash: Pix no crédito (transferência do cartão para a
  * conta: o valor principal não é entrada nem gasto); card_expense: gasto da conta pago com o Pix no crédito (vai para
- * a fatura do cartão).
+ * a fatura do cartão); old_installment: parcela de compra antiga na fatura (data antes do período, sem número de parcela).
  */
-export type RowKind = "normal" | "installment" | "transfer" | "card_payment" | "invoice_payment" | "card_cash" | "card_expense";
+export type RowKind = "normal" | "installment" | "transfer" | "card_payment" | "invoice_payment" | "card_cash" | "card_expense" | "old_installment";
 
 /** Linha da tela de revisão. `amount` sempre positivo; o sentido está em `type`. */
 export type ImportRow = {
@@ -40,6 +40,8 @@ export type ImportRow = {
   nearDup: number | null;
   /** veio do Pix no crédito (selo na revisão) */
   pixCredit: boolean;
+  /** parcela de compra antiga: o que o usuário digitou em "parcela __ de __" e o fechamento desta fatura */
+  parcel: { no: number | null; total: number | null; closingDate: string } | null;
 };
 
 type BankLite = { id: number; name: string };
@@ -148,6 +150,7 @@ export function classifyRows(st: ParsedStatement, ctx: CategorizeContext, banks:
       pending: t.pending === true,
       nearDup: null,
       pixCredit: false,
+      parcel: null,
     };
     if (t.cardCash) {
       // na fatura é o gasto em si (o Pix pago com o crédito); na conta, o crédito liberado (par resolvido em pairPixCredit)
@@ -186,7 +189,7 @@ export function isConfident(source: ImportRow["source"]): boolean {
 /** A linha vai para "Para revisar" depois de importada. */
 export function isPending(r: ImportRow): boolean {
   if (r.kind === "card_payment") return true;
-  return (r.kind === "normal" || r.kind === "installment" || r.kind === "card_expense") && !isConfident(r.source);
+  return (r.kind === "normal" || r.kind === "installment" || r.kind === "card_expense" || r.kind === "old_installment") && !isConfident(r.source);
 }
 
 /** Linhas no formato que `findDuplicateIds` compara. */
@@ -195,7 +198,8 @@ export function dupCandidates(
   plan: { card: { closing_day: number | null; due_day: number | null }; dueDate: string } | null = null
 ): DupCandidate[] {
   return rows
-    .filter((r) => r.kind !== "invoice_payment")
+    // a parcela antiga é conferida por findOldInstallmentDups (old-installment.ts)
+    .filter((r) => r.kind !== "invoice_payment" && r.kind !== "old_installment")
     .map((r) => ({
       id: r.id,
       amount: r.amount,
@@ -225,6 +229,17 @@ export function toPayloadRows(rows: ImportRow[], defaultOtherBankId: number | nu
       out.push({ kind: "normal", description: r.description, amount: r.amount, type: r.type, date: r.date, categoryId: r.categoryId, reviewed });
     } else if (r.kind === "installment" && r.installment) {
       out.push({ kind: "installment", description: r.description, amount: r.amount, date: r.date, categoryId: r.categoryId, reviewed, no: r.installment.no, total: r.installment.total });
+    } else if (r.kind === "old_installment") {
+      const p = r.parcel;
+      if (!p) continue;
+      if (p.no === null && p.total === null) {
+        // sem número: só a parcela desta fatura, na data de fechamento
+        out.push({ kind: "normal", description: `${r.description} (parcela)`, amount: r.amount, type: "expense", date: p.closingDate, categoryId: r.categoryId, reviewed });
+      } else if (p.no !== null && p.total !== null && p.total >= 2 && p.no >= 1 && p.no <= p.total) {
+        out.push({ kind: "installment", description: r.description, amount: r.amount, date: r.date, categoryId: r.categoryId, reviewed, no: p.no, total: p.total });
+      } else {
+        return { rows: [], error: "Confira a parcela das compras antigas: preencha parcela e total, ou deixe os dois vazios." };
+      }
     } else if (r.kind === "transfer") {
       const other = r.otherBankId ?? defaultOtherBankId;
       if (other === null) return { rows: [], error: "Escolha a outra conta das transferências." };

@@ -27,7 +27,8 @@ export function invoiceEffect(rows: ImportRow[], window: { start: string; end: s
   let s = 0;
   for (const r of rows) {
     if (r.skip || r.kind === "invoice_payment") continue;
-    if (!r.installment && (r.date < window.start || r.date > window.end)) continue;
+    // parcela (lida ou de compra antiga) cai na fatura do print, seja qual for a data da compra
+    if (!r.installment && r.kind !== "old_installment" && (r.date < window.start || r.date > window.end)) continue;
     s += r.type === "expense" ? r.amount : -r.amount;
   }
   return round2(s);
