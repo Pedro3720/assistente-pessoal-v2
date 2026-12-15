@@ -1,7 +1,7 @@
 # ROTEIRO DE CONTINUIDADE — Zênite Assistente Pessoal (v2)
 
 > **Para o próximo chat:** leia este arquivo inteiro antes de agir. Ele diz onde o projeto está, o que já
-> foi feito, o que falta, e como continuar. **Atualizado: 08/12/2026.**
+> foi feito, o que falta, e como continuar. **Atualizado: 15/12/2026.**
 
 ---
 
@@ -1322,6 +1322,11 @@ visível ao usuário.
 - **Cálculo:** `topSpend` (`src/lib/finance/top-spend.ts`) sobre o `categoryTotals` existente, com as mesmas cores do Resumo; `getDashboardData` devolve `finance.topSpend`.
 - **Testes:** `scripts/top-spend.test.mjs`; 52/52.
 - **Commits:** `c455009` e `1b13d72` spec, `6cf79b5` plano, `db56399` cálculo, `113cdb4` tela.
+
+### 3.36 Resumo de Finanças no celular (branch `fix-resumo-celular`, 15/12/2026)
+- **Problema:** em 375px os valores de Entrou, Saiu e Resultado (texto `text-lg` em 3 colunas iguais) quebravam de linha e o Resultado encostava no Saiu.
+- **O que mudou** (`src/components/finance/summary-view.tsx`): no celular os valores de Tenho, Devo, Entrou, Saiu e Resultado ficam em 15px e sem quebra (`whitespace-nowrap`), e a linha Entrou, Saiu e Resultado usa `flex justify-between` (cada coluna com a largura do próprio valor). A partir de `sm` volta ao grid de 3 colunas e `text-lg`.
+- **Conferido:** em 375px nenhum valor estoura o card, inclusive no Dashboard. Sem migração.
 
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 
