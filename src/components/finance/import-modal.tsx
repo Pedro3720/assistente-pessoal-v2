@@ -2,14 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Upload, ChevronRight, Check, AlertCircle, AlertTriangle, RefreshCw } from "lucide-react";
+import { Upload, ChevronRight, Check, AlertCircle, AlertTriangle, RefreshCw, ClipboardPaste } from "lucide-react";
 import { parseFile } from "@/lib/parsers/ofx";
 import type { ParsedStatement } from "@/lib/parsers/pdf/types";
+import { parseReading } from "@/lib/parsers/claude/reading";
 import { findImportDuplicates, importStatement, loadImportContext, type ImportResult } from "@/lib/actions/import";
-import { classifyRows, defaultBankId, defaultCardId, dupCandidates, isPending, toPayloadRows, type ImportRow } from "@/lib/finance/import-rows";
-import { findDuplicateIds } from "@/lib/finance/import-plan";
+import { classifyRows, cycleChange, defaultBankId, defaultCardId, dupCandidates, isPending, toPayloadRows, type ImportRow } from "@/lib/finance/import-rows";
+import { findDuplicateIds, findNearDuplicates } from "@/lib/finance/import-plan";
 import type { CategorizeContext } from "@/lib/finance/categorize";
-import { addDaysISO, formatDateBR } from "@/lib/dates";
+import { addDaysISO, formatDateBR, todayISO } from "@/lib/dates";
 import { formatBRL } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { SelectMenu } from "@/components/ui/select-menu";
@@ -38,6 +39,12 @@ const TONE: Record<Tone, string> = {
   info: "bg-sky-400/15 text-sky-200",
   muted: "bg-white/10 text-white/70",
 };
+
+/** Lê PDF (Bradesco e Inter), OFX/CSV ou a leitura do Claude (.json) e devolve no mesmo formato, um item por bloco. */
+async function readStatements(file: File): Promise<ParsedStatement[]> {
+  if (/\.json$/i.test(file.name) || file.type === "application/json") return parseReading(await file.text(), todayISO());
+  return [await readStatement(file)];
+}
 
 /** Lê PDF (Bradesco e Inter) ou OFX/CSV e devolve no mesmo formato. */
 async function readStatement(file: File): Promise<ParsedStatement> {
@@ -78,9 +85,12 @@ function summary(st: ParsedStatement, fileName: string): string {
 function badges(r: ImportRow, refund: boolean): { label: string; tone: Tone }[] {
   const out: { label: string; tone: Tone }[] = [];
   if (r.duplicate) out.push({ label: r.installment ? "Já lançada" : "Já existe", tone: "muted" });
+  if (r.nearDup !== null) out.push({ label: `Possível duplicado (${formatBRL(r.nearDup)})`, tone: "warn" });
   if (r.kind === "invoice_payment") return [...out, { label: "Pagamento da fatura anterior", tone: "muted" }];
+  if (r.kind === "card_cash") return [...out, { label: "Pix no crédito", tone: "info" }];
   if (r.kind === "transfer") return [...out, { label: "Transferência", tone: "info" }];
   if (r.kind === "card_payment") return [...out, { label: "Pagamento de fatura", tone: "warn" }];
+  if (r.pending) out.push({ label: "Pendente", tone: "warn" });
   if (refund) out.push({ label: "Estorno", tone: "info" });
   if (r.installment) out.push({ label: `Parcela ${r.installment.no} de ${r.installment.total}`, tone: "info" });
   const src: Record<ImportRow["source"], { label: string; tone: Tone }> = {
@@ -121,6 +131,15 @@ export function ImportModal({
   // conferência de duplicados no destino: sem ela concluída, nada é importado
   const [dupState, setDupState] = useState<"idle" | "checking" | "ok" | "failed">("idle");
   const [dupTick, setDupTick] = useState(0);
+  // leitura do Claude: vários blocos (uma tela cada), revisados e importados um de cada vez
+  const [blocks, setBlocks] = useState<ParsedStatement[]>([]);
+  const [blockIdx, setBlockIdx] = useState(0);
+  const [doneBlocks, setDoneBlocks] = useState<number[]>([]);
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const [pasteText, setPasteText] = useState("");
+  // fechamento e vencimento lidos no print da fatura, para gravar no cartão
+  const [cycle, setCycle] = useState<{ closingDay: number; dueDay: number; checked: boolean } | null>(null);
+  const ctxRef = useRef<CategorizeContext | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const importBusy = useRef(false);
 
@@ -130,41 +149,78 @@ export function ImportModal({
   const otherBanks = banks.filter((b) => b.id !== bankId);
   const defaultOther = otherBanks.length === 1 ? otherBanks[0].id : null;
 
-  const handleFile = useCallback(
-    async (file: File) => {
+  /** Abre um bloco lido na revisão, com o destino padrão. */
+  const openBlock = useCallback(
+    (statement: ParsedStatement, ctx: CategorizeContext) => {
+      setSt(statement);
+      setRows(classifyRows(statement, ctx, banks, cards));
+      if (statement.kind === "cartao") {
+        setCardId(defaultCardId(statement, cards, banks));
+        setBankId(null);
+      } else {
+        setBankId(defaultBankId(statement, banks));
+        setCardId(null);
+      }
       setError(null);
-      setFileName(file.name);
+      setFilter("all");
+      setStep("categorize");
+    },
+    [banks, cards]
+  );
+
+  /** Lê os blocos (arquivo ou texto colado) e abre o primeiro. */
+  const load = useCallback(
+    async (name: string, read: () => Promise<ParsedStatement[]>) => {
+      setError(null);
+      setFileName(name);
       setReading(true);
       try {
-        const [statement, server] = await Promise.all([readStatement(file), loadImportContext()]);
+        const [list, server] = await Promise.all([read(), loadImportContext()]);
         const ctx: CategorizeContext = { ...server, categories };
-        setSt(statement);
-        setRows(classifyRows(statement, ctx, banks, cards));
-        if (statement.kind === "cartao") {
-          setCardId(defaultCardId(statement, cards, banks));
-          setBankId(null);
-        } else {
-          setBankId(defaultBankId(statement, banks));
-          setCardId(null);
-        }
-        setFilter("all");
-        setStep("categorize");
+        ctxRef.current = ctx;
+        setBlocks(list);
+        setBlockIdx(0);
+        setDoneBlocks([]);
+        openBlock(list[0], ctx);
       } catch (e) {
         setError(e instanceof Error ? e.message : "Erro ao ler o arquivo.");
       } finally {
         setReading(false);
       }
     },
-    [banks, cards, categories]
+    [categories, openBlock]
   );
+
+  const handleFile = useCallback((file: File) => load(file.name, () => readStatements(file)), [load]);
+  const handlePaste = useCallback(() => {
+    const text = pasteText;
+    return load("leitura do Claude", async () => parseReading(text, todayISO()));
+  }, [load, pasteText]);
+
+  const switchBlock = useCallback(
+    (i: number) => {
+      if (!ctxRef.current || doneBlocks.includes(i)) return;
+      setBlockIdx(i);
+      setResult(null);
+      openBlock(blocks[i], ctxRef.current);
+    },
+    [blocks, doneBlocks, openBlock]
+  );
+  const nextBlock = blocks.findIndex((_, i) => i !== blockIdx && !doneBlocks.includes(i));
+
+  // Sugestão de ciclo do cartão lida no print da fatura.
+  useEffect(() => {
+    const card = st?.kind === "cartao" && cardId !== null ? cards.find((c) => c.id === cardId) : undefined;
+    setCycle(card ? cycleChange(card, st?.cycle) : null);
+  }, [st, cardId, cards]);
 
   // Marca "Já existe" contra o que está gravado no destino escolhido.
   useEffect(() => {
     if (step !== "categorize" || !st) return;
     // destino novo: as marcas de "Já existe" do destino anterior não valem mais
     setRows((prev) =>
-      prev.some((r) => r.duplicate)
-        ? prev.map((r) => (r.duplicate ? { ...r, duplicate: false, skip: r.kind === "invoice_payment" } : r))
+      prev.some((r) => r.duplicate || r.nearDup !== null)
+        ? prev.map((r) => (r.duplicate || r.nearDup !== null ? { ...r, duplicate: false, nearDup: null, skip: r.kind === "invoice_payment" } : r))
         : prev
     );
     const target = st.kind === "cartao" ? cardId : bankId;
@@ -184,12 +240,22 @@ export function ImportModal({
       .then((existing) => {
         if (!alive) return;
         setRows((prev) => {
-          const card = st.kind === "cartao" ? cards.find((c) => c.id === cardId) : undefined;
+          const base = st.kind === "cartao" ? cards.find((c) => c.id === cardId) : undefined;
+          // com o ciclo do print marcado, as parcelas ficam nas datas do ciclo novo
+          const card = base && cycle?.checked ? { ...base, closing_day: cycle.closingDay, due_day: cycle.dueDay } : base;
           const plan = card && st.dueDate ? { card, dueDate: st.dueDate } : null;
           const dup = findDuplicateIds(dupCandidates(prev, plan), existing);
+          // só na fatura: é lá que a compra pendente volta confirmada com outro valor
+          const near = findNearDuplicates(
+            st.kind !== "cartao" ? [] : prev.filter((r) => r.kind === "normal").map((r) => ({ id: r.id, amount: r.amount, type: r.type, date: r.date, description: r.description })),
+            existing,
+            dup
+          );
           return prev.map((r) => {
             const d = dup.has(r.id);
-            return d === r.duplicate ? r : { ...r, duplicate: d, skip: d || r.kind === "invoice_payment" };
+            const n = near.get(r.id) ?? null;
+            if (d === r.duplicate && n === r.nearDup) return r;
+            return { ...r, duplicate: d, nearDup: n, skip: d || n !== null || r.kind === "invoice_payment" };
           });
         });
         setDupState("ok");
@@ -200,7 +266,7 @@ export function ImportModal({
     return () => {
       alive = false;
     };
-  }, [step, st, bankId, cardId, dupTick, cards]);
+  }, [step, st, bankId, cardId, dupTick, cards, cycle]);
 
   const update = useCallback((id: string, changes: Partial<ImportRow>) => {
     setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...changes } : r)));
@@ -209,8 +275,9 @@ export function ImportModal({
   const selectable = rows.filter((r) => r.kind !== "invoice_payment");
   const selected = selectable.filter((r) => !r.skip);
   const pendingCount = selected.filter(isPending).length;
-  const dupCount = rows.filter((r) => r.duplicate).length;
-  const visible = rows.filter((r) => (filter === "pending" ? !r.skip && isPending(r) : filter === "dup" ? r.duplicate : true));
+  const isDup = (r: ImportRow) => r.duplicate || r.nearDup !== null;
+  const dupCount = rows.filter(isDup).length;
+  const visible = rows.filter((r) => (filter === "pending" ? !r.skip && isPending(r) : filter === "dup" ? isDup(r) : true));
 
   const mismatch = useMemo(() => {
     if (!st || st.kind !== "cartao" || st.total === null) return null;
@@ -242,8 +309,10 @@ export function ImportModal({
         cardId: isCard ? cardId : null,
         dueDate: st.dueDate,
         rows: payload.rows,
+        cardCycle: isCard && cycle?.checked ? { closingDay: cycle.closingDay, dueDay: cycle.dueDay } : null,
       });
       setResult(res);
+      setDoneBlocks((d) => [...d, blockIdx]);
       setStep("done");
       router.refresh();
     } catch (e) {
@@ -255,7 +324,7 @@ export function ImportModal({
       importBusy.current = false;
       setImporting(false);
     }
-  }, [st, isCard, cardId, bankId, rows, defaultOther, router, dupState]);
+  }, [st, isCard, cardId, bankId, rows, defaultOther, router, dupState, cycle, blockIdx]);
 
   const STEPS: Step[] = ["upload", "categorize", "done"];
   const LABELS: Record<Step, string> = { upload: "Arquivo", categorize: "Revisar", done: "Concluído" };
@@ -281,7 +350,7 @@ export function ImportModal({
           </p>
         )}
         <SheetFooter
-          secondary={{ label: "Trocar arquivo", onClick: () => { setStep("upload"); setRows([]); setSt(null); setError(null); } }}
+          secondary={{ label: "Trocar arquivo", onClick: () => { setStep("upload"); setRows([]); setSt(null); setBlocks([]); setDoneBlocks([]); setError(null); } }}
           primary={{
             label: importing ? "Importando..." : `Importar ${selected.length}`,
             icon: importing ? RefreshCw : Check,
@@ -291,7 +360,11 @@ export function ImportModal({
         />
       </div>
     ) : step === "done" && result ? (
-      <DoneFooter pending={result.pending} onReview={() => router.push(financeHref("lancamentos", 0, { filtro: "revisar" }))} />
+      <DoneFooter
+        pending={result.pending}
+        onReview={() => router.push(financeHref("lancamentos", 0, { filtro: "revisar" }))}
+        onNext={nextBlock === -1 ? null : () => switchBlock(nextBlock)}
+      />
     ) : undefined;
 
   return (
@@ -316,7 +389,7 @@ export function ImportModal({
         {step === "upload" && (
           <div className="flex flex-col items-center gap-5">
             <p className="self-start text-sm text-white/65">
-              Fatura ou extrato em PDF do Bradesco e do Inter, ou OFX e CSV de qualquer banco.
+              Fatura ou extrato em PDF do Bradesco e do Inter, OFX e CSV de qualquer banco, ou a leitura do Claude dos seus prints.
             </p>
             <div
               onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
@@ -335,7 +408,7 @@ export function ImportModal({
                 <p className="mt-1 text-sm text-white/60">{reading ? fileName : "ou clique para selecionar"}</p>
               </div>
               <div className="flex gap-2">
-                {[".pdf", ".ofx", ".csv"].map((ext) => (
+                {[".pdf", ".ofx", ".csv", ".json"].map((ext) => (
                   <span key={ext} className="rounded-md bg-white/10 px-2 py-1 font-mono text-xs text-white/70">{ext}</span>
                 ))}
               </div>
@@ -343,10 +416,50 @@ export function ImportModal({
             <input
               ref={fileRef}
               type="file"
-              accept=".pdf,.ofx,.ofc,.csv,.txt"
+              accept=".pdf,.ofx,.ofc,.csv,.txt,.json"
               className="hidden"
               onChange={(e) => { if (e.target.files?.[0]) handleFile(e.target.files[0]); e.target.value = ""; }}
             />
+            <div className="w-full max-w-md">
+              {!pasteOpen ? (
+                <button
+                  type="button"
+                  onClick={() => setPasteOpen(true)}
+                  disabled={reading}
+                  className="mx-auto flex h-10 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 text-sm font-medium text-white transition-colors hover:bg-white/15"
+                >
+                  <ClipboardPaste className="h-4 w-4" />
+                  Colar leitura do Claude
+                </button>
+              ) : (
+                <div className="space-y-2">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <label htmlFor="claude-reading" className="text-sm font-medium text-white">Colar leitura do Claude</label>
+                    <span className="text-xs text-white/55">do Projeto no celular ou do comando no PC</span>
+                  </div>
+                  <textarea
+                    id="claude-reading"
+                    rows={8}
+                    value={pasteText}
+                    onChange={(e) => setPasteText(e.target.value)}
+                    placeholder="Cole aqui o texto que o Claude devolveu"
+                    spellCheck={false}
+                    className="w-full resize-y rounded-xl border border-white/15 bg-white/5 p-3 font-mono text-xs text-white placeholder:text-white/40 focus:border-white/35 focus:outline-none"
+                  />
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={handlePaste}
+                      disabled={reading || pasteText.trim() === ""}
+                      className="flex h-10 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-[#0B1220] disabled:opacity-50"
+                    >
+                      {reading && <RefreshCw className="h-4 w-4 animate-spin" />}
+                      Ler
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
             {error && (
               <div className="flex max-w-md items-start gap-2 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -358,6 +471,31 @@ export function ImportModal({
 
         {step === "categorize" && st && (
           <>
+            {blocks.length > 1 && (
+              <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Blocos da leitura">
+                {blocks.map((b, i) => {
+                  const done = doneBlocks.includes(i);
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      disabled={done || i === blockIdx}
+                      onClick={() => switchBlock(i)}
+                      aria-current={i === blockIdx}
+                      className={cn(
+                        "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[13px] font-medium",
+                        i === blockIdx ? "border-white bg-white text-[#0B1220]" : "border-white/15 bg-white/10 text-white/85 hover:bg-white/15",
+                        done && "opacity-55"
+                      )}
+                    >
+                      {done && <Check className="h-3 w-3" />}
+                      {LAYOUT_LABEL[b.layout]} · <span className="num">{b.txs.length}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             <p className="text-sm text-white/80">{summary(st, fileName)}</p>
 
             {mismatch !== null && st.total !== null && (
@@ -392,6 +530,30 @@ export function ImportModal({
                 {selected.length}/{selectable.length} selecionados
               </span>
             </div>
+
+            {isCard && cycle && cardId !== null && (
+              <div className="flex items-start gap-3 rounded-xl border border-sky-300/25 bg-sky-400/[0.08] px-4 py-3 text-sm text-sky-50">
+                <GlassCheckbox
+                  aria-label="Atualizar o ciclo do cartão"
+                  checked={cycle.checked}
+                  onChange={(c) => setCycle({ ...cycle, checked: c })}
+                  className="mt-0.5"
+                />
+                <span>
+                  <b className="font-semibold">
+                    Atualizar {cardLabel(cards.find((c) => c.id === cardId)?.name ?? "")}: fecha dia {cycle.closingDay}, vence dia {cycle.dueDay}.
+                  </b>
+                  <span className="block text-sky-50/75">
+                    {(() => {
+                      const c = cards.find((x) => x.id === cardId);
+                      return c?.closing_day && c?.due_day
+                        ? `Hoje o cartão fecha dia ${c.closing_day} e vence dia ${c.due_day}. Lido no print da fatura.`
+                        : "Lido no print da fatura. Assim cada compra cai na fatura certa.";
+                    })()}
+                  </span>
+                </span>
+              </div>
+            )}
 
             <PillTabs<Filter>
               label="Filtro da importação"
@@ -462,6 +624,24 @@ export function ImportModal({
                         options={cards.map((c) => ({ value: String(c.id), label: cardLabel(c.name), icon: "credit-card" }))}
                       />
                     )}
+                    {r.kind === "card_cash" && r.type === "income" && (
+                      <SelectMenu
+                        value={r.cardId === null ? "" : String(r.cardId)}
+                        disabled={r.skip}
+                        placeholder="De qual cartão?"
+                        onChange={(v) => update(r.id, { cardId: v === "" ? null : Number(v) })}
+                        options={cards.map((c) => ({ value: String(c.id), label: `De ${cardLabel(c.name)}`, icon: "credit-card" }))}
+                      />
+                    )}
+                    {r.kind === "card_cash" && r.type === "expense" && (
+                      <SelectMenu
+                        value={r.otherBankId === null ? "" : String(r.otherBankId)}
+                        disabled={r.skip}
+                        placeholder="Para qual conta?"
+                        onChange={(v) => update(r.id, { otherBankId: v === "" ? null : Number(v) })}
+                        options={banks.map((b) => ({ value: String(b.id), label: `Para ${b.name}`, icon: b.icon }))}
+                      />
+                    )}
                     {r.kind === "invoice_payment" && <p className="text-xs text-white/50">Fica de fora: já entra pelo extrato da conta.</p>}
                   </div>
                 </li>
@@ -500,8 +680,10 @@ export function ImportModal({
   );
 }
 
-function DoneFooter({ pending, onReview }: { pending: number; onReview: () => void }) {
+function DoneFooter({ pending, onReview, onNext }: { pending: number; onReview: () => void; onNext: (() => void) | null }) {
   const close = useSheetClose();
+  // ainda há bloco da leitura do Claude para revisar: ele vem primeiro
+  if (onNext) return <SheetFooter secondary={{ label: "Fechar", onClick: close }} primary={{ label: "Próximo bloco", icon: ChevronRight, onClick: onNext }} />;
   if (pending === 0) return <SheetFooter primary={{ label: "Fechar", onClick: close }} />;
   return (
     <SheetFooter
