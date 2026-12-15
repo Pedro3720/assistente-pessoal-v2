@@ -63,29 +63,29 @@ export function SummaryView({
           <div className="mt-5 grid grid-cols-2 gap-3">
             <div className="rounded-2xl bg-white/8 p-3">
               <p className="flex items-center gap-1.5 text-xs font-medium text-white/65"><Wallet className="h-3.5 w-3.5" /> Tenho</p>
-              <p className="mt-1 text-lg font-semibold tabular-nums text-white">{formatBRL(tenho)}</p>
+              <p className="mt-1 whitespace-nowrap text-[15px] font-semibold tabular-nums sm:text-lg text-white">{formatBRL(tenho)}</p>
             </div>
             <div className="rounded-2xl bg-white/8 p-3">
               <p className="flex items-center gap-1.5 text-xs font-medium text-white/65"><CreditCard className="h-3.5 w-3.5" /> Devo</p>
-              <p className="mt-1 text-lg font-semibold tabular-nums text-white">{formatBRL(devo)}</p>
+              <p className="mt-1 whitespace-nowrap text-[15px] font-semibold tabular-nums sm:text-lg text-white">{formatBRL(devo)}</p>
               <p className="mt-0.5 text-[11px] text-white/55">fatura atual {formatBRL(faturaAtual)}</p>
             </div>
           </div>
         </GlassCard>
 
         <GlassCard title={<span>{monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1)}</span>} body="padded">
-          <div className="grid grid-cols-3 gap-3">
+          <div className="flex justify-between gap-2 sm:grid sm:grid-cols-3 sm:gap-3">
             <div>
               <p className="flex items-center gap-1 text-xs text-white/65"><ArrowDownLeft className="h-3.5 w-3.5 text-emerald-300" /> Entrou</p>
-              <p className="mt-1 text-lg font-semibold tabular-nums text-emerald-300">{formatBRL(entrou)}</p>
+              <p className="mt-1 whitespace-nowrap text-[15px] font-semibold tabular-nums sm:text-lg text-emerald-300">{formatBRL(entrou)}</p>
             </div>
             <div>
               <p className="flex items-center gap-1 text-xs text-white/65"><ArrowUpRight className="h-3.5 w-3.5 text-red-300" /> Saiu</p>
-              <p className="mt-1 text-lg font-semibold tabular-nums text-white">{formatBRL(saiu)}</p>
+              <p className="mt-1 whitespace-nowrap text-[15px] font-semibold tabular-nums sm:text-lg text-white">{formatBRL(saiu)}</p>
             </div>
             <div>
               <p className="text-xs text-white/65">Resultado</p>
-              <p className={cn("mt-1 text-lg font-semibold tabular-nums", resultado < 0 ? "text-red-300" : "text-white")}>{formatBRL(resultado)}</p>
+              <p className={cn("mt-1 whitespace-nowrap text-[15px] font-semibold tabular-nums sm:text-lg", resultado < 0 ? "text-red-300" : "text-white")}>{formatBRL(resultado)}</p>
             </div>
           </div>
           {semMovimento ? (
