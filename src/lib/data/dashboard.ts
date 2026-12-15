@@ -1,4 +1,6 @@
 import { getFinanceData } from "@/lib/data/finance";
+import { categoryTotals } from "@/lib/finance/category-totals";
+import { topSpend } from "@/lib/finance/top-spend";
 import { getEventsForMonth, type EventOccurrence } from "@/lib/data/calendar";
 import { getTasks, getTaskCategories } from "@/lib/data/task";
 import { currentYearMonth, shiftMonth, todayISO } from "@/lib/dates";
@@ -69,6 +71,7 @@ export async function getDashboardData() {
       income: finance.totals.income,
       expense: finance.totals.expense,
       invoices: finance.cards.reduce((s, c) => s + c.invoice, 0),
+      topSpend: topSpend(categoryTotals(finance.monthTransactions, finance.categories), 4),
     },
     eventsTodayCount,
     upcoming,

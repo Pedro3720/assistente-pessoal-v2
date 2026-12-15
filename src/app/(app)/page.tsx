@@ -13,6 +13,7 @@ import { AnimatedNumber } from "@/components/effects/animated-number";
 import { HeroAction, StatStrip, StatCard, GlassCard, CardLink, ListRow, DateTile, GlassEmpty, GlassError, weekdayShort } from "@/components/immersive";
 import { LiveClock } from "@/components/dashboard/live-clock";
 import { BackgroundButton } from "@/components/appearance/background-button";
+import { SpendDonut } from "@/components/dashboard/spend-donut";
 
 function nextDay(date: string): string {
   const [y, m, d] = date.split("-").map(Number);
@@ -44,14 +45,10 @@ export default async function Dashboard() {
   const dayLabel = (date: string) =>
     date === data.today ? "Hoje" : date === tomorrow ? "Amanhã" : formatDateBR(date);
 
-  const { income, expense, balance, invoices } = data.finance;
+  const { income, expense, balance, invoices, topSpend } = data.finance;
   const totalMov = income + expense;
   const incPct = totalMov > 0 ? (income / totalMov) * 100 : 0;
   const expPct = totalMov > 0 ? (expense / totalMov) * 100 : 0;
-  const noIncome = income === 0;
-  const spent = noIncome ? (expense > 0 ? 1 : 0) : Math.min(expense / income, 1);
-  const R = 34;
-  const C = 2 * Math.PI * R;
 
   const stats = [
     { label: "Saldo do mês", value: balance, currency: true, href: "/financas", icon: Wallet, tone: balance < 0 ? "text-negative" : "text-white" },
@@ -134,19 +131,17 @@ export default async function Dashboard() {
 
         {/* finanças do mês */}
         <div className="imm-glass flex flex-col rounded-3xl p-5 lg:col-span-2">
-          <h2 className={TITLE} style={{ fontFamily: "var(--font-display)" }}>Finanças do mês</h2>
-          <div className="mt-4 flex items-center gap-4">
-            <svg viewBox="0 0 80 80" className="h-20 w-20 shrink-0 -rotate-90" aria-hidden>
-              <circle cx="40" cy="40" r={R} fill="none" stroke="rgb(255 255 255 / 0.12)" strokeWidth="8" />
-              <circle
-                cx="40" cy="40" r={R} fill="none" stroke="var(--negative)" strokeWidth="8" strokeLinecap="round"
-                strokeDasharray={C} strokeDashoffset={C * (1 - spent)}
-              />
-            </svg>
-            <div>
-              <p className={`${noIncome ? "text-lg" : "text-2xl"} font-bold leading-none`}>{noIncome ? "Sem receita" : `${Math.round(spent * 100)}%`}</p>
-              <p className="mt-1 text-xs text-white/65">{noIncome ? "registrada neste mês" : "da receita já gasta"}</p>
-            </div>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className={TITLE} style={{ fontFamily: "var(--font-display)" }}>Finanças do mês</h2>
+            <CardLink href="/financas">Ver resumo</CardLink>
+          </div>
+          <p className="mt-3 text-xs text-white/65">Maiores gastos</p>
+          <div className="mt-3">
+            {topSpend.length === 0 ? (
+              <p className="py-6 text-center text-sm text-white/65">Nenhum gasto neste mês ainda.</p>
+            ) : (
+              <SpendDonut items={topSpend} total={expense} />
+            )}
           </div>
           <div className="mt-5 space-y-3">
             <div className="space-y-1.5">
