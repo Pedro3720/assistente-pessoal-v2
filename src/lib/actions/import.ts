@@ -4,10 +4,11 @@ import { revalidatePath } from "next/cache";
 import { randomUUID } from "node:crypto";
 import { requireUser } from "@/lib/auth/session";
 import { enforceRate } from "@/lib/ratelimit";
-import { importRangeInput, importStatementInput } from "@/lib/validation/finance";
+import { importRangeInput, importStatementInput, reconcileInput } from "@/lib/validation/finance";
 import { buildHistory, type HistoryEntry } from "@/lib/finance/categorize";
 import { installmentDates, type ExistingTx } from "@/lib/finance/import-plan";
 import { autoLinkBills } from "@/lib/finance/bill-link";
+import { invoiceWindowFor } from "@/lib/finance/reconcile";
 import { categoryKindOf } from "@/lib/finance/card-credit";
 import { addDaysISO, todayISO } from "@/lib/dates";
 
@@ -94,6 +95,36 @@ export async function findImportDuplicates(raw: unknown): Promise<ExistingTx[]> 
   }));
 }
 
+/** Total da fatura de um vencimento, ou saldo da conta no fim de um dia, como estão gravados no Zênite. */
+export async function loadReconcile(raw: unknown): Promise<number | null> {
+  const input = reconcileInput.parse(raw);
+  const { supabase } = await requireUser();
+  const sum = (rows: { amount: unknown; type: unknown }[], sign: (type: string) => number) =>
+    Math.round(rows.reduce((s, r) => s + sign(String(r.type)) * (Number(r.amount) || 0), 0) * 100) / 100;
+  if (input.kind === "card") {
+    const w = invoiceWindowFor(input.closingDay, input.dueDay, input.dueDate);
+    if (!w) return null;
+    const { data, error } = await supabase
+      .from("transactions")
+      .select("amount,type")
+      .eq("card_id", input.cardId)
+      .eq("is_card_payment", false)
+      .gte("occurred_on", w.start)
+      .lte("occurred_on", w.end);
+    if (error) throw new Error(error.message);
+    // compra soma, crédito (estorno) abate
+    return sum(data ?? [], (type) => (type === "income" ? -1 : 1));
+  }
+  const [bankRes, txRes] = await Promise.all([
+    supabase.from("banks").select("opening_balance").eq("id", input.bankId).single(),
+    supabase.from("transactions").select("amount,type").eq("bank_id", input.bankId).lte("occurred_on", input.date),
+  ]);
+  if (bankRes.error || !bankRes.data) throw new Error("Conta não encontrada.");
+  if (txRes.error) throw new Error(txRes.error.message);
+  const opening = Number(bankRes.data.opening_balance) || 0;
+  return Math.round((opening + sum(txRes.data ?? [], (type) => (type === "income" ? 1 : -1))) * 100) / 100;
+}
+
 export type ImportResult = { imported: number; pending: number; transfers: number; installmentsCreated: number };
 
 /**
@@ -104,6 +135,7 @@ export type ImportResult = { imported: number; pending: number; transfers: numbe
  *  • transfer: par de transferência entre a conta do extrato e a outra conta;
  *  • card_payment: pagamento de fatura saindo da conta, sempre para revisar;
  *  • card_cash: Pix no crédito, par de transferência que sai do cartão (entra na fatura) e entra na conta.
+ *  • card_expense: gasto pago com o Pix no crédito, gravado no cartão (bank_id nulo).
  * Com `cardCycle`, grava antes o fechamento e o vencimento lidos no print da fatura.
  * O que vem de arquivo grava `source = 'ofx'` (a restrição do banco só aceita manual, ofx e pluggy).
  */
@@ -217,6 +249,13 @@ export async function importStatement(raw: unknown): Promise<ImportResult> {
       inserts.push({ ...t, type: "expense", bank_id: from }, { ...t, type: "income", bank_id: to });
       result.imported += 1;
       result.transfers += 1;
+    } else if (r.kind === "card_expense") {
+      // gasto da conta pago com o Pix no crédito: entra na fatura do cartão, não mexe na conta
+      if (!cardIds.has(r.cardId)) throw new Error("Cartão não encontrado.");
+      checkCat(r.categoryId, "expense");
+      inserts.push({ ...blank, description: r.description, amount: r.amount, type: "expense", category_id: r.categoryId, occurred_on: r.date, reviewed: r.reviewed, bank_id: null, card_id: r.cardId });
+      result.imported += 1;
+      if (!r.reviewed) result.pending += 1;
     } else if (r.kind === "card_cash") {
       // Pix no crédito: sai do cartão (entra na fatura) e entra na conta, como transferência (fora de Entrou e Saiu)
       const theCard = cardId ?? r.cardId;

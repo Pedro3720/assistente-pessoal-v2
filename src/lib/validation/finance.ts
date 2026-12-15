@@ -117,6 +117,7 @@ export const importRowInput = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("transfer"), amount: importMoney, date: importDate, direction: z.enum(["out", "in"]), otherBankId: importId }),
   z.object({ kind: z.literal("card_payment"), description: importDesc, amount: importMoney, date: importDate, cardId: importId }),
   z.object({ kind: z.literal("card_cash"), amount: importMoney, date: importDate, cardId: importId.nullable(), bankId: importId.nullable() }),
+  z.object({ kind: z.literal("card_expense"), description: importDesc, amount: importMoney, date: importDate, categoryId: importCat, reviewed: z.boolean(), cardId: importId }),
 ]).superRefine((r, ctx) => {
   if (r.kind === "card_cash" && (r.cardId === null) === (r.bankId === null)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Escolha o cartão ou a conta do Pix no crédito", path: ["cardId"] });
@@ -135,6 +136,12 @@ export const importStatementInput = z.object({
   /** fechamento e vencimento lidos no print da fatura, gravados no cartão antes das parcelas */
   cardCycle: z.object({ closingDay: z.number().int().min(1).max(31), dueDay: z.number().int().min(1).max(31) }).nullable().optional(),
 });
+
+/** Conferência da importação: fatura de um vencimento ou saldo da conta num dia. */
+export const reconcileInput = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("card"), cardId: importId, closingDay: z.number().int().min(1).max(31), dueDay: z.number().int().min(1).max(31), dueDate: importDate }),
+  z.object({ kind: z.literal("bank"), bankId: importId, date: importDate }),
+]);
 
 export const importRangeInput = z.object({
   bankId: importId.nullable(),

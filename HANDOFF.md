@@ -1343,6 +1343,17 @@ visível ao usuário.
 - **Testes:** `scripts/claude-reading.test.mjs` e `scripts/claude-rules.test.mjs`; 66/66. Conferido no app com leitura inventada (sem importar). Sem migração.
 - **Teste real:** 6 prints (Inter e Bradesco, conta e cartão) lidos certos nos 4 blocos; só ficaram de fora linhas cortadas no print (dica de sobreposição no guia). Melhorias anotadas: escolher sozinho o Cartão Inter no "Pagamento Fatura" do extrato Inter; avisar quando a fatura foi lida pela metade (soma lida x total). Próximas: Onda 32 (leitor por OCR no navegador e comparação prática com a leitura do Claude) e Onda 33 (gravação de tela pelo Claude e aviso "Saldo confere").
 
+### 3.38 Onda 32: só o Claude (prints e vídeo), Pix no crédito no cartão e conferência (branch `onda32-so-claude`, 15/12/2026)
+- Spec `docs/superpowers/specs/2026-12-15-onda32-so-claude-design.md`, plano `docs/superpowers/plans/2026-12-15-onda32-so-claude.md`.
+- **OCR no navegador descartado:** teste com 6 prints reais (Tesseract, melhor versão) acertou cerca de 19 a 20 de 24 lançamentos inteiros, contra 24 de 24 do Claude. Leitura fica só com o Claude.
+- **Pix no crédito no cartão** (`import-rows.ts`, `pairPixCredit`): no extrato da conta, o "Crédito liberado" e a saída de mesmo valor (mesmo dia ou seguinte) viram um gasto só, `kind: "card_expense"`, gravado no cartão (`bank_id` nulo) com a categoria da saída. Sem saída que case, continua `card_cash` (transferência). Na fatura, o "PIX CREDITO" é gasto comum no cartão com o selo "Pix no crédito". Duplicados do que vai para o cartão são conferidos também contra o cartão (`cardSideCandidates`).
+- **Pagamento de fatura** no extrato de um banco conhecido escolhe sozinho o cartão desse banco quando é o único.
+- **Conferência** (`src/lib/finance/reconcile.ts`, ação `loadReconcile`): aviso no alto do bloco comparando o total da fatura (ou o saldo mais recente) do print com o que o Zênite terá depois de importar (gravado + linhas marcadas). Verde quando bate, amarelo com a diferença. Substitui o aviso antigo "a soma lida não bate".
+- **Vídeo:** `/importar-prints` aceita `.mp4`/`.mov` na pasta e tira quadros com o ffmpeg (2 por segundo, sem repetidos). Só no computador.
+- **Testes:** `scripts/onda32-rules.test.mjs` e `scripts/reconcile.test.mjs`; 80/80. Conferido no app com leitura de teste e com a leitura real (saldo confere em 13/12), sem importar. Sem migração.
+- **Dados convertidos (15/12/2026, com OK do dono):** o "Pix enviado" de 13/12 passou para o Cartão Inter e o par de transferência "Pix no crédito" foi apagado. Saldo da conta Inter (R$ 15,51), Saiu de dezembro e fatura de janeiro do Cartão Inter ficaram iguais.
+- **Falta:** o OK para mesclar.
+
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 
 > **Roteiro combinado com o dono em 2026-12-07 (só começa quando ele mandar seguir):**

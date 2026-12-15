@@ -6,8 +6,9 @@ import { Upload, ChevronRight, Check, AlertCircle, AlertTriangle, RefreshCw, Cli
 import { parseFile } from "@/lib/parsers/ofx";
 import type { ParsedStatement } from "@/lib/parsers/pdf/types";
 import { parseReading } from "@/lib/parsers/claude/reading";
-import { findImportDuplicates, importStatement, loadImportContext, type ImportResult } from "@/lib/actions/import";
-import { classifyRows, cycleChange, defaultBankId, defaultCardId, dupCandidates, isPending, toPayloadRows, type ImportRow } from "@/lib/finance/import-rows";
+import { findImportDuplicates, importStatement, loadImportContext, loadReconcile, type ImportResult } from "@/lib/actions/import";
+import { cardSideCandidates, classifyRows, cycleChange, defaultBankId, defaultCardId, dupCandidates, isPending, toPayloadRows, type ImportRow } from "@/lib/finance/import-rows";
+import { balanceEffect, compareReconcile, invoiceEffect, invoiceWindowFor, latestBalance, type Reconcile } from "@/lib/finance/reconcile";
 import { findDuplicateIds, findNearDuplicates } from "@/lib/finance/import-plan";
 import type { CategorizeContext } from "@/lib/finance/categorize";
 import { addDaysISO, formatDateBR, todayISO } from "@/lib/dates";
@@ -86,6 +87,7 @@ function badges(r: ImportRow, refund: boolean): { label: string; tone: Tone }[] 
   const out: { label: string; tone: Tone }[] = [];
   if (r.duplicate) out.push({ label: r.installment ? "Já lançada" : "Já existe", tone: "muted" });
   if (r.nearDup !== null) out.push({ label: `Possível duplicado (${formatBRL(r.nearDup)})`, tone: "warn" });
+  if (r.pixCredit) out.push({ label: "Pix no crédito", tone: "info" });
   if (r.kind === "invoice_payment") return [...out, { label: "Pagamento da fatura anterior", tone: "muted" }];
   if (r.kind === "card_cash") return [...out, { label: "Pix no crédito", tone: "info" }];
   if (r.kind === "transfer") return [...out, { label: "Transferência", tone: "info" }];
@@ -102,6 +104,21 @@ function badges(r: ImportRow, refund: boolean): { label: string; tone: Tone }[] 
   };
   out.push(src[r.source]);
   return out;
+}
+
+/** Texto do aviso de conferência: o valor do print contra o que o Zênite terá depois de importar. */
+function reconcileText(r: Reconcile, st: ParsedStatement, date: string | null): string {
+  const bank = st.bank ?? "banco";
+  if (st.kind === "cartao") {
+    if (r.status === "ok") return `Fatura confere: ${formatBRL(r.bank)}`;
+    const head = `Fatura no ${bank}: ${formatBRL(r.bank)}. No Zênite depois de importar: ${formatBRL(r.zenite)}.`;
+    return r.status === "missing"
+      ? `${head} Faltam ${formatBRL(r.diff)}: mande os prints que faltam.`
+      : `${head} Sobram ${formatBRL(r.diff)}: confira se algo entrou em dobro.`;
+  }
+  const day = date ? formatDateBR(date).slice(0, 5) : "";
+  if (r.status === "ok") return `Saldo confere: ${formatBRL(r.bank)} em ${day}`;
+  return `Saldo no ${bank} em ${day}: ${formatBRL(r.bank)}. No Zênite depois de importar: ${formatBRL(r.zenite)}. Diferença de ${formatBRL(r.diff)}: confira se faltou algum lançamento.`;
 }
 
 export function ImportModal({
@@ -214,6 +231,12 @@ export function ImportModal({
     setCycle(card ? cycleChange(card, st?.cycle) : null);
   }, [st, cardId, cards]);
 
+  // cartão de cada linha que grava no cartão a partir do extrato da conta (muda quando o dono troca o cartão)
+  const cardSideKey = rows
+    .filter((r) => r.kind === "card_expense" || r.kind === "card_cash")
+    .map((r) => `${r.id}:${r.cardId}`)
+    .join(",");
+
   // Marca "Já existe" contra o que está gravado no destino escolhido.
   useEffect(() => {
     if (step !== "categorize" || !st) return;
@@ -230,14 +253,16 @@ export function ImportModal({
     }
     setDupState("checking");
     const dates = st.txs.map((t) => t.date).concat(st.dueDate ? [st.dueDate] : []).sort();
+    const from = addDaysISO(dates[0], -1);
+    const to = addDaysISO(dates[dates.length - 1], 45);
+    // no extrato da conta, o que vai para o cartão (Pix no crédito) também é conferido contra o cartão
+    const sideCards = [...new Set(cardSideKey.split(",").map((x) => Number(x.split(":")[1])).filter((n) => Number.isInteger(n) && n > 0))];
     let alive = true;
-    findImportDuplicates({
-      bankId: st.kind === "cartao" ? null : bankId,
-      cardId: st.kind === "cartao" ? cardId : null,
-      from: addDaysISO(dates[0], -1),
-      to: addDaysISO(dates[dates.length - 1], 45),
-    })
-      .then((existing) => {
+    Promise.all([
+      findImportDuplicates({ bankId: st.kind === "cartao" ? null : bankId, cardId: st.kind === "cartao" ? cardId : null, from, to }),
+      Promise.all(sideCards.map((c) => findImportDuplicates({ bankId: null, cardId: c, from, to }).then((ex) => [c, ex] as const))),
+    ])
+      .then(([existing, side]) => {
         if (!alive) return;
         setRows((prev) => {
           const base = st.kind === "cartao" ? cards.find((c) => c.id === cardId) : undefined;
@@ -245,6 +270,7 @@ export function ImportModal({
           const card = base && cycle?.checked ? { ...base, closing_day: cycle.closingDay, due_day: cycle.dueDay } : base;
           const plan = card && st.dueDate ? { card, dueDate: st.dueDate } : null;
           const dup = findDuplicateIds(dupCandidates(prev, plan), existing);
+          for (const [c, ex] of side) for (const id of findDuplicateIds(cardSideCandidates(prev.filter((r) => r.cardId === c)), ex)) dup.add(id);
           // só na fatura: é lá que a compra pendente volta confirmada com outro valor
           const near = findNearDuplicates(
             st.kind !== "cartao" ? [] : prev.filter((r) => r.kind === "normal").map((r) => ({ id: r.id, amount: r.amount, type: r.type, date: r.date, description: r.description })),
@@ -266,7 +292,7 @@ export function ImportModal({
     return () => {
       alive = false;
     };
-  }, [step, st, bankId, cardId, dupTick, cards, cycle]);
+  }, [step, st, bankId, cardId, dupTick, cards, cycle, cardSideKey]);
 
   const update = useCallback((id: string, changes: Partial<ImportRow>) => {
     setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...changes } : r)));
@@ -279,14 +305,44 @@ export function ImportModal({
   const dupCount = rows.filter(isDup).length;
   const visible = rows.filter((r) => (filter === "pending" ? !r.skip && isPending(r) : filter === "dup" ? isDup(r) : true));
 
-  const mismatch = useMemo(() => {
-    if (!st || st.kind !== "cartao" || st.total === null) return null;
-    // compras menos créditos (estorno); o pagamento da fatura anterior não entra no total
-    const read = rows
-      .filter((r) => r.kind !== "invoice_payment")
-      .reduce((s, r) => s + (r.type === "expense" ? r.amount : -r.amount), 0);
-    return Math.abs(read - st.total) > 0.05 ? read : null;
-  }, [rows, st]);
+  // Conferência: o valor do print (total da fatura ou saldo do dia) e o que buscar no servidor para comparar.
+  const reconRef = useMemo(() => {
+    if (!st) return null;
+    if (st.kind === "cartao") {
+      const card = cards.find((c) => c.id === cardId);
+      const closing = st.cycle?.closingDay ?? card?.closing_day ?? null;
+      const due = st.cycle?.dueDay ?? card?.due_day ?? null;
+      const window = closing && due && st.dueDate ? invoiceWindowFor(closing, due, st.dueDate) : null;
+      if (st.total === null || !st.dueDate || cardId === null || !closing || !due || !window) return null;
+      return { key: `card:${cardId}:${closing}:${due}:${st.dueDate}`, input: { kind: "card" as const, cardId, closingDay: closing, dueDay: due, dueDate: st.dueDate }, bank: st.total, window, date: null };
+    }
+    const last = latestBalance(st.balances);
+    if (!last || bankId === null) return null;
+    return { key: `bank:${bankId}:${last.date}`, input: { kind: "bank" as const, bankId, date: last.date }, bank: last.balance, window: null, date: last.date };
+  }, [st, cards, cardId, bankId]);
+  const [recon, setRecon] = useState<{ zenite: number | null; key: string } | null>(null);
+  const reconKey = reconRef?.key ?? null;
+  const reconInput = reconRef?.input ?? null;
+  useEffect(() => {
+    if (!reconKey || !reconInput) return;
+    let alive = true;
+    loadReconcile(reconInput)
+      .then((z) => {
+        if (alive) setRecon({ zenite: z, key: reconKey });
+      })
+      .catch(() => {
+        if (alive) setRecon(null);
+      });
+    return () => {
+      alive = false;
+    };
+    // a chave resume a entrada; dupTick: depois de um erro de importação o servidor pode ter mudado
+  }, [reconKey, dupTick]);
+  const reconcile = useMemo(() => {
+    if (!reconRef || !recon || recon.key !== reconRef.key || recon.zenite === null) return null;
+    const effect = reconRef.window ? invoiceEffect(rows, reconRef.window) : reconRef.date ? balanceEffect(rows, reconRef.date) : 0;
+    return compareReconcile(reconRef.bank, Math.round((recon.zenite + effect) * 100) / 100);
+  }, [reconRef, recon, rows]);
 
   const handleImport = useCallback(async () => {
     if (!st || importBusy.current || dupState !== "ok") return;
@@ -498,12 +554,15 @@ export function ImportModal({
 
             <p className="text-sm text-white/80">{summary(st, fileName)}</p>
 
-            {mismatch !== null && st.total !== null && (
-              <div className="flex items-start gap-2 rounded-xl border border-amber-300/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>
-                  A soma lida ({formatBRL(mismatch)}) não bate com o total da fatura ({formatBRL(st.total)}). Confira as linhas.
-                </span>
+            {reconcile && reconRef && (
+              <div
+                className={cn(
+                  "flex items-start gap-2 rounded-xl border px-4 py-3 text-sm",
+                  reconcile.status === "ok" ? "border-emerald-300/30 bg-emerald-400/10 text-emerald-100" : "border-amber-300/30 bg-amber-400/10 text-amber-100"
+                )}
+              >
+                {reconcile.status === "ok" ? <Check className="mt-0.5 h-4 w-4 shrink-0" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />}
+                <span>{reconcileText(reconcile, st, reconRef.date)}</span>
               </div>
             )}
 
@@ -597,7 +656,7 @@ export function ImportModal({
                     </span>
                   </div>
                   <div className="pl-8 md:w-56 md:pl-0">
-                    {(r.kind === "normal" || r.kind === "installment") && (
+                    {(r.kind === "normal" || r.kind === "installment" || r.kind === "card_expense") && (
                       <CategorySelect
                         value={r.categoryId}
                         categories={categories.filter((c) => c.kind === (isRefund(r) ? "expense" : r.type))}
@@ -633,13 +692,14 @@ export function ImportModal({
                         options={cards.map((c) => ({ value: String(c.id), label: `De ${cardLabel(c.name)}`, icon: "credit-card" }))}
                       />
                     )}
-                    {r.kind === "card_cash" && r.type === "expense" && (
+                    {r.kind === "card_expense" && (
                       <SelectMenu
-                        value={r.otherBankId === null ? "" : String(r.otherBankId)}
+                        value={r.cardId === null ? "" : String(r.cardId)}
                         disabled={r.skip}
-                        placeholder="Para qual conta?"
-                        onChange={(v) => update(r.id, { otherBankId: v === "" ? null : Number(v) })}
-                        options={banks.map((b) => ({ value: String(b.id), label: `Para ${b.name}`, icon: b.icon }))}
+                        placeholder="Em qual cartão?"
+                        className="mt-2"
+                        onChange={(v) => update(r.id, { cardId: v === "" ? null : Number(v) })}
+                        options={cards.map((c) => ({ value: String(c.id), label: `No ${cardLabel(c.name)}`, icon: "credit-card" }))}
                       />
                     )}
                     {r.kind === "invoice_payment" && <p className="text-xs text-white/50">Fica de fora: já entra pelo extrato da conta.</p>}

@@ -4,6 +4,7 @@ import { normalizeText } from "./text";
 import { suggestCategory, isCardPaymentText, type CategorizeContext, type CategorySource } from "./categorize";
 import { isOwnTransfer } from "./own-transfer";
 import { installmentDates, type DupCandidate } from "./import-plan";
+import { addDaysISO } from "@/lib/dates";
 
 type Kind = "income" | "expense";
 
@@ -11,9 +12,10 @@ type Kind = "income" | "expense";
  * normal: lançamento comum; installment: parcela da fatura (cria as próximas); transfer: Pix entre as
  * próprias contas; card_payment: pagamento de fatura pela conta; invoice_payment: o pagamento da fatura
  * anterior que aparece dentro da fatura (fica de fora); card_cash: Pix no crédito (transferência do cartão para a
- * conta: o valor principal não é entrada nem gasto).
+ * conta: o valor principal não é entrada nem gasto); card_expense: gasto da conta pago com o Pix no crédito (vai para
+ * a fatura do cartão).
  */
-export type RowKind = "normal" | "installment" | "transfer" | "card_payment" | "invoice_payment" | "card_cash";
+export type RowKind = "normal" | "installment" | "transfer" | "card_payment" | "invoice_payment" | "card_cash" | "card_expense";
 
 /** Linha da tela de revisão. `amount` sempre positivo; o sentido está em `type`. */
 export type ImportRow = {
@@ -28,7 +30,7 @@ export type ImportRow = {
   source: CategorySource | "manual";
   /** outra ponta da transferência; null usa a conta padrão */
   otherBankId: number | null;
-  /** cartão do pagamento de fatura */
+  /** cartão do pagamento de fatura, do Pix no crédito ou do gasto que vai para o cartão */
   cardId: number | null;
   skip: boolean;
   duplicate: boolean;
@@ -36,6 +38,8 @@ export type ImportRow = {
   pending: boolean;
   /** valor da compra parecida já gravada ("Possível duplicado"), ou null */
   nearDup: number | null;
+  /** veio do Pix no crédito (selo na revisão) */
+  pixCredit: boolean;
 };
 
 type BankLite = { id: number; name: string };
@@ -94,14 +98,39 @@ function withBankCategory(
   return hit ? { categoryId: hit.id, source: "keyword" } : cat;
 }
 
-/** Conta do banco do extrato (a outra ponta do Pix no crédito lido na fatura). */
-function bankOf(st: ParsedStatement, banks: BankLite[]): number | null {
-  return st.bank ? banks.find((b) => contains(b.name, st.bank!))?.id ?? null : null;
+/**
+ * Pix no crédito no extrato da conta: o crédito liberado e a saída de mesmo valor (no mesmo dia ou no seguinte)
+ * viram um gasto só, no cartão. A conta não muda (entrou e saiu o mesmo valor). Sem saída que case, o crédito
+ * liberado fica como transferência do cartão para a conta.
+ */
+function pairPixCredit(rows: ImportRow[]): ImportRow[] {
+  const used = new Set<string>();
+  const absorbed = new Set<string>();
+  const out = rows.map((r) => ({ ...r }));
+  for (const c of out) {
+    if (c.kind !== "card_cash" || c.type !== "income") continue;
+    const next = addDaysISO(c.date, 1);
+    const hit = out.find(
+      (r) =>
+        r.kind === "normal" &&
+        r.type === "expense" &&
+        !used.has(r.id) &&
+        Math.round(r.amount * 100) === Math.round(c.amount * 100) &&
+        (r.date === c.date || r.date === next)
+    );
+    if (!hit) continue;
+    used.add(hit.id);
+    absorbed.add(c.id);
+    hit.kind = "card_expense";
+    hit.cardId = c.cardId;
+    hit.pixCredit = true;
+  }
+  return out.filter((r) => !absorbed.has(r.id));
 }
 
 /** Transforma o que foi lido em linhas da revisão, já com tipo e categoria sugerida. */
 export function classifyRows(st: ParsedStatement, ctx: CategorizeContext, banks: BankLite[], cards: CardLite[]): ImportRow[] {
-  return st.txs.map((t) => {
+  const rows = st.txs.map((t): ImportRow => {
     const type: Kind = t.amount >= 0 ? "income" : "expense";
     const base = {
       id: t.id,
@@ -118,11 +147,13 @@ export function classifyRows(st: ParsedStatement, ctx: CategorizeContext, banks:
       duplicate: false,
       pending: t.pending === true,
       nearDup: null,
+      pixCredit: false,
     };
     if (t.cardCash) {
-      return st.kind === "cartao"
-        ? { ...base, type: "expense" as Kind, kind: "card_cash" as RowKind, otherBankId: bankOf(st, banks) }
-        : { ...base, type: "income" as Kind, kind: "card_cash" as RowKind, cardId: defaultCardId(st, cards, banks) };
+      // na fatura é o gasto em si (o Pix pago com o crédito); na conta, o crédito liberado (par resolvido em pairPixCredit)
+      if (st.kind === "cartao")
+        return { ...base, type: "expense", kind: "normal", pixCredit: true, ...withBankCategory(suggestCategory(t.description, "expense", ctx), t.bankCategory, ctx) };
+      return { ...base, type: "income", kind: "card_cash", cardId: defaultCardId(st, cards, banks) };
     }
     if (st.kind === "cartao") {
       if (type === "income" && isInvoicePaymentText(t.description)) return { ...base, kind: "invoice_payment", skip: true };
@@ -138,10 +169,13 @@ export function classifyRows(st: ParsedStatement, ctx: CategorizeContext, banks:
     if (isOwnTransfer(t.description, st.holder)) return { ...base, kind: "transfer" };
     if (type === "expense") {
       const boletoCard = cardForBoleto(t.description, cards, banks);
-      if (boletoCard !== null || isCardPaymentText(t.description)) return { ...base, kind: "card_payment", cardId: boletoCard };
+      if (boletoCard !== null) return { ...base, kind: "card_payment", cardId: boletoCard };
+      // "Pagamento Fatura" no extrato de um banco conhecido paga o cartão desse banco, quando é o único dele
+      if (isCardPaymentText(t.description)) return { ...base, kind: "card_payment", cardId: st.bank ? defaultCardId(st, cards, banks) : null };
     }
     return { ...base, kind: "normal", ...withBankCategory(suggestCategory(t.description, type, ctx), type === "expense" ? t.bankCategory : null, ctx) };
   });
+  return st.kind === "conta" ? pairPixCredit(rows) : rows;
 }
 
 /** Categoria com certeza (entra revisada): regra, histórico ou escolhida na tela. */
@@ -152,7 +186,7 @@ export function isConfident(source: ImportRow["source"]): boolean {
 /** A linha vai para "Para revisar" depois de importada. */
 export function isPending(r: ImportRow): boolean {
   if (r.kind === "card_payment") return true;
-  return (r.kind === "normal" || r.kind === "installment") && !isConfident(r.source);
+  return (r.kind === "normal" || r.kind === "installment" || r.kind === "card_expense") && !isConfident(r.source);
 }
 
 /** Linhas no formato que `findDuplicateIds` compara. */
@@ -173,6 +207,13 @@ export function dupCandidates(
     }));
 }
 
+/** Linhas de um extrato de conta que gravam no cartão, comparadas com o que já está no cartão como gasto comum. */
+export function cardSideCandidates(rows: ImportRow[]): DupCandidate[] {
+  return rows
+    .filter((r) => r.kind === "card_expense" || (r.kind === "card_cash" && r.type === "income"))
+    .map((r) => ({ id: r.id, amount: r.amount, type: "expense" as const, date: r.date, installment: null, transfer: false, expectedDate: null }));
+}
+
 /** Linhas marcadas no formato do servidor, ou a mensagem do que falta escolher. */
 export function toPayloadRows(rows: ImportRow[], defaultOtherBankId: number | null): { rows: ImportRowInput[]; error: string | null } {
   const out: ImportRowInput[] = [];
@@ -191,14 +232,12 @@ export function toPayloadRows(rows: ImportRow[], defaultOtherBankId: number | nu
     } else if (r.kind === "card_payment") {
       if (r.cardId === null) return { rows: [], error: "Escolha o cartão dos pagamentos de fatura." };
       out.push({ kind: "card_payment", description: r.description, amount: r.amount, date: r.date, cardId: r.cardId });
+    } else if (r.kind === "card_expense") {
+      if (r.cardId === null) return { rows: [], error: "Escolha o cartão do Pix no crédito." };
+      out.push({ kind: "card_expense", description: r.description, amount: r.amount, date: r.date, categoryId: r.categoryId, reviewed, cardId: r.cardId });
     } else if (r.kind === "card_cash") {
-      if (r.type === "income") {
-        if (r.cardId === null) return { rows: [], error: "Escolha o cartão dos Pix no crédito." };
-        out.push({ kind: "card_cash", amount: r.amount, date: r.date, cardId: r.cardId, bankId: null });
-      } else {
-        if (r.otherBankId === null) return { rows: [], error: "Escolha a conta dos Pix no crédito." };
-        out.push({ kind: "card_cash", amount: r.amount, date: r.date, cardId: null, bankId: r.otherBankId });
-      }
+      if (r.cardId === null) return { rows: [], error: "Escolha o cartão dos Pix no crédito." };
+      out.push({ kind: "card_cash", amount: r.amount, date: r.date, cardId: r.cardId, bankId: null });
     }
   }
   return { rows: out, error: null };

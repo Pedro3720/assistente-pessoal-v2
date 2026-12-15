@@ -4,7 +4,9 @@
 1. No app do Claude, crie o Projeto "Zênite: leitura de extratos" e cole a seção **Instruções** (abaixo, inteira) nas instruções do Projeto.
 2. Em cada conversa do Projeto, mande os prints e copie a resposta. No Zênite: Finanças, Importar, "Colar leitura do Claude", e "Ler". Nada é gravado antes de você conferir e clicar em Importar.
 3. **Prints:** role a lista até o fim e tire um print a cada tela, deixando uma ou duas linhas repetidas entre um e outro (o Claude junta as repetidas). Não pare em linha cortada nem atrás de botão flutuante ("Voltar ao topo"): o que fica cortado não entra. Na fatura, comece pelo topo (valor, vencimento e melhor dia de compra).
-4. No computador, o comando `/importar-prints` do Claude Code faz o mesmo com os prints de uma pasta e gera um arquivo `.json` que entra pela área de arrastar da janela Importar.
+4. **Gravação de tela (só no computador):** grave a tela rolando devagar e parando um instante em cada parte, passe o vídeo para a pasta `C:\Users\pedro\Zenite-importar\` e peça `/importar-prints`. O vídeo vira quadros e é lido como prints.
+5. **Conferência:** na revisão, um aviso compara o total da fatura (ou o saldo do dia) do print com o que o Zênite terá depois de importar. Verde: confere. Amarelo: mostra a diferença (normalmente faltou algum print).
+6. No computador, o comando `/importar-prints` do Claude Code faz o mesmo com os prints de uma pasta e gera um arquivo `.json` que entra pela área de arrastar da janela Importar.
 
 Quando uma leitura sair errada, a correção entra aqui (seção Correções, com a data) e você atualiza as instruções do Projeto.
 
@@ -117,3 +119,4 @@ Bradesco cartão:
 ## Correções
 - 15/12/2026: primeira versão.
 - 15/12/2026: primeiro teste com prints reais (Inter conta e cartão, Bradesco conta e cartão): todos os valores, datas, sinais e o Pix no crédito saíram certos. Ficaram de fora só as linhas cortadas na borda do print ou cobertas pelo botão "Voltar ao topo" do Bradesco; daí a dica de prints com sobreposição em "Como usar".
+- 15/12/2026: Pix no crédito. No extrato da conta, o "Crédito liberado" e o Pix de saída de mesmo valor viram um gasto só, no cartão; na fatura, o "PIX CREDITO" é esse mesmo gasto. O formato da leitura não mudou.
