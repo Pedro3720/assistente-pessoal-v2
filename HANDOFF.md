@@ -1524,6 +1524,8 @@ visível ao usuário.
   Editar 1 parcela desalinha o grupo. · Bucket `suggestions`/`avatars` sem policy de `update` (inerte, path com
   `Date.now()`). · `defaultDate` (finanças) poderia reusar `monthBounds().start`.
 
+- **Ideia para depois (pedida em 15/12/2026, precisa de brainstorm próprio):** subcategorias dentro de uma categoria de gasto (ex.: dentro de Lazer, "Esportes e atividade física" e "Viagens").
+
 ## 7. Documentos no repo
 - `AGENTS.md` / `CLAUDE.md` (instruções), `CONTEXT.md` (contexto histórico detalhado).
 - `docs/superpowers/specs/` e `docs/superpowers/plans/` — todos os specs e planos por onda/feature.
