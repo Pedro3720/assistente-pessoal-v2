@@ -1370,6 +1370,7 @@ visível ao usuário.
 - **Legenda em duas linhas** (nome inteiro, "valor · %" embaixo, sem quebrar). Fica ao lado do anel quando o card tem 300px ou mais (container query `@container`), embaixo quando estreita.
 - **Destaque:** mouse ou foco numa linha ou fatia engrossa a fatia, apaga as outras e troca o centro para a categoria. No toque, o primeiro destaca e o segundo abre os lançamentos.
 - Conferido no app (computador, card estreito, 375px com toque simulado). Sem migração.
+- **Ajuste de 15/12/2026 (branch `rosca-centro-maior`):** saiu o selo "% das receitas" (e `incomeShare`); "Saiu" 13px e valor 22px (19px acima de 8 caracteres); anel de 160px; legenda ao lado só com card de 340px ou mais, então no celular o anel fica centralizado e a legenda embaixo. Spec com seção "Ajuste de 15/12/2026".
 
 ### 3.41 Onda 34: desempenho sem mudar o visual (branch `desempenho`, mesclada na main em 15/12/2026)
 - Spec `docs/superpowers/specs/2026-12-15-desempenho-design.md`, plano `docs/superpowers/plans/2026-12-15-desempenho.md`. Relatório com as medições na pasta de notas da sessão (`desempenho-relatorio-2026-12-15.md`).
