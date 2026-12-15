@@ -104,6 +104,7 @@ export type ImportResult = { imported: number; pending: number; transfers: numbe
  *  • transfer: par de transferência entre a conta do extrato e a outra conta;
  *  • card_payment: pagamento de fatura saindo da conta, sempre para revisar;
  *  • card_cash: Pix no crédito, par de transferência que sai do cartão (entra na fatura) e entra na conta.
+ *  • card_expense: gasto pago com o Pix no crédito, gravado no cartão (bank_id nulo).
  * Com `cardCycle`, grava antes o fechamento e o vencimento lidos no print da fatura.
  * O que vem de arquivo grava `source = 'ofx'` (a restrição do banco só aceita manual, ofx e pluggy).
  */
@@ -217,6 +218,13 @@ export async function importStatement(raw: unknown): Promise<ImportResult> {
       inserts.push({ ...t, type: "expense", bank_id: from }, { ...t, type: "income", bank_id: to });
       result.imported += 1;
       result.transfers += 1;
+    } else if (r.kind === "card_expense") {
+      // gasto da conta pago com o Pix no crédito: entra na fatura do cartão, não mexe na conta
+      if (!cardIds.has(r.cardId)) throw new Error("Cartão não encontrado.");
+      checkCat(r.categoryId, "expense");
+      inserts.push({ ...blank, description: r.description, amount: r.amount, type: "expense", category_id: r.categoryId, occurred_on: r.date, reviewed: r.reviewed, bank_id: null, card_id: r.cardId });
+      result.imported += 1;
+      if (!r.reviewed) result.pending += 1;
     } else if (r.kind === "card_cash") {
       // Pix no crédito: sai do cartão (entra na fatura) e entra na conta, como transferência (fora de Entrou e Saiu)
       const theCard = cardId ?? r.cardId;

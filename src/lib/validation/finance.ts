@@ -117,6 +117,7 @@ export const importRowInput = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("transfer"), amount: importMoney, date: importDate, direction: z.enum(["out", "in"]), otherBankId: importId }),
   z.object({ kind: z.literal("card_payment"), description: importDesc, amount: importMoney, date: importDate, cardId: importId }),
   z.object({ kind: z.literal("card_cash"), amount: importMoney, date: importDate, cardId: importId.nullable(), bankId: importId.nullable() }),
+  z.object({ kind: z.literal("card_expense"), description: importDesc, amount: importMoney, date: importDate, categoryId: importCat, reviewed: z.boolean(), cardId: importId }),
 ]).superRefine((r, ctx) => {
   if (r.kind === "card_cash" && (r.cardId === null) === (r.bankId === null)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Escolha o cartão ou a conta do Pix no crédito", path: ["cardId"] });

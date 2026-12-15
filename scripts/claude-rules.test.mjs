@@ -20,12 +20,11 @@ test("Pix no crédito na conta: card_cash apontando para o cartão do banco", ()
   assert.deepEqual(out.rows, [{ kind: "card_cash", amount: 50, date: "2026-12-13", cardId: 10, bankId: null }]);
 });
 
-test("Pix no crédito na fatura: card_cash apontando para a conta do banco", () => {
+test("Pix no crédito na fatura: gasto comum no cartão (Onda 32)", () => {
   const [r] = classifyRows(st("cartao", [t({ id: "a", date: "2026-12-13", description: "PIX CREDITO", amount: -50, cardCash: true })]), ctx, banks, cards);
-  assert.equal(r.kind, "card_cash");
-  assert.equal(r.otherBankId, 1);
-  assert.deepEqual(toPayloadRows([r], null).rows, [{ kind: "card_cash", amount: 50, date: "2026-12-13", cardId: null, bankId: 1 }]);
-  assert.equal(toPayloadRows([{ ...r, otherBankId: null }], null).error, "Escolha a conta dos Pix no crédito.");
+  assert.equal(r.kind, "normal");
+  assert.equal(r.pixCredit, true);
+  assert.deepEqual(toPayloadRows([r], null).rows, [{ kind: "normal", description: "PIX CREDITO", amount: 50, type: "expense", date: "2026-12-13", categoryId: null, reviewed: false }]);
 });
 
 test("card_cash conta como transferência no Já existe", () => {
