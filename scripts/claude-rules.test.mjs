@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { classifyRows, cycleChange, dupCandidates, isPending, toPayloadRows } from "../src/lib/finance/import-rows.ts";
 import { findDuplicateIds, findNearDuplicates } from "../src/lib/finance/import-plan.ts";
+import { importRowInput, importStatementInput } from "../src/lib/validation/finance.ts";
 
 const ctx = { rules: [], history: {}, categories: [{ id: 7, name: "Transporte", kind: "expense" }, { id: 8, name: "Saúde", kind: "expense" }] };
 const banks = [{ id: 1, name: "Inter" }, { id: 2, name: "Bradesco" }];
@@ -66,4 +67,14 @@ test("cycleChange", () => {
   assert.deepEqual(cycleChange({ closing_day: 4, due_day: 12 }, { closingDay: 5, dueDay: 12 }), { closingDay: 5, dueDay: 12, checked: false });
   assert.equal(cycleChange({ closing_day: 5, due_day: 12 }, { closingDay: 5, dueDay: 12 }), null);
   assert.equal(cycleChange({ closing_day: null, due_day: null }, null), null);
+});
+
+test("validação: card_cash e cardCycle", () => {
+  assert.equal(importRowInput.safeParse({ kind: "card_cash", amount: 50, date: "2026-12-13", cardId: 10, bankId: null }).success, true);
+  assert.equal(importRowInput.safeParse({ kind: "card_cash", amount: 50, date: "2026-12-13", cardId: null, bankId: null }).success, false);
+  assert.equal(importRowInput.safeParse({ kind: "card_cash", amount: 50, date: "2026-12-13", cardId: 10, bankId: 1 }).success, false);
+  const base = { bankId: null, cardId: 10, dueDate: "2027-01-12", rows: [{ kind: "normal", description: "X", amount: 1, type: "expense", date: "2026-12-01", categoryId: null, reviewed: false }] };
+  assert.equal(importStatementInput.safeParse({ ...base, cardCycle: { closingDay: 5, dueDay: 12 } }).success, true);
+  assert.equal(importStatementInput.safeParse({ ...base, cardCycle: { closingDay: 0, dueDay: 12 } }).success, false);
+  assert.equal(importStatementInput.safeParse(base).success, true);
 });

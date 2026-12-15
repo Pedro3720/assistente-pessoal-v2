@@ -14,6 +14,7 @@ import { reviewTransaction, markReviewed } from "@/lib/actions/review";
 import { normalizeText } from "@/lib/finance/text";
 import { suggestPattern } from "@/lib/finance/rules";
 import { isCardCredit, categoryKindOf } from "@/lib/finance/card-credit";
+import { cardLabel } from "@/lib/finance/card-label";
 import { formatBRL, parseBRL } from "@/lib/money";
 import { formatDateBR } from "@/lib/dates";
 import { MoneyInput, toMoneyInput } from "./money-input";
@@ -124,13 +125,16 @@ function Body({ tx, all, categories, banks, cards }: { tx: Transaction; all: Tra
 
   if (tx.is_transfer) {
     const other = all.find((t) => t.transfer_group === tx.transfer_group && t.id !== tx.id);
-    const from = banks.find((b) => b.id === (tx.type === "expense" ? tx.bank_id : other?.bank_id));
-    const to = banks.find((b) => b.id === (tx.type === "expense" ? other?.bank_id : tx.bank_id));
+    // a ponta pode ser um cartão (Pix no crédito)
+    const nameOf = (x: Transaction | undefined) =>
+      x?.card_id ? cardLabel(cards.find((c) => c.id === x.card_id)?.name ?? "") : banks.find((b) => b.id === x?.bank_id)?.name ?? "?";
+    const from = nameOf(tx.type === "expense" ? tx : other);
+    const to = nameOf(tx.type === "expense" ? other : tx);
     return (
       <div className="space-y-2 text-sm text-white/75">
         <p className="font-display text-3xl font-bold tabular-nums text-white">{formatBRL(Number(tx.amount))}</p>
         <p>{tx.description}</p>
-        <p>De <b className="text-white">{from?.name ?? "?"}</b> para <b className="text-white">{to?.name ?? "?"}</b>, em {formatDateBR(tx.occurred_on)}.</p>
+        <p>De <b className="text-white">{from}</b> para <b className="text-white">{to}</b>, em {formatDateBR(tx.occurred_on)}.</p>
         <p className="text-xs text-white/55">Para mudar uma transferência, exclua e lance de novo.</p>
       </div>
     );
