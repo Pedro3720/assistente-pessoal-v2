@@ -26,7 +26,7 @@
   GSAP + Three.js · lucide-react · sonner · @dnd-kit · sharp (gerar assets) · IBM Plex Mono (números).
 
 ## 2. Estado atual (2026-12-08)
-- **Onda 30 (rosca dos maiores gastos no Dashboard) pronta na branch `onda30-dashboard-visual`**, ainda não mesclada; sem migração, testes 52/52 e build ok (ver 3.35).
+- **Onda 30 (rosca dos maiores gastos no Dashboard) mesclada na `main` e enviada ao GitHub em 08/12/2026**, sem migração, testes 52/52 e build ok (ver 3.35).
 - **Onda 29 (Resumo de Finanças mais visual) mesclada na `main` e enviada ao GitHub em 08/12/2026**, sem migração, testes 49/49 e build ok (ver 3.34).
 - **Onda 28 (importação de extrato e fatura em PDF) e Onda 28b (estorno no cartão) mescladas na `main` e enviadas ao GitHub em 08/12/2026**, sem migração, testes 45/45 e build ok (ver 3.32 e 3.33).
 - **Onda 27 (seletores de vidro e detalhes) mesclada na `main` (fast-forward) e enviada ao GitHub em 08/12/2026**, build ok, sem migração (ver 3.31).
@@ -1314,7 +1314,7 @@ visível ao usuário.
 - **Testes:** `scripts/spend-pace.test.mjs`; 49/49.
 - **Commits:** `33f3e82` spec, `388271c` cálculo, `60af3e7` telas.
 
-### 3.35 Onda 30: rosca dos maiores gastos no Dashboard (branch `onda30-dashboard-visual`)
+### 3.35 Onda 30: rosca dos maiores gastos no Dashboard (mesclada na `main` em 08/12/2026)
 - Spec `docs/superpowers/specs/2026-12-08-onda30-dashboard-visual-design.md`, plano `docs/superpowers/plans/2026-12-08-onda30-dashboard-visual.md`.
 - **Histórico:** o primeiro desenho (cards do topo com selo e contexto, e o gráfico de ritmo no card Finanças) foi revisto pelo dono na prévia final: ele preferiu os 4 cards do topo minimalistas como estão e pediu só um gráfico mais simples, uma pizza dos 4 maiores gastos.
 - **O que mudou:** no card "Finanças do mês" o anel de porcentagem virou uma rosca (`src/components/dashboard/spend-donut.tsx`) com as 4 maiores categorias e a fatia "Outros" (cinza `#64748b`), o total que saiu no meio e a legenda com valor e porcentagem. Cada categoria leva a Lançamentos filtrado (`/financas?aba=lancamentos&cat=<id>`). Link "Ver resumo" no cabeçalho. Receitas, Despesas e Saldo continuam embaixo.
