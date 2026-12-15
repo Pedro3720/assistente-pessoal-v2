@@ -20,8 +20,11 @@
 - **Deploy (Vercel):** `git push origin main` → a Vercel builda e publica sozinha.
 - **Supabase:** projeto `qlqewlrzjlbwrybwrimt` (mesmo banco dev e prod). Chaves no `.env.local` (NÃO commitado;
   a `SUPABASE_SECRET_KEY` foi **rotacionada em 2026-07-07** — o valor atual está no `.env.local`).
-- **CLI do Supabase é BLOQUEADA nesta máquina** (Application Control do Windows). **Toda migração é rodada
-  MANUALMENTE**: copiar o SQL de `supabase/migrations/*.sql` e colar no **Supabase → SQL Editor**.
+- **CLI do Supabase funciona desde 15/12/2026** (3.6.0 em `C:/Users/pedro/.local/bin/supabase.exe`, logada e com a pasta ligada
+  ao projeto; o bloqueio do Windows não vale mais). Comandos remotos levam `--remote` (não há Docker local). O histórico de
+  migrações foi reparado (as 27 de `supabase/migrations/` constam como aplicadas). Migração nova: criar o arquivo e rodar
+  `supabase db push --remote` **com o OK do dono** (antes, conferir com `supabase migration list --remote`). Colar no
+  **SQL Editor** continua valendo como alternativa. **Vercel CLI** também logada (`.vercel/` na pasta principal).
 - Stack: Next 16.2.9 (App Router) · React 19 · TS strict · Tailwind v4 · @supabase/ssr + supabase-js · Zod ·
   GSAP + Three.js · lucide-react · sonner · @dnd-kit · sharp (gerar assets) · IBM Plex Mono (números).
 
@@ -1387,7 +1390,16 @@ visível ao usuário.
 - Commits `7935495`, `4afe6d1`, `f2b9e96`, `e54fb50`, `0f39a53`, `cc535ae` (e o merge da `main`). Sem migração.
 - **Conferido em produção (15/12/2026, depois do deploy):** `x-vercel-id` `gru1::gru1` nas páginas; nos logs do Supabase as chamadas do servidor (inclusive o cron de lembretes) passaram de `IAD` com 450 a 800 ms para `GRU` com 15 a 38 ms.
 
+### 3.42 Infra: CLIs ligadas e limpeza da Vercel e do Supabase (15/12/2026, sem mudança de código)
+- **Supabase:** CLI instalada e ligada; histórico de migrações reparado com `supabase migration repair` (6 registros avulsos do conector viraram "reverted", as 27 locais "applied"). Só a tabela de controle mudou, nenhum dado.
+- **Vercel:** removida a integração Supabase da Vercel (tipo externo, sem recurso gerenciado), que levou 13 variáveis sem uso (`POSTGRES_*`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET`).
+- **Preview sem segredos:** 14 variáveis (Pluggy, Upstash, `CRON_SECRET`, VAPID privada e subject, `ADMIN_EMAIL`, Google, `SUPABASE_SECRET_KEY`, `APP_ENCRYPTION_KEY`) agora valem só em Produção. No Preview ficam só as `NEXT_PUBLIC_*`. Os previews do Dependabot continuam buildando, mas não acessam o banco nem os serviços reais.
+- **Região padrão do projeto na Vercel:** `gru1` (antes `iad1`; o `vercel.json` já mandava).
+- **Variáveis que o código lê e não existem na Vercel:** `NEXT_PUBLIC_GOOGLE_LOGIN_ON` (sem ela o botão "Entrar com Google" não aparece em produção) e `APP_URL` (o Pluggy cai na `VERCEL_URL`). Decisão do dono.
+
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
+
+- **Chaves antigas (JWT `anon` e `service_role`) do Supabase ainda ativas:** nada usa (código, `pg_cron` e 24 h de logs conferidos). Desligar em Supabase, Settings, API Keys, Legacy API Keys.
 
 - **Onda 34 (desempenho):** região conferida em produção. Vale o dono sentir no uso do dia a dia (celular e PC). Melhorias que ficaram fora: esqueletos de carregamento, Finanças com menos esperas em fila, menos JS no cliente e ligar o Speed Insights (mudar o banco de região não é preciso).
 
