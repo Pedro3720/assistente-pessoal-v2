@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { getAuthUser } from "@/lib/auth/user";
 import { getProfile } from "@/lib/data/profile";
 import { ProfileForm } from "@/components/profile/profile-form";
 import { AppearancePicker } from "@/components/appearance/appearance-picker";
@@ -9,11 +9,7 @@ import { GoogleIdentity } from "@/components/profile/google-identity";
 import { PageHero, GlassCard } from "@/components/immersive";
 
 export default async function PerfilPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const profile = await getProfile();
+  const [user, profile] = await Promise.all([getAuthUser(), getProfile()]);
   const name = profile?.display_name || user?.email?.split("@")[0] || "";
 
   return (

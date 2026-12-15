@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { CircleDot, CheckCheck, Lightbulb } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthUser } from "@/lib/auth/user";
 import { isAdminEmail } from "@/lib/auth/admin";
 import { getAllSuggestions } from "@/lib/data/suggestion";
 import { AdminSuggestionsView } from "@/components/suggestions/admin-suggestions-view";
@@ -9,10 +9,7 @@ import { PageHero, StatStrip, StatCard } from "@/components/immersive";
 import { BackgroundButton } from "@/components/appearance/background-button";
 
 export default async function AdminSugestoesPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthUser();
   if (!isAdminEmail(user?.email)) redirect("/");
 
   const suggestions = await getAllSuggestions();

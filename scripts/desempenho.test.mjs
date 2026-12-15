@@ -35,3 +35,16 @@ test("middleware não roda em arquivos estáticos do PWA", () => {
     assert.equal(re.test(p), true, `${p} deveria passar pelo middleware`);
   }
 });
+
+test("auth.getUser() no servidor só passa pelo helper getAuthUser", () => {
+  const permitidos = new Set([
+    "src/lib/auth/user.ts", // o helper
+    "src/lib/supabase/middleware.ts", // borda, requisição própria
+    "src/components/profile/google-identity.tsx", // cliente (navegador)
+  ]);
+  const achados = walk("src")
+    .filter((f) => !f.startsWith("src/app/api/")) // route handlers: uma chamada por requisição
+    .filter((f) => !permitidos.has(f))
+    .filter((f) => /auth\.getUser\(/.test(read(f)));
+  assert.deepEqual(achados, []);
+});

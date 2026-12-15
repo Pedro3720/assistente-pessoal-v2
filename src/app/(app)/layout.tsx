@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthUser } from "@/lib/auth/user";
 import { getProfile } from "@/lib/data/profile";
 import { Sidebar } from "@/components/layout/sidebar";
 import { NotificationBanner } from "@/components/notifications/notification-banner";
@@ -13,15 +13,12 @@ import { ConfirmProvider } from "@/components/immersive";
 import { DEFAULT_APPEARANCE } from "@/lib/appearance/schema";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Os dois em paralelo; getProfile reaproveita a mesma conferência de sessão.
+  const [user, profile] = await Promise.all([getAuthUser(), getProfile()]);
 
   // Defesa em profundidade: o middleware já bloqueia, mas conferimos aqui também.
   if (!user) redirect("/login");
 
-  const profile = await getProfile();
   const isAdmin = isAdminEmail(user.email);
 
   return (

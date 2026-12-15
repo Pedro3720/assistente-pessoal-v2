@@ -2,7 +2,7 @@ import { Link } from "next-view-transitions";
 import {
   Wallet, Calendar, ListChecks, CreditCard, Plus, TrendingUp, TrendingDown,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthUser } from "@/lib/auth/user";
 import { getDashboardData, type DashboardData } from "@/lib/data/dashboard";
 import { getProfile } from "@/lib/data/profile";
 import { formatDateBR, formatTimeBR } from "@/lib/dates";
@@ -24,19 +24,19 @@ function nextDay(date: string): string {
 const TITLE = "text-base font-bold tracking-tight text-white";
 
 export default async function Dashboard() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const profile = await getProfile();
+  // Sessão, perfil e dados em paralelo (antes eram três esperas em fila).
+  const [user, profile, result] = await Promise.all([
+    getAuthUser(),
+    getProfile(),
+    getDashboardData().then(
+      (data) => ({ ok: true as const, data }),
+      (e: unknown) => ({ ok: false as const, message: e instanceof Error ? e.message : "Erro desconhecido" })
+    ),
+  ]);
   const displayName = profile?.display_name || user?.email?.split("@")[0] || "";
 
-  let data: DashboardData;
-  try {
-    data = await getDashboardData();
-  } catch (e) {
-    return <DashboardError message={e instanceof Error ? e.message : "Erro desconhecido"} />;
-  }
+  if (!result.ok) return <DashboardError message={result.message} />;
+  const data: DashboardData = result.data;
 
   const now = new Date();
   const h = spHour(now);

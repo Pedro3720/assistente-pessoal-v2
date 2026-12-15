@@ -1,14 +1,15 @@
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { getAuthUser } from "@/lib/auth/user";
 import { parseAppearance } from "@/lib/appearance/schema";
 import type { Profile } from "@/types/profile";
 
-export async function getProfile(): Promise<Profile | null> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+/** Memoizado por requisição: layout e página dividem a mesma leitura. */
+export const getProfile = cache(async (): Promise<Profile | null> => {
+  const user = await getAuthUser();
   if (!user) return null;
 
+  const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
     .select("id, display_name, phone, avatar_url, appearance")
@@ -22,4 +23,4 @@ export async function getProfile(): Promise<Profile | null> {
   }
   if (!data) return null;
   return { ...(data as Omit<Profile, "appearance">), appearance: parseAppearance(data.appearance) };
-}
+});
