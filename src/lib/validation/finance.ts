@@ -116,7 +116,11 @@ export const importRowInput = z.discriminatedUnion("kind", [
   }),
   z.object({ kind: z.literal("transfer"), amount: importMoney, date: importDate, direction: z.enum(["out", "in"]), otherBankId: importId }),
   z.object({ kind: z.literal("card_payment"), description: importDesc, amount: importMoney, date: importDate, cardId: importId }),
+  z.object({ kind: z.literal("card_cash"), amount: importMoney, date: importDate, cardId: importId.nullable(), bankId: importId.nullable() }),
 ]).superRefine((r, ctx) => {
+  if (r.kind === "card_cash" && (r.cardId === null) === (r.bankId === null)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Escolha o cartão ou a conta do Pix no crédito", path: ["cardId"] });
+  }
   if (r.kind === "installment" && (r.total < 2 || r.no > r.total)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Parcela inválida", path: ["no"] });
   }
@@ -128,6 +132,8 @@ export const importStatementInput = z.object({
   cardId: importId.nullable(),
   dueDate: importDate.nullable(),
   rows: z.array(importRowInput).min(1, "Nada para importar").max(500),
+  /** fechamento e vencimento lidos no print da fatura, gravados no cartão antes das parcelas */
+  cardCycle: z.object({ closingDay: z.number().int().min(1).max(31), dueDay: z.number().int().min(1).max(31) }).nullable().optional(),
 });
 
 export const importRangeInput = z.object({

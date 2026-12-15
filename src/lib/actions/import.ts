@@ -72,7 +72,7 @@ export async function findImportDuplicates(raw: unknown): Promise<ExistingTx[]> 
   const { supabase } = await requireUser();
   let q = supabase
     .from("transactions")
-    .select("id,amount,type,occurred_on,is_transfer,installments,installment_no")
+    .select("id,amount,type,occurred_on,is_transfer,installments,installment_no,description")
     .gte("occurred_on", from)
     .lte("occurred_on", to)
     .order("occurred_on")
@@ -90,6 +90,7 @@ export async function findImportDuplicates(raw: unknown): Promise<ExistingTx[]> 
     is_transfer: Boolean(r.is_transfer),
     installments: Number(r.installments) || 1,
     installment_no: Number(r.installment_no) || 1,
+    description: (r.description as string | null) ?? "",
   }));
 }
 
@@ -101,11 +102,13 @@ export type ImportResult = { imported: number; pending: number; transfers: numbe
  *  • installment: a parcela lida e as seguintes até a última, cada uma no fechamento da sua fatura;
  *    só a parcela lida carrega o "para revisar";
  *  • transfer: par de transferência entre a conta do extrato e a outra conta;
- *  • card_payment: pagamento de fatura saindo da conta, sempre para revisar.
+ *  • card_payment: pagamento de fatura saindo da conta, sempre para revisar;
+ *  • card_cash: Pix no crédito, par de transferência que sai do cartão (entra na fatura) e entra na conta.
+ * Com `cardCycle`, grava antes o fechamento e o vencimento lidos no print da fatura.
  * O que vem de arquivo grava `source = 'ofx'` (a restrição do banco só aceita manual, ofx e pluggy).
  */
 export async function importStatement(raw: unknown): Promise<ImportResult> {
-  const { bankId, cardId, dueDate, rows } = importStatementInput.parse(raw);
+  const { bankId, cardId, dueDate, rows, cardCycle } = importStatementInput.parse(raw);
   if ((bankId === null) === (cardId === null)) throw new Error("Escolha a conta ou o cartão de destino.");
   const { supabase, userId } = await requireUser();
   await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");
@@ -137,6 +140,16 @@ export async function importStatement(raw: unknown): Promise<ImportResult> {
     const { data, error } = await supabase.from("credit_cards").select("closing_day,due_day").eq("id", cardId).single();
     if (error || !data) throw new Error("Cartão não encontrado.");
     card = data as { closing_day: number | null; due_day: number | null };
+  }
+  if (cardCycle) {
+    if (cardId === null) throw new Error("O ciclo só vale para a fatura de um cartão.");
+    const { error } = await supabase
+      .from("credit_cards")
+      .update({ closing_day: cardCycle.closingDay, due_day: cardCycle.dueDay })
+      .eq("id", cardId)
+      .eq("user_id", userId);
+    if (error) throw new Error(error.message);
+    card = { closing_day: cardCycle.closingDay, due_day: cardCycle.dueDay };
   }
 
   const blank = {
@@ -202,6 +215,17 @@ export async function importStatement(raw: unknown): Promise<ImportResult> {
         transfer_group: randomUUID(),
       };
       inserts.push({ ...t, type: "expense", bank_id: from }, { ...t, type: "income", bank_id: to });
+      result.imported += 1;
+      result.transfers += 1;
+    } else if (r.kind === "card_cash") {
+      // Pix no crédito: sai do cartão (entra na fatura) e entra na conta, como transferência (fora de Entrou e Saiu)
+      const theCard = cardId ?? r.cardId;
+      const theBank = bankId ?? r.bankId;
+      if (theCard === null || theBank === null) throw new Error("Escolha o cartão e a conta do Pix no crédito.");
+      if (!cardIds.has(theCard)) throw new Error("Cartão não encontrado.");
+      bankName(theBank);
+      const t = { ...blank, description: "Pix no crédito", amount: r.amount, occurred_on: r.date, is_transfer: true, transfer_group: randomUUID() };
+      inserts.push({ ...t, type: "expense", bank_id: null, card_id: theCard }, { ...t, type: "income", bank_id: theBank, card_id: null });
       result.imported += 1;
       result.transfers += 1;
     } else {

@@ -16,6 +16,12 @@ export type StatementTx = {
   description: string;
   amount: number;
   installment: { no: number; total: number } | null;
+  /** compra ainda não confirmada ("PENDING" no Inter) */
+  pending?: boolean;
+  /** categoria que o próprio banco mostra (Inter cartão) */
+  bankCategory?: string | null;
+  /** valor principal do Pix no crédito (transferência do cartão para a conta) */
+  cardCash?: boolean;
 };
 
 export type ParsedStatement = {
@@ -27,4 +33,8 @@ export type ParsedStatement = {
   dueDate: string | null;
   total: number | null;
   txs: StatementTx[];
+  /** ciclo do cartão lido no print da fatura (melhor dia de compra e vencimento) */
+  cycle?: { closingDay: number; dueDay: number } | null;
+  /** saldo do dia mostrado na tela (usado na Onda 33) */
+  balances?: { date: string; balance: number }[];
 };

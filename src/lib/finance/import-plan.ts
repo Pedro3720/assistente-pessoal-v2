@@ -1,5 +1,6 @@
 import { shiftMonth } from "@/lib/dates";
 import { cycleWindow } from "./billing-cycle";
+import { merchantKey } from "./merchant-key";
 
 type Kind = "income" | "expense";
 
@@ -33,6 +34,8 @@ export type ExistingTx = {
   is_transfer: boolean;
   installments: number;
   installment_no: number;
+  /** descrição gravada, para achar a compra parecida (pendente que confirmou com outro valor) */
+  description?: string;
 };
 
 /** Linha lida, do jeito que a comparação precisa. `amount` sempre positivo. */
@@ -103,4 +106,38 @@ export function findDuplicateIds(rows: DupCandidate[], existing: ExistingTx[]): 
   const dup = new Set<string>();
   for (const ri of owner.values()) dup.add(rows[ri].id);
   return dup;
+}
+
+/** Linha que pode ser a mesma compra de antes com outro valor (pendente que confirmou). */
+export type NearCandidate = { id: string; amount: number; type: Kind; date: string; description: string };
+
+/**
+ * Compra parecida já gravada: mesma loja (`merchantKey`), mesmo tipo, até 2 dias e valor até 10% diferente.
+ * Ignora as linhas em `taken` (já são "Já existe") e usa cada transação gravada uma vez só.
+ * Devolve id da linha -> valor da transação gravada.
+ */
+export function findNearDuplicates(rows: NearCandidate[], existing: ExistingTx[], taken: Set<string>): Map<string, number> {
+  const out = new Map<string, number>();
+  const used = new Set<number>();
+  for (const r of rows) {
+    if (taken.has(r.id)) continue;
+    const key = merchantKey(r.description);
+    if (!key) continue;
+    const hit = existing.find(
+      (e) =>
+        !used.has(e.id) &&
+        !e.is_transfer &&
+        e.installments <= 1 &&
+        e.type === r.type &&
+        e.description !== undefined &&
+        merchantKey(e.description) === key &&
+        dayDiff(e.occurred_on, r.date) <= 2 &&
+        Math.abs(e.amount - r.amount) <= r.amount * 0.1
+    );
+    if (hit) {
+      used.add(hit.id);
+      out.set(r.id, hit.amount);
+    }
+  }
+  return out;
 }

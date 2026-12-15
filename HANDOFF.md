@@ -1323,10 +1323,25 @@ visível ao usuário.
 - **Testes:** `scripts/top-spend.test.mjs`; 52/52.
 - **Commits:** `c455009` e `1b13d72` spec, `6cf79b5` plano, `db56399` cálculo, `113cdb4` tela.
 
-### 3.36 Resumo de Finanças no celular (branch `fix-resumo-celular`, 15/12/2026)
+### 3.36 Resumo de Finanças no celular (branch `fix-resumo-celular`, mesclada na main em 15/12/2026)
 - **Problema:** em 375px os valores de Entrou, Saiu e Resultado (texto `text-lg` em 3 colunas iguais) quebravam de linha e o Resultado encostava no Saiu.
 - **O que mudou** (`src/components/finance/summary-view.tsx`): no celular os valores de Tenho, Devo, Entrou, Saiu e Resultado ficam em 15px e sem quebra (`whitespace-nowrap`), e a linha Entrou, Saiu e Resultado usa `flex justify-between` (cada coluna com a largura do próprio valor). A partir de `sm` volta ao grid de 3 colunas e `text-lg`.
 - **Conferido:** em 375px nenhum valor estoura o card, inclusive no Dashboard. Sem migração.
+
+### 3.37 Onda 31: importar prints dos bancos pela leitura do Claude (branch `onda31-leitura-claude`, mesclada na main em 15/12/2026)
+- Spec `docs/superpowers/specs/2026-12-15-onda31-leitura-claude-design.md`, plano `docs/superpowers/plans/2026-12-15-onda31-leitura-claude.md`.
+- **Ideia:** atualizar as movimentações todo dia mandando prints dos apps do Inter e do Bradesco, sem gerar PDF ou OFX. O app **não chama o Claude** (sem API paga): o Claude do plano do dono lê os prints e devolve um texto JSON (`"zenite": 1`, um bloco por tela) que se cola na janela Importar ou entra como `.json`.
+- **Onde o Claude lê:** Projeto no app do Claude no celular (instruções em `docs/importacao/leitura-claude.md`, seção "Instruções", que o dono cola no Projeto) e o comando `/importar-prints` do Claude Code (`.claude/skills/importar-prints/SKILL.md`, lê os prints de `C:\Users\pedro\Zenite-importar\` e grava o `.json` lá). Erros de leitura viram regra nova em `leitura-claude.md` (seção Correções).
+- **Leitor:** `src/lib/parsers/claude/reading.ts` (`parseReading(texto, hoje)`), valida com zod e converte cada bloco no `ParsedStatement` do PDF. Data sem ano ganha o ano mais recente que não passa de amanhã; vencimento sem ano fica depois da compra mais nova; "SALDO ANTERIOR" sai; fechamento = melhor dia de compra menos 1.
+- **Regras novas na revisão** (`import-rows.ts`, `import-plan.ts`):
+  - Pendente ("PENDING") entra normal com selo "Pendente"; na fatura, compra da mesma loja, até 2 dias e valor até 10% diferente de uma já gravada vira "Possível duplicado", desmarcada.
+  - Pix no crédito (`card_cash`): par de transferência, sai do cartão (entra na fatura) e entra na conta; fica fora de Entrou e Saiu. Juros e IOF são gasto. A lista e o detalhe mostram "De Cartão Inter para Inter".
+  - Categoria do Inter vira sugestão quando o dono tem categoria de mesmo nome (sem regra e sem histórico).
+  - Fatura sem vencimento: parcela entra como compra comum com "(2/6)" na descrição.
+  - Ciclo do cartão: print com melhor dia e vencimento sugere "Atualizar Cartão X: fecha dia 5, vence dia 12" (marcado quando o cartão não tem os dias); o servidor grava `closing_day`/`due_day` antes das parcelas.
+- **Janela Importar:** botão "Colar leitura do Claude", `.json` aceito, chips dos blocos (um de cada vez, "Próximo bloco" no fim).
+- **Testes:** `scripts/claude-reading.test.mjs` e `scripts/claude-rules.test.mjs`; 66/66. Conferido no app com leitura inventada (sem importar). Sem migração.
+- **Teste real:** 6 prints (Inter e Bradesco, conta e cartão) lidos certos nos 4 blocos; só ficaram de fora linhas cortadas no print (dica de sobreposição no guia). Melhorias anotadas: escolher sozinho o Cartão Inter no "Pagamento Fatura" do extrato Inter; avisar quando a fatura foi lida pela metade (soma lida x total). Próximas: Onda 32 (leitor por OCR no navegador e comparação prática com a leitura do Claude) e Onda 33 (gravação de tela pelo Claude e aviso "Saldo confere").
 
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 

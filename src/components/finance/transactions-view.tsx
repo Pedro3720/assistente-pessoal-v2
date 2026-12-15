@@ -132,9 +132,10 @@ export function TransactionsView({
   function origin(t: Transaction): string {
     if (t.is_transfer) {
       const other = allTx.find((x) => x.transfer_group === t.transfer_group && x.id !== t.id);
-      const a = banks.find((b) => b.id === t.bank_id)?.name ?? "?";
-      const b = banks.find((x) => x.id === other?.bank_id)?.name ?? "?";
-      return t.type === "expense" ? `De ${a} para ${b}` : `De ${b} para ${a}`;
+      // a ponta pode ser um cartão (Pix no crédito)
+      const name = (x: Transaction | undefined) =>
+        x?.card_id ? cardLabel(cards.find((c) => c.id === x.card_id)?.name ?? "") : banks.find((b) => b.id === x?.bank_id)?.name ?? "?";
+      return t.type === "expense" ? `De ${name(t)} para ${name(other)}` : `De ${name(other)} para ${name(t)}`;
     }
     const where = t.card_id ? cardLabel(cards.find((c) => c.id === t.card_id)?.name ?? "") : banks.find((b) => b.id === t.bank_id)?.name ?? "";
     return t.installments > 1 ? `${where} · parcela ${t.installment_no}/${t.installments}` : where;
