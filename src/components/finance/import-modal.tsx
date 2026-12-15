@@ -9,6 +9,7 @@ import { parseReading } from "@/lib/parsers/claude/reading";
 import { findImportDuplicates, importStatement, loadImportContext, loadReconcile, type ImportResult } from "@/lib/actions/import";
 import { cardSideCandidates, classifyRows, cycleChange, defaultBankId, defaultCardId, dupCandidates, isPending, toPayloadRows, type ImportRow } from "@/lib/finance/import-rows";
 import { balanceEffect, compareReconcile, invoiceEffect, invoiceWindowFor, latestBalance, type Reconcile } from "@/lib/finance/reconcile";
+import { findOldInstallmentDups, inferDueDate, markOldInstallments } from "@/lib/finance/old-installment";
 import { findDuplicateIds, findNearDuplicates } from "@/lib/finance/import-plan";
 import type { CategorizeContext } from "@/lib/finance/categorize";
 import { addDaysISO, formatDateBR, todayISO } from "@/lib/dates";
@@ -95,6 +96,7 @@ function badges(r: ImportRow, refund: boolean): { label: string; tone: Tone }[] 
   if (r.pending) out.push({ label: "Pendente", tone: "warn" });
   if (refund) out.push({ label: "Estorno", tone: "info" });
   if (r.installment) out.push({ label: `Parcela ${r.installment.no} de ${r.installment.total}`, tone: "info" });
+  if (r.kind === "old_installment") out.push({ label: "Parcela de compra antiga", tone: "warn" });
   const src: Record<ImportRow["source"], { label: string; tone: Tone }> = {
     rule: { label: "Regra", tone: "ok" },
     history: { label: "Histórico", tone: "ok" },
@@ -169,8 +171,17 @@ export function ImportModal({
   /** Abre um bloco lido na revisão, com o destino padrão. */
   const openBlock = useCallback(
     (statement: ParsedStatement, ctx: CategorizeContext) => {
-      setSt(statement);
-      setRows(classifyRows(statement, ctx, banks, cards));
+      // fatura sem vencimento na leitura: deduz pelo ciclo do cartão pré-selecionado (do print, se o cartão não tem)
+      let eff = statement;
+      if (statement.kind === "cartao" && !statement.dueDate) {
+        const card = cards.find((c) => c.id === defaultCardId(statement, cards, banks));
+        const closing = card?.closing_day ?? statement.cycle?.closingDay ?? null;
+        const due = card?.due_day ?? statement.cycle?.dueDay ?? null;
+        const inferred = inferDueDate(closing, due, statement.txs.map((t) => t.date));
+        if (inferred) eff = { ...statement, dueDate: inferred };
+      }
+      setSt(eff);
+      setRows(classifyRows(eff, ctx, banks, cards));
       if (statement.kind === "cartao") {
         setCardId(defaultCardId(statement, cards, banks));
         setBankId(null);
@@ -231,6 +242,18 @@ export function ImportModal({
     setCycle(card ? cycleChange(card, st?.cycle) : null);
   }, [st, cardId, cards]);
 
+  // Período da fatura do cartão escolhido (com o ciclo do print, se marcado): define a parcela de compra antiga.
+  const invoiceWindow = useMemo(() => {
+    if (!st || st.kind !== "cartao" || !st.dueDate || cardId === null) return null;
+    const card = cards.find((c) => c.id === cardId);
+    const closing = cycle?.checked ? cycle.closingDay : card?.closing_day ?? null;
+    const due = cycle?.checked ? cycle.dueDay : card?.due_day ?? null;
+    return invoiceWindowFor(closing, due, st.dueDate);
+  }, [st, cardId, cards, cycle]);
+  useEffect(() => {
+    setRows((prev) => markOldInstallments(prev, invoiceWindow));
+  }, [invoiceWindow]);
+
   // cartão de cada linha que grava no cartão a partir do extrato da conta (muda quando o dono troca o cartão)
   const cardSideKey = rows
     .filter((r) => r.kind === "card_expense" || r.kind === "card_cash")
@@ -270,6 +293,9 @@ export function ImportModal({
           const card = base && cycle?.checked ? { ...base, closing_day: cycle.closingDay, due_day: cycle.dueDay } : base;
           const plan = card && st.dueDate ? { card, dueDate: st.dueDate } : null;
           const dup = findDuplicateIds(dupCandidates(prev, plan), existing);
+          // parcela de compra antiga: confere com as parcelas já gravadas perto do fechamento desta fatura
+          const closingDate = prev.find((r) => r.kind === "old_installment")?.parcel?.closingDate;
+          if (st.kind === "cartao" && closingDate) for (const id of findOldInstallmentDups(prev, existing, closingDate)) dup.add(id);
           for (const [c, ex] of side) for (const id of findDuplicateIds(cardSideCandidates(prev.filter((r) => r.cardId === c)), ex)) dup.add(id);
           // só na fatura: é lá que a compra pendente volta confirmada com outro valor
           const near = findNearDuplicates(
@@ -656,7 +682,7 @@ export function ImportModal({
                     </span>
                   </div>
                   <div className="pl-8 md:w-56 md:pl-0">
-                    {(r.kind === "normal" || r.kind === "installment" || r.kind === "card_expense") && (
+                    {(r.kind === "normal" || r.kind === "installment" || r.kind === "card_expense" || r.kind === "old_installment") && (
                       <CategorySelect
                         value={r.categoryId}
                         categories={categories.filter((c) => c.kind === (isRefund(r) ? "expense" : r.type))}
@@ -664,6 +690,34 @@ export function ImportModal({
                         disabled={r.skip}
                         onChange={(id) => update(r.id, { categoryId: id, source: id === null ? "none" : "manual" })}
                       />
+                    )}
+                    {r.kind === "old_installment" && r.parcel && (
+                      <div className="mt-2 flex items-center gap-2 text-xs text-white/60">
+                        <span>Parcela</span>
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          min={1}
+                          max={99}
+                          aria-label={`Número da parcela de ${r.description}`}
+                          value={r.parcel.no ?? ""}
+                          disabled={r.skip}
+                          onChange={(e) => update(r.id, { parcel: { ...r.parcel!, no: e.target.value === "" ? null : Number(e.target.value) } })}
+                          className="num h-8 w-14 rounded-lg border border-white/15 bg-white/[0.06] px-2 text-center text-sm text-white outline-none focus:border-white/40 disabled:opacity-50"
+                        />
+                        <span>de</span>
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          min={2}
+                          max={99}
+                          aria-label={`Total de parcelas de ${r.description}`}
+                          value={r.parcel.total ?? ""}
+                          disabled={r.skip}
+                          onChange={(e) => update(r.id, { parcel: { ...r.parcel!, total: e.target.value === "" ? null : Number(e.target.value) } })}
+                          className="num h-8 w-14 rounded-lg border border-white/15 bg-white/[0.06] px-2 text-center text-sm text-white outline-none focus:border-white/40 disabled:opacity-50"
+                        />
+                      </div>
                     )}
                     {r.kind === "transfer" && (
                       <SelectMenu
