@@ -75,6 +75,7 @@ import { parseReading } from "../src/lib/parsers/claude/reading.ts";
 const TODAY = "2026-12-15";
 const tx = (o) => ({ parcela: null, pendente: false, categoria_banco: null, tipo: null, ...o });
 const wrap = (blocos) => JSON.stringify({ zenite: 1, blocos });
+const FENCE = "`".repeat(3);
 
 test("aceita cercas de código e texto em volta", () => {
   const body = wrap([{ tela: "inter-conta", final_cartao: null, titular: "MARIA TESTE", fatura: null, saldos: [], lancamentos: [tx({ data: "13/12/2026", descricao: "Pix enviado Joao", valor: -50 })] }]);
