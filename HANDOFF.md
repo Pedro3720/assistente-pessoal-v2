@@ -1396,7 +1396,8 @@ visível ao usuário.
 - **Preview sem segredos:** 14 variáveis (Pluggy, Upstash, `CRON_SECRET`, VAPID privada e subject, `ADMIN_EMAIL`, Google, `SUPABASE_SECRET_KEY`, `APP_ENCRYPTION_KEY`) agora valem só em Produção. No Preview ficam só as `NEXT_PUBLIC_*`. Os previews do Dependabot continuam buildando, mas não acessam o banco nem os serviços reais.
 - **Chaves antigas (JWT `anon` e `service_role`) desligadas no Supabase** em 15/12/2026 (Settings, API Keys, Legacy). Nada usava: código, `pg_cron` e 24 h de logs conferidos; o app só usa `sb_publishable` e `sb_secret`. Dá para religar no mesmo lugar.
 - **Região padrão do projeto na Vercel:** `gru1` (antes `iad1`; o `vercel.json` já mandava).
-- **Variáveis que o código lê e não existem na Vercel:** `NEXT_PUBLIC_GOOGLE_LOGIN_ON` (sem ela o botão "Entrar com Google" não aparece em produção) e `APP_URL` (o Pluggy cai na `VERCEL_URL`). Decisão do dono.
+- **Login com Google ligado (pendência da Onda 17):** provider Google ligado no Supabase com o cliente `619072094504-...` (o redirect do Supabase já estava no Google Cloud), **Allow manual linking** ligado, `https://assistente-pessoal-v2.vercel.app/**` na allowlist de Redirect URLs (o botão volta com `?next=`) e `NEXT_PUBLIC_GOOGLE_LOGIN_ON=1` na Vercel (Produção) e no `.env.local`. O botão só aparece depois de um build novo. Falta o teste do dono: entrar por senha, vincular em /perfil, sair e entrar com Google (mesmo `user_id`).
+- **`APP_URL`** segue fora da Vercel (o Pluggy cai na `VERCEL_URL`).
 
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 
