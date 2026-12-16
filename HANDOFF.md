@@ -29,7 +29,7 @@
   GSAP + Three.js · lucide-react · sonner · @dnd-kit · sharp (gerar assets) · IBM Plex Mono (números).
 
 ## 2. Estado atual (2026-12-15)
-- **Ondas 35 a 37 (Academia, inspirada no Hevy, sem limite de fichas) prontas no branch `onda35-academia`, NÃO mescladas nem enviadas** (aguardam o OK do dono). Migrações `0027`, `0028` e `0029` já rodadas em 15/12/2026. Testes 125/125 e build ok. Falta conferir no navegador logado (feito só por SQL e build). Ver 3.45.
+- **Ondas 35 a 37 (Academia, inspirada no Hevy, sem limite de fichas) mescladas na main e enviadas em 16/12/2026** (merge 5b45e02, publicado na Vercel). Migrações `0027`, `0028` e `0029` rodadas em 15/12/2026. Testes 125/125 e build ok. Ver 3.45.
 - **Onda 34 (desempenho: funções em `gru1`, sessão uma vez por requisição, sem refresh repetido) mesclada na `main` e enviada ao GitHub em 15/12/2026**, sem migração, testes 93/93 e build ok (ver 3.41).
 - **Onda 30 (rosca dos maiores gastos no Dashboard) mesclada na `main` e enviada ao GitHub em 08/12/2026**, sem migração, testes 52/52 e build ok (ver 3.35).
 - **Onda 29 (Resumo de Finanças mais visual) mesclada na `main` e enviada ao GitHub em 08/12/2026**, sem migração, testes 49/49 e build ok (ver 3.34).
@@ -1433,7 +1433,7 @@ visível ao usuário.
 - **Teste:** `scripts/fatura-centavos.test.mjs`, 3 casos (95 testes no total). Spec `docs/superpowers/specs/2026-12-15-fatura-paga-centavos-design.md` e plano em `docs/superpowers/plans/`.
 - **Conferido na conta demo:** os 3 cartões mostram "Fatura paga", e "fatura atual" no Resumo foi de R$ 4.916,87 para R$ 0,00. Sem migração e sem mudança visual.
 
-### 3.45 Ondas 35 a 37: Academia (branch `onda35-academia`, NÃO mesclada, 15/12/2026)
+### 3.45 Ondas 35 a 37: Academia (branch `onda35-academia`, mesclada e enviada em 16/12/2026)
 - **Por quê:** o Hevy grátis limita fichas (4). A Academia dá fichas ilimitadas no visual imersivo do Zênite, sem rede social. Base de comportamento tirada do app real por adb (`D:\Projetos\Zenite\hevy-analise\observacoes.md`); nada de código, imagem ou lista copiada.
 - **Specs:** `docs/superpowers/specs/2026-12-15-academia-etapa{1-base,2-treino-ao-vivo,3-historico}-design.md`. Planos em `docs/superpowers/plans/2026-12-15-academia-etapa{1,2}-*.md`. Prévia estática: `D:\Projetos\Zenite	estes-designcademia\previa.html`.
 - **Etapa 1 (fichas):**
@@ -1449,7 +1449,8 @@ visível ao usuário.
 - **Etapa 3 (histórico):** `/academia/historico` (por mês, 20 por vez), `/academia/historico/[id]` (editar via `gym_update_workout`, excluir), `/academia/exercicios/[id]` (maior carga, melhores reps por carga, últimas 10 vezes). Recordes são calculados (não gravados), então editar ou excluir recalcula.
 - **Dados:** migrações `20260701000027_gym.sql` (exercícios, pastas, fichas, `gym_save_routine`, seed), `..._28_gym_workouts.sql` (treinos, `gym_save_workout`, `gym_settings`), `..._29_gym_edit.sql` (`gym_update_workout`). Todas aplicadas e testadas por SQL com rollback.
 - **Código:** `src/lib/gym/*` (regras puras), `src/lib/{data,actions,validation}/gym.ts`, `src/components/gym/**`, `src/types/gym.ts`. Testes `scripts/academia-{base,treino,historico}.test.mjs`.
-- **Pendente do dono:** conferir no navegador logado (PC e celular), testar bipe, vibração e tela acesa no celular, revisar a lista base de exercícios, dar o OK para mesclar e enviar.
+- **Ajuste após a conferência (16/12/2026):** a tela `/academia` perdeu a faixa de números (Fichas, Pastas, Meus exercícios); as fichas vêm logo abaixo do título, "Iniciar treino vazio" foi para o fim e a biblioteca abre pelo botão "Exercícios" do topo.
+- **Pendente do dono:** testar bipe, vibração e tela acesa num treino real no celular.
 
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 
