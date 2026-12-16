@@ -124,6 +124,9 @@ interface Limbs {
   arms: string;
   hand: Pt;
   ankle: Pt;
+  /** Pontos do braço e da perna, para o enquadramento das listas. */
+  armPts: Pt[];
+  legPts: Pt[];
 }
 
 function limbs(fr: Frame, far: boolean, shoulder: Pt, hip: Pt, flip: boolean, opacity: number, view: View): Limbs {
@@ -153,7 +156,8 @@ function limbs(fr: Frame, far: boolean, shoulder: Pt, hip: Pt, flip: boolean, op
     ],
     opacity,
   );
-  return { legs, arms, hand, ankle };
+  const toe = at(ankle, view === "side" ? footA : leg[1], 3.6);
+  return { legs, arms, hand, ankle, armPts: [shoulder, elbow, wrist, hand], legPts: [hip, knee, ankle, toe] };
 }
 
 /** Ponto de apoio (pé ou mão de cá) de um quadro, para o anchor. */
@@ -222,14 +226,20 @@ function drawSide(ex: FigureInput, pose: PoseDef, fr: Frame, j: Joints, torso: s
 }
 
 /** Frente e costas: o lado direito da tela é o espelho do esquerdo pelo eixo do tronco. */
-function drawFront(ex: FigureInput, pose: PoseDef, fr: Frame, j: Joints, torso: string, head: string, out: string[]) {
+/** Espelho pelo eixo do tronco (o lado direito da tela na frente e nas costas). */
+function reflector(fr: Frame): (p: Pt) => Pt {
   const [hx, hy] = fr.hip;
-  const mirror = (s: string) => `<g transform="translate(${f(hx)} ${f(hy)}) rotate(${f(fr.torso)}) scale(1 -1) rotate(${f(-fr.torso)}) translate(${f(-hx)} ${f(-hy)})">${s}</g>`;
-  const reflect = (p: Pt): Pt => {
-    const a = rad(fr.torso), ux = Math.cos(a), uy = Math.sin(a);
+  const a = rad(fr.torso), ux = Math.cos(a), uy = Math.sin(a);
+  return (p) => {
     const dx = p[0] - hx, dy = p[1] - hy, d = dx * ux + dy * uy;
     return [hx + 2 * d * ux - dx, hy + 2 * d * uy - dy];
   };
+}
+
+function drawFront(ex: FigureInput, pose: PoseDef, fr: Frame, j: Joints, torso: string, head: string, out: string[]) {
+  const [hx, hy] = fr.hip;
+  const mirror = (s: string) => `<g transform="translate(${f(hx)} ${f(hy)}) rotate(${f(fr.torso)}) scale(1 -1) rotate(${f(-fr.torso)}) translate(${f(-hx)} ${f(-hy)})">${s}</g>`;
+  const reflect = reflector(fr);
   const L = limbs(fr, false, j.shoulder, j.hip, false, 1, pose.view);
   const R = limbs(fr, true, j.shoulder, j.hip, false, 1, pose.view);
   const rHand = reflect(R.hand);
@@ -269,8 +279,37 @@ function drawFront(ex: FigureInput, pose: PoseDef, fr: Frame, j: Joints, torso: 
   }
 }
 
-/** SVG de um quadro: t = 0 é o início do movimento, t = 1 o pico. */
-function draw(ex: FigureInput, pose: PoseDef, t: number): string {
+/** Folga em volta dos pontos do corpo: metade da largura do membro mais o peso na mão. */
+const FIT_PAD = 3.6;
+
+/** Quadrado em volta do corpo nos quadros de início e pico (chão, aparelho e cabos ficam de fora). */
+function bodyBox(pose: PoseDef): string {
+  const pts: Pt[] = [];
+  for (const t of [0, 1]) {
+    const fr = frameAt(pose, t);
+    const j = joints(fr, pose.view);
+    pts.push([j.head[0] - HEAD_R, j.head[1] - HEAD_R], [j.head[0] + HEAD_R, j.head[1] + HEAD_R], j.neck, fr.hip);
+    if (pose.view === "side") {
+      for (const far of [false, true]) {
+        const l = far ? limbs(fr, true, add(j.shoulder, FAR), add(j.hip, FAR), false, 1, "side") : limbs(fr, false, j.shoulder, j.hip, false, 1, "side");
+        pts.push(...l.armPts, ...l.legPts);
+      }
+    } else {
+      const reflect = reflector(fr);
+      const L = limbs(fr, false, j.shoulder, j.hip, false, 1, pose.view);
+      const R = limbs(fr, true, j.shoulder, j.hip, false, 1, pose.view);
+      pts.push(...L.armPts, ...R.armPts.map(reflect));
+      if (!pose.noLegs) pts.push(...L.legPts, ...R.legPts.map(reflect));
+    }
+  }
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const side = Math.min(64, Math.max(x1 - x0, y1 - y0) + FIT_PAD * 2);
+  return [(x0 + x1 - side) / 2, (y0 + y1 - side) / 2, side, side].map(f).join(" ");
+}
+
+/** SVG de um quadro: t = 0 é o início do movimento, t = 1 o pico. Com fit, o quadro enquadra só o corpo (listas). */
+function draw(ex: FigureInput, pose: PoseDef, t: number, fit = false): string {
   const fr = frameAt(pose, t);
   const paint = paintOf(ex);
   const j = joints(fr, pose.view);
@@ -282,12 +321,12 @@ function draw(ex: FigureInput, pose: PoseDef, t: number): string {
   const torso = chain([{ id: `${pose.view}-torso`, p: j.neck, deg: j.down, flip: pose.flip ?? false }]);
   if (pose.view === "side") drawSide(ex, pose, fr, j, torso, head, out);
   else drawFront(ex, pose, fr, j, torso, head, out);
-  return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="${paintStyle(paint)}">${out.join("")}</svg>`;
+  return `<svg viewBox="${fit ? bodyBox(pose) : "0 0 64 64"}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="${paintStyle(paint)}">${out.join("")}</svg>`;
 }
 
 /** SVG do boneco fazendo o exercício num instante t (0 = início, 1 = pico), com o músculo principal pintado. */
-export function renderFigure(ex: FigureInput, t = 1): string {
-  return draw(ex, POSES[pickPose(ex)], t);
+export function renderFigure(ex: FigureInput, t = 1, fit = false): string {
+  return draw(ex, POSES[pickPose(ex)], t, fit);
 }
 
 /** Gerador de quadros para a animação, com a pose já escolhida. */
@@ -298,12 +337,12 @@ export function figureRig(ex: FigureInput): (t: number) => string {
 
 const cache = new Map<string, string>();
 
-/** renderFigure no pico, com cache (as listas desenham o mesmo exercício várias vezes). */
-export function figureSvg(ex: FigureInput): string {
-  const key = `${ex.name}|${ex.equipment}|${ex.primary_muscle}|${ex.secondary_muscles.join(",")}`;
+/** renderFigure no pico, com cache (as listas desenham o mesmo exercício várias vezes). fit: enquadra só o corpo. */
+export function figureSvg(ex: FigureInput, fit = false): string {
+  const key = `${fit ? 1 : 0}|${ex.name}|${ex.equipment}|${ex.primary_muscle}|${ex.secondary_muscles.join(",")}`;
   let svg = cache.get(key);
   if (!svg) {
-    svg = renderFigure(ex, 1);
+    svg = renderFigure(ex, 1, fit);
     if (cache.size > 1000) cache.clear();
     cache.set(key, svg);
   }
