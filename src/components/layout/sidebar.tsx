@@ -16,6 +16,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ImageIcon,
+  Dumbbell,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { logout } from "@/lib/actions/auth";
@@ -25,6 +26,7 @@ const navItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/calendario", label: "Calendário", icon: Calendar },
   { href: "/financas", label: "Finanças", icon: Wallet },
+  { href: "/academia", label: "Academia", icon: Dumbbell },
   { href: "/tarefas", label: "Tarefas", icon: ListChecks },
   { href: "/senhas", label: "Senhas", icon: Shield },
   { href: "/sugestoes", label: "Sugestões", icon: Lightbulb },

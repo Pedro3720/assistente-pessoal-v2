@@ -15,7 +15,7 @@ const LEFT_TABS = [
 // Agenda fica à direita do botão central; "Mais" leva o resto (Tarefas, Senhas, etc.).
 const AGENDA = { href: "/calendario", label: "Agenda", icon: Calendar };
 // rotas que ficam dentro da folha "Mais" (para destacar o botão quando ativas)
-const MORE_ROUTES = ["/tarefas", "/senhas", "/sugestoes", "/admin", "/perfil"];
+const MORE_ROUTES = ["/academia", "/tarefas", "/senhas", "/sugestoes", "/admin", "/perfil"];
 
 function Tab({
   href,
