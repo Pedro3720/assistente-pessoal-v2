@@ -1,7 +1,7 @@
 # ROTEIRO DE CONTINUIDADE — Zênite Assistente Pessoal (v2)
 
 > **Para o próximo chat:** leia este arquivo inteiro antes de agir. Ele diz onde o projeto está, o que já
-> foi feito, o que falta, e como continuar. **Atualizado: 15/12/2026.**
+> foi feito, o que falta, e como continuar. **Atualizado: 16/12/2026.**
 
 ---
 
@@ -28,7 +28,8 @@
 - Stack: Next 16.2.9 (App Router) · React 19 · TS strict · Tailwind v4 · @supabase/ssr + supabase-js · Zod ·
   GSAP + Three.js · lucide-react · sonner · @dnd-kit · sharp (gerar assets) · IBM Plex Mono (números).
 
-## 2. Estado atual (2026-12-15)
+## 2. Estado atual (2026-12-16)
+- **Melhorias da Academia na branch `academia-melhorias` (16/12/2026), ainda NÃO mesclada nem enviada** (aguarda o OK do dono). Migração `0031` já rodada no banco. Testes 139/139 e build ok. Ver 3.46.
 - **Ondas 35 a 37 (Academia, inspirada no Hevy, sem limite de fichas) mescladas na main e enviadas em 16/12/2026** (merge 5b45e02, publicado na Vercel). Migrações `0027`, `0028` e `0029` rodadas em 15/12/2026. Testes 125/125 e build ok. Ver 3.45.
 - **Onda 34 (desempenho: funções em `gru1`, sessão uma vez por requisição, sem refresh repetido) mesclada na `main` e enviada ao GitHub em 15/12/2026**, sem migração, testes 93/93 e build ok (ver 3.41).
 - **Onda 30 (rosca dos maiores gastos no Dashboard) mesclada na `main` e enviada ao GitHub em 08/12/2026**, sem migração, testes 52/52 e build ok (ver 3.35).
@@ -1452,6 +1453,20 @@ visível ao usuário.
 - **Ajuste após a conferência (16/12/2026):** a tela `/academia` perdeu a faixa de números (Fichas, Pastas, Meus exercícios); as fichas vêm logo abaixo do título, "Iniciar treino vazio" foi para o fim e a biblioteca abre pelo botão "Exercícios" do topo.
 - **Lista ampliada (16/12/2026):** migração `20260701000030_gym_more_exercises.sql` levou a lista base de 148 para 431 exercícios (só musculação; só acrescenta, `on conflict do nothing`). Gerador em `scripts/academia/gerar-exercicios-0030.py`. Rodada no banco e mesclada (merge b8e9298).
 - **Pendente do dono:** testar bipe, vibração e tela acesa num treino real no celular.
+
+### 3.46 Melhorias da Academia (branch `academia-melhorias`, 16/12/2026, aguardando OK para mesclar)
+- **Por quê:** análise crítica do app de treino; o dono escolheu 11 melhorias. Spec `docs/superpowers/specs/2026-12-16-academia-melhorias-design.md`, plano `docs/superpowers/plans/2026-12-16-academia-melhorias.md`.
+- **Histórico e recordes no banco:** migração `20260701000031_gym_stats.sql` (rodada em 16/12/2026): `gym_settings.weekly_goal` (padrão 5) e as funções `gym_history_summary`, `gym_workout_records`, `gym_exercise_bests`, `gym_exercise_sessions`, `gym_week_counts`. Acaba o corte de 1000 linhas do Supabase. Paridade SQL x TS testada com treinos sintéticos e rollback.
+- **Telas por partes:** histórico pagina de 20 em 20 ("Carregar mais", cursor `started_at`+`id`), mês só com o mês atual, página do exercício só com recordes e 10 últimas vezes.
+- **Tela Evolução** (`/academia/evolucao`, botão no topo da Academia): sequência de semanas batendo a meta, meta semanal escolhida (1 a 14, - e +), séries por músculo da semana (15 barras na cor da região, faixa 10 a 20, apoio vale 0,5, setas de semana) e calendário do mês (toque abre o treino). Regras em `src/lib/gym/stats.ts`.
+- **Bonequinhos:** `src/lib/gym/figure/{poses,pick,render}.ts` desenham em SVG o boneco fazendo o exercício (52 posturas escolhidas pelo nome e aparelho, senão pelo músculo), músculo principal na cor da região e apoio mais claro. Cores: Peito vermelho, Costas azul, Ombros laranja, Braços roxo, Abdômen amarelo, Pernas verde (`REGION_COLOR` em `constants.ts`). Substitui o círculo com sigla em todas as listas; grande na página do exercício e no detalhe. Galeria dos 431: `docs/academia/galeria-bonequinhos.html` (gerada por `scripts/academia/galeria-bonequinhos.mjs`).
+- **Conclusão:** bloco "Comparado com a última vez" (mesma ficha: volume, séries, repetições, duração) e confete com vibração quando há recorde (`celebrate.tsx`, sem dependência nova).
+- **Busca com sinônimos:** `src/lib/gym/synonyms.ts` (inglês e apelidos: bench, rdl, hip thrust, gêmeos...); a busca também olha o grupo muscular e o aparelho.
+- **Sem internet:** `/academia/treino` carrega todas as fichas e o aparelho escolhe a do `?ficha`. O `public/sw.js` (v2) guarda as páginas da Academia (rede primeiro, cópia sem internet), pré-carrega `/academia` e `/academia/treino` com seus arquivos a cada 30 min (`src/lib/pwa/offline.ts`) e apaga tudo ao Sair. Testado em Chromium à parte (9/9); o navegador embutido do app não registra service worker.
+- **Outros:** botão Fundo saiu da Academia; telas vazias da Academia sem lottie (ícone no lugar; `GlassEmpty` aceita `icon`); editar uma série já marcada refaz o recorde.
+- **Teste logado (PC e 390 px):** 24 treinos TESTE e uma ficha TESTE criados, conferidos (paginação, recordes, comparação, Evolução, calendário, sinônimos) e apagados; meta voltou a 5.
+- **Pendente do dono:** OK para mesclar e enviar; depois, conferir no celular o treino sem internet (abrir a Academia uma vez com internet, depois em modo avião tocar Começar).
+- **Fora do escopo, anotado:** as telas vazias das outras áreas ainda chamam o lottie (arquivo não existe e o wasm é bloqueado pela CSP), gerando erros no console.
 
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 

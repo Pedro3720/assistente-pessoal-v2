@@ -56,8 +56,9 @@ Migração `20260701000031_gym_stats.sql` (só acrescenta):
 ## 3. Tela Evolução (`/academia/evolucao`)
 
 - Botão "Evolução" no topo da Academia.
-- Séries da semana por músculo (15 barras, faixa 10 a 20 pintada, abaixo de 10 em âmbar, acima de 20
-  em azul), setas de semana (`?semana=AAAA-MM-DD`). Só séries feitas; apoio vale 0,5.
+- Séries da semana por músculo (15 barras na cor da região do músculo, faixa 10 a 20 pintada; o número
+  fica âmbar abaixo de 10 e azul acima de 20; ajuste na implementação: barra colorida por região lê
+  melhor que barra colorida por situação), setas de semana (`?semana=AAAA-MM-DD`). Só séries feitas; apoio vale 0,5.
 - Calendário do mês (`?mes=AAAA-MM`): dias treinados marcados; tocar abre o treino (mais de um no dia
   abre uma lista curta).
 - Sequência: semanas seguidas batendo a meta. A semana atual entra se já bateu; se ainda não bateu,
