@@ -33,7 +33,7 @@ export function ExercisePageView({ exercise, bests: bestRows, sessions }: { exer
       />
       <GlassCard body="padded">
         <div className="flex items-center gap-4">
-          <ExerciseAvatar exercise={exercise} size="lg" />
+          <ExerciseAvatar exercise={exercise} size="lg" animate />
           <ul className="min-w-0 space-y-1.5 text-sm">
             <li className="flex items-center gap-2">
               <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: muscleColor(exercise.primary_muscle) }} />
