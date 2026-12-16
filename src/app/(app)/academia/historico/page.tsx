@@ -1,18 +1,28 @@
-import { getAllWorkouts, getGymExercises } from "@/lib/data/gym";
-import { markRecords } from "@/lib/gym/history";
+import { getGymExercises, getMonthSummary, getWorkoutsPage } from "@/lib/data/gym";
+import { addDaysISO, composeSP, currentYearMonth, monthBounds } from "@/lib/dates";
+import { workoutTotals } from "@/lib/gym/history";
 import { HistoryView } from "@/components/gym/history/history-view";
 import { GymLoadError } from "@/components/gym/gym-load-error";
 
 export default async function HistoricoPage() {
+  const { year, month } = currentYearMonth();
+  const { start, end } = monthBounds(year, month);
   let data;
   try {
-    const [workouts, exercises] = await Promise.all([getAllWorkouts(), getGymExercises()]);
-    data = { workouts, exercises };
+    const [page, monthData, exercises] = await Promise.all([
+      getWorkoutsPage(),
+      getMonthSummary(composeSP(start, "00:00"), composeSP(addDaysISO(end, 1), "00:00")),
+      getGymExercises(),
+    ]);
+    data = { page, monthData, exercises };
   } catch (e) {
     return <GymLoadError title="Histórico" message={e instanceof Error ? e.message : "Erro desconhecido"} />;
   }
-  const kinds = new Map(data.exercises.map((e) => [e.id, e.kind]));
-  const records = markRecords(data.workouts, kinds);
   const names = Object.fromEntries(data.exercises.map((e) => [e.id, e.name]));
-  return <HistoryView workouts={data.workouts} records={records} names={names} />;
+  const summary = {
+    count: data.monthData.workouts.length,
+    volume: data.monthData.workouts.reduce((s, w) => s + workoutTotals(w).volume, 0),
+    records: data.monthData.records,
+  };
+  return <HistoryView initial={data.page} month={summary} names={names} />;
 }
