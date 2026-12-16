@@ -15,7 +15,7 @@ test("postura pelo nome do exercício", () => {
   assert.equal(pickPose(ex("Crucifixo (Máquina)", "machine", "chest")), "pec_deck");
   assert.equal(pickPose(ex("Remada Baixa (Polia)", "cable", "lats")), "row_seated");
   assert.equal(pickPose(ex("Rosca Scott (Barra W)", "barbell", "biceps")), "curl_preacher");
-  assert.equal(pickPose(ex("Agachamento Búlgaro (Halter)", "dumbbell", "quads")), "lunge");
+  assert.equal(pickPose(ex("Agachamento Búlgaro (Halter)", "dumbbell", "quads")), "bulgarian");
   assert.equal(pickPose(ex("Leg Press 45° (Máquina)", "machine", "quads")), "leg_press");
   assert.equal(pickPose(ex("Panturrilha em Pé (Máquina)", "machine", "calves")), "calf_raise");
   assert.equal(pickPose(ex("Tríceps Testa (Barra W)", "barbell", "triceps")), "skullcrusher");
@@ -29,8 +29,8 @@ test("sem regra pelo nome, vale o músculo principal", () => {
 test("músculo principal na cor da região, apoio mais claro", () => {
   const svg = renderFigure(ex("Supino Reto (Barra)", "barbell", "chest", ["triceps"]));
   assert.match(svg, /^<svg viewBox="0 0 64 64"/);
-  assert.match(svg, /stroke="#F87171"/); // peito, vermelho
-  assert.match(svg, /stroke="#C084FC" stroke-width="[\d.]+" stroke-linecap="butt" stroke-opacity="0.45"/); // tríceps, roxo claro
+  assert.match(svg, /--zf-chest:#F87171/); // peito, vermelho
+  assert.match(svg, /--zf-triceps:#C084FC;--zf-triceps-o:0.45/); // tríceps, roxo claro
 });
 
 test("toda postura desenha com qualquer aparelho e músculo, sem NaN", () => {

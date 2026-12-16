@@ -51,7 +51,7 @@ export function ExerciseDetail({
       }
     >
       <div className="flex items-center gap-3">
-        <ExerciseAvatar exercise={exercise} size="lg" />
+        <ExerciseAvatar exercise={exercise} size="lg" animate />
         <div className="min-w-0">
           <p className="font-display text-lg font-bold leading-tight">{exercise.name}</p>
           <p className="text-sm text-white/60">{mine ? "Personalizado" : "Lista base"}</p>

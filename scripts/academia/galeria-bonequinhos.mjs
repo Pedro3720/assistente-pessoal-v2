@@ -2,7 +2,7 @@
 // node --import ./scripts/ts-hooks.mjs scripts/academia/galeria-bonequinhos.mjs <exercicios.json> <saida.html>
 // exercicios.json: [{ name, equipment, primary_muscle, secondary_muscles }]
 import fs from "node:fs";
-import { renderFigure } from "../../src/lib/gym/figure/render.ts";
+import { figureSprite, renderFigure } from "../../src/lib/gym/figure/render.ts";
 import { pickPose } from "../../src/lib/gym/figure/pick.ts";
 import { MUSCLE_LABEL, MUSCLE_ORDER } from "../../src/lib/gym/constants.ts";
 
@@ -17,7 +17,7 @@ h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 10px;color:rgba
 .card svg{width:52px;height:52px;flex:none;background:rgba(255,255,255,.06);border-radius:12px}
 .n{font-size:11.5px;line-height:1.25}.p{font-size:10px;color:rgba(255,255,255,.45);margin-top:2px}
 .big{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0}.big svg{width:120px;height:120px;background:rgba(255,255,255,.06);border-radius:20px}
-</style></head><body><h1>Bonequinhos da Academia</h1><p>${list.length} exercícios. Músculo principal pintado; músculos de apoio mais claros.</p>`;
+</style></head><body>${figureSprite()}<h1>Bonequinhos da Academia</h1><p>${list.length} exercícios. Músculo principal pintado; músculos de apoio mais claros.</p>`;
 const sample = ["Supino Reto (Barra)", "Remada Curvada (Barra)", "Agachamento Livre (Barra)", "Rosca Direta (Barra)", "Desenvolvimento (Halter)", "Cadeira Extensora (Máquina)"];
 html += `<div class="big">${sample.map((n) => list.find((e) => e.name === n)).filter(Boolean).map((e) => renderFigure(e)).join("")}</div>`;
 for (const m of MUSCLE_ORDER) {

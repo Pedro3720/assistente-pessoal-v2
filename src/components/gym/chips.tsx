@@ -1,8 +1,9 @@
 "use client";
 
+import { useEffect, useMemo, useRef } from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { figureSvg, type FigureInput } from "@/lib/gym/figure/render";
+import { figureRig, figureSvg, type FigureInput } from "@/lib/gym/figure/render";
 
 /** Grade de opções em pílula (escolha única ou várias). */
 export function Chips<T extends string>({
@@ -45,15 +46,54 @@ export function Chips<T extends string>({
 
 /** Bolinha do exercício: inicial do grupo muscular numa cor por região. */
 /** Bonequinho fazendo o exercício, com o músculo principal pintado na cor da região. */
-export function ExerciseAvatar({ exercise, size = "md" }: { exercise: FigureInput | null | undefined; size?: "sm" | "md" | "lg" }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "block shrink-0 overflow-hidden bg-white/[0.07] ring-1 ring-white/10 [&>svg]:h-full [&>svg]:w-full",
-        size === "sm" ? "h-9 w-9 rounded-xl" : size === "lg" ? "h-28 w-28 rounded-3xl" : "h-11 w-11 rounded-2xl"
-      )}
-      dangerouslySetInnerHTML={{ __html: exercise ? figureSvg(exercise) : "" }}
-    />
+const CYCLE_MS = 2400;
+const ease = (x: number) => 0.5 - Math.cos(Math.PI * x) / 2;
+/** Ciclo do movimento: sobe até o pico, segura um pouco e volta devagar. */
+const phase = (p: number) => (p < 0.45 ? ease(p / 0.45) : p < 0.6 ? 1 : ease(1 - (p - 0.6) / 0.4));
+
+/** Boneco fazendo o exercício em loop. Começa no pico (igual ao servidor) e respeita "reduzir movimento". */
+function AnimatedFigure({ exercise, className }: { exercise: FigureInput; className: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const rig = useMemo(() => figureRig(exercise), [exercise]);
+  const peak = useMemo(() => figureSvg(exercise), [exercise]);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    let start = 0;
+    let last = -1;
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      if (document.hidden) return;
+      if (!start) start = now - CYCLE_MS * 0.5;
+      const t = Math.round(phase(((now - start) % CYCLE_MS) / CYCLE_MS) * 60) / 60;
+      if (t !== last) {
+        last = t;
+        el.innerHTML = rig(t);
+      }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      el.innerHTML = peak;
+    };
+  }, [rig, peak]);
+  return <span ref={ref} aria-hidden className={className} dangerouslySetInnerHTML={{ __html: peak }} />;
+}
+
+export function ExerciseAvatar({
+  exercise,
+  size = "md",
+  animate = false,
+}: {
+  exercise: FigureInput | null | undefined;
+  size?: "sm" | "md" | "lg";
+  animate?: boolean;
+}) {
+  const className = cn(
+    "block shrink-0 overflow-hidden bg-white/[0.07] ring-1 ring-white/10 [&>svg]:h-full [&>svg]:w-full",
+    size === "sm" ? "h-9 w-9 rounded-xl" : size === "lg" ? "h-28 w-28 rounded-3xl" : "h-11 w-11 rounded-2xl"
   );
+  if (exercise && animate) return <AnimatedFigure exercise={exercise} className={className} />;
+  return <span aria-hidden className={className} dangerouslySetInnerHTML={{ __html: exercise ? figureSvg(exercise) : "" }} />;
 }

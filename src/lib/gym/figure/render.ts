@@ -1,6 +1,7 @@
 import type { Equipment, Muscle } from "@/types/gym";
 import { muscleColor } from "../constants";
-import { POSES, type Pose, type Prim, type Pt } from "./poses";
+import { BODY, FOREARM, HAND, HEAD_R, NECK, SHIN, THIGH, TORSO, UPPER_ARM, type PartArt, type PartId } from "./body";
+import { POSES, lerpFrame, type Frame, type PoseDef, type Prim, type Pt } from "./poses";
 import { pickPose } from "./pick";
 
 export interface FigureInput {
@@ -10,246 +11,299 @@ export interface FigureInput {
   secondary_muscles: Muscle[];
 }
 
-// Medidas do corpo (unidades do quadro 64 × 64)
-const TORSO = 17;
-const NECK = 2.4;
-const HEAD_R = 4.3;
-const UPPER_ARM = 9.5;
-const FOREARM = 8.6;
-const THIGH = 11.5;
-const SHIN = 11;
-const FOOT = 3.6;
-const W = { torso: 7, neck: 3.4, upper: 4.6, fore: 3.9, thigh: 5.8, shin: 4.6, foot: 3 };
-const FAR: Pt = [-1.3, -1.1];
-
-const BODY = "rgba(255,255,255,0.86)";
-const BODY_FAR = "rgba(255,255,255,0.36)";
-const GEAR = "rgba(255,255,255,0.5)";
-const SCENE = "rgba(255,255,255,0.2)";
+// Cores (Onda 38): corpo opaco com contorno só por fora, linhas internas finas entre os músculos.
+const LINE = "#9aa3b4";
+const FILL = "#262e3d";
+const DETAIL = "rgba(255,255,255,0.42)";
+const GEAR = "rgba(255,255,255,0.92)";
+const GEAR_DIM = "rgba(255,255,255,0.4)";
+const SCENE = "rgba(255,255,255,0.22)";
+const SECONDARY = 0.45;
+const FAR_OPACITY = 0.45;
+const FAR: Pt = [-0.9, -0.5];
 
 const rad = (a: number) => (a * Math.PI) / 180;
 const at = (p: Pt, a: number, len: number): Pt => [p[0] + Math.cos(rad(a)) * len, p[1] + Math.sin(rad(a)) * len];
 const add = (p: Pt, q: Pt): Pt => [p[0] + q[0], p[1] + q[1]];
-const lerp = (p: Pt, q: Pt, t: number): Pt => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
-const f = (n: number) => Math.round(n * 100) / 100;
+const sub = (p: Pt, q: Pt): Pt => [p[0] - q[0], p[1] - q[1]];
+const f = (n: number) => String(Math.round(n * 100) / 100);
+const fp = (p: Pt) => `${f(p[0])} ${f(p[1])}`;
 
-function line(p: Pt, q: Pt, width: number, color: string, cap: "round" | "butt" = "round", opacity = 1): string {
-  return `<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}" stroke="${color}" stroke-width="${width}" stroke-linecap="${cap}"${opacity < 1 ? ` stroke-opacity="${opacity}"` : ""}/>`;
-}
-const circle = (p: Pt, r: number, fill: string, opacity = 1) =>
-  `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${r}" fill="${fill}"${opacity < 1 ? ` fill-opacity="${opacity}"` : ""}/>`;
-const ring = (p: Pt, r: number, width: number, color: string) =>
-  `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${r}" fill="none" stroke="${color}" stroke-width="${width}"/>`;
+const line = (p: Pt, q: Pt, w: number, color: string) =>
+  `<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
+const circle = (p: Pt, r: number, fill: string) => `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${r}" fill="${fill}"/>`;
+const ring = (p: Pt, r: number, w: number, color: string) =>
+  `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${r}" fill="none" stroke="${color}" stroke-width="${w}"/>`;
+const rect = (x: number, y: number, w: number, h: number, color: string, rx = 0.6) =>
+  `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="${rx}" fill="${color}"/>`;
 
 function prim(p: Prim, color: string): string {
   if ("l" in p) return line([p.l[0], p.l[1]], [p.l[2], p.l[3]], p.w ?? 1.6, color);
-  if ("r" in p) return `<rect x="${p.r[0]}" y="${p.r[1]}" width="${p.r[2]}" height="${p.r[3]}" rx="${p.rx ?? 0}" fill="${color}"/>`;
+  if ("r" in p) return rect(p.r[0], p.r[1], p.r[2], p.r[3], color, p.rx ?? 0);
   return ring([p.c[0], p.c[1]], p.c[2], 1.6, color);
 }
 
-interface Segment {
-  a: Pt;
-  b: Pt;
-  w: number;
+type Paint = Partial<Record<Muscle, number>>;
+type View = PoseDef["view"];
+interface Item {
+  id: string;
+  p: Pt;
+  deg: number;
+  flip: boolean;
+  sx?: number;
 }
 
-/** Normal da frente do segmento (de cima para baixo): de perfil olhando para a direita, a frente fica à direita. */
-function front(s: Segment, flip: boolean): Pt {
-  const dx = s.b[0] - s.a[0];
-  const dy = s.b[1] - s.a[1];
-  const len = Math.hypot(dx, dy) || 1;
-  const k = flip ? -1 : 1;
-  return [(dy / len) * k, (-dx / len) * k];
+const tf = (it: Item) => {
+  const sx = it.sx ?? 1;
+  return `translate(${fp(it.p)}) rotate(${f(it.deg)})${sx !== 1 || it.flip ? ` scale(${f(sx)} ${it.flip ? -1 : 1})` : ""}`;
+};
+const use = (href: string, it: Item) => `<use href="#${href}" transform="${tf(it)}"/>`;
+
+/**
+ * Cadeia de peças (braço, perna, tronco): contorno só por fora, sem costura nas juntas, e os músculos por cima.
+ * A arte de cada peça fica uma vez só na página (figureSprite); aqui só entram posição e cores.
+ */
+function chain(items: Item[], opacity = 1): string {
+  let s = `<g${opacity < 1 ? ` opacity="${opacity}"` : ""}>`;
+  s += `<g fill="${LINE}" stroke="${LINE}" stroke-width="1.1" stroke-linejoin="round">${items.map((it) => use(`zf-${it.id}-o`, it)).join("")}</g>`;
+  s += `<g fill="${FILL}">${items.map((it) => use(`zf-${it.id}-o`, it)).join("")}</g>`;
+  s += items.map((it) => use(`zf-${it.id}-d`, it)).join("");
+  return s + "</g>";
 }
 
-/** Metade da frente (+1) ou de trás (-1) de um segmento, entre t0 e t1. */
-function half(s: Segment, side: 1 | -1, flip: boolean, color: string, opacity: number, t0 = 0, t1 = 1): string {
-  const n = front(s, flip);
-  const off: Pt = [n[0] * side * (s.w / 4), n[1] * side * (s.w / 4)];
-  return line(add(lerp(s.a, s.b, t0), off), add(lerp(s.a, s.b, t1), off), s.w / 2, color, "butt", opacity);
+/** Cores dos músculos para as peças do sprite: variável CSS por músculo (cor e opacidade). */
+function paintStyle(paint: Paint): string {
+  return Object.entries(paint)
+    .map(([m, k]) => `--zf-${m}:${muscleColor(m as Muscle)}${k && k < 1 ? `;--zf-${m}-o:${k}` : ""}`)
+    .join(";");
 }
 
-interface Body {
+/** Arte das peças, uma vez por página: contorno (-o) e músculos com linhas (-d). Os músculos leem a cor de --zf-<músculo>. */
+export function figureSprite(): string {
+  let defs = "";
+  for (const view of Object.keys(BODY) as View[]) {
+    for (const [part, art] of Object.entries(BODY[view]) as [PartId, PartArt][]) {
+      if (!art.outline) continue;
+      defs += `<g id="zf-${view}-${part}-o"><path d="${art.outline}"/></g>`;
+      let d = "";
+      for (const r of art.muscles)
+        d += `<path d="${r.d}" style="fill:var(--zf-${r.m},none);fill-opacity:var(--zf-${r.m}-o,1)" stroke="${DETAIL}" stroke-width="0.35"/>`;
+      for (const l of art.lines) d += `<path d="${l}" fill="none" stroke="${DETAIL}" stroke-width="0.35" stroke-linecap="round"/>`;
+      defs += `<g id="zf-${view}-${part}-d">${d}</g>`;
+    }
+  }
+  return `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>${defs}</defs></svg>`;
+}
+
+interface Joints {
   neck: Pt;
+  down: number;
   shoulder: Pt;
-  head: Pt;
   hip: Pt;
-  torso: Segment;
-  upper: Segment;
-  fore: Segment;
-  thigh: Segment;
-  shin: Segment;
-  foot: Segment;
+  head: Pt;
 }
 
-function limbs(pose: Pose, far: boolean, shoulder: Pt, hip: Pt): Pick<Body, "upper" | "fore" | "thigh" | "shin" | "foot"> {
-  const arm = far ? (pose.armFar ?? pose.arm) : pose.arm;
-  const leg = far ? (pose.legFar ?? pose.leg) : pose.leg;
-  const footA = far ? (pose.footFar ?? pose.foot ?? leg[1] - 90) : (pose.foot ?? leg[1] - 90);
-  const s = far ? add(shoulder, FAR) : shoulder;
-  const h = far ? add(hip, FAR) : hip;
-  const elbow = at(s, arm[0], UPPER_ARM);
-  const hand = at(elbow, arm[1], FOREARM);
-  const knee = at(h, leg[0], THIGH);
-  const ankle = at(knee, leg[1], SHIN);
+function joints(fr: Frame, view: View): Joints {
+  const neck = at(fr.hip, fr.torso, TORSO);
+  const down = fr.torso + 180;
+  const lift = fr.shrug ?? 0;
+  if (view === "side") return { neck, down, shoulder: at(neck, down, 2.2 - lift), hip: fr.hip, head: at(neck, fr.torso, NECK + HEAD_R - 0.4) };
+  const lat: Pt = [Math.cos(rad(fr.torso + 90)), Math.sin(rad(fr.torso + 90))];
+  const base = at(neck, down, 2.1 - lift);
   return {
-    upper: { a: s, b: elbow, w: W.upper },
-    fore: { a: elbow, b: hand, w: W.fore },
-    thigh: { a: h, b: knee, w: W.thigh },
-    shin: { a: knee, b: ankle, w: W.shin },
-    foot: { a: ankle, b: at(ankle, footA, FOOT), w: W.foot },
+    neck,
+    down,
+    shoulder: [base[0] - lat[0] * 4.9, base[1] - lat[1] * 4.9],
+    hip: [fr.hip[0] - lat[0] * 2.7, fr.hip[1] - lat[1] * 2.7],
+    head: at(neck, fr.torso, NECK + HEAD_R - 0.6),
   };
 }
 
-type Paint = { color: string; opacity: number };
-
-/** Pinta um músculo sobre o corpo (membros de um lado). */
-function paintMuscle(m: Muscle, b: Body, flip: boolean, p: Paint, part: "torso" | "arm" | "leg"): string {
-  const { color, opacity } = p;
-  if (part === "torso") {
-    switch (m) {
-      case "chest":
-        return half(b.torso, 1, flip, color, opacity, 0.12, 0.46);
-      case "abs":
-        return half(b.torso, 1, flip, color, opacity, 0.5, 0.96);
-      case "lats":
-        return half(b.torso, -1, flip, color, opacity, 0.16, 0.62);
-      case "lower_back":
-        return half(b.torso, -1, flip, color, opacity, 0.62, 1);
-      case "traps":
-        return half(b.torso, -1, flip, color, opacity, 0, 0.22) + line(b.neck, at(b.neck, angle(b.hip, b.neck), NECK + 0.6), W.neck, color, "round", opacity);
-      case "glutes": {
-        const n = front(b.torso, flip);
-        return circle(add(b.hip, [-n[0] * 2.6, -n[1] * 2.6]), 3.5, color, opacity);
-      }
-      case "abductors":
-        return circle(b.hip, 3, color, opacity);
-      default:
-        return "";
-    }
-  }
-  if (part === "arm") {
-    switch (m) {
-      case "biceps":
-        return half(b.upper, 1, flip, color, opacity);
-      case "triceps":
-        return half(b.upper, -1, flip, color, opacity);
-      case "forearms":
-        return line(b.fore.a, b.fore.b, W.fore * 0.7, color, "round", opacity);
-      default:
-        return "";
-    }
-  }
-  switch (m) {
-    case "quads":
-      return half(b.thigh, 1, flip, color, opacity, 0.08, 1);
-    case "hamstrings":
-      return half(b.thigh, -1, flip, color, opacity, 0.1, 1);
-    case "adductors":
-      return line(lerp(b.thigh.a, b.thigh.b, 0.15), lerp(b.thigh.a, b.thigh.b, 0.85), W.thigh * 0.42, color, "round", opacity);
-    case "calves":
-      return half(b.shin, -1, flip, color, opacity, 0, 0.7);
-    default:
-      return "";
-  }
+interface Limbs {
+  legs: string;
+  arms: string;
+  hand: Pt;
+  ankle: Pt;
 }
 
-const angle = (from: Pt, to: Pt) => (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI;
+function limbs(fr: Frame, far: boolean, shoulder: Pt, hip: Pt, flip: boolean, opacity: number, view: View): Limbs {
+  const arm = far ? (fr.armFar ?? fr.arm) : fr.arm;
+  const leg = far ? (fr.legFar ?? fr.leg) : fr.leg;
+  const footA = far ? (fr.footFar ?? fr.foot ?? leg[1] - 90) : (fr.foot ?? leg[1] - 90);
+  const ak = fr.armK ?? 1;
+  const tk = fr.thighK ?? 1;
+  const elbow = at(shoulder, arm[0], UPPER_ARM * ak);
+  const wrist = at(elbow, arm[1], FOREARM * ak);
+  const hand = at(wrist, arm[1], (HAND * ak) / 2 + 0.3);
+  const knee = at(hip, leg[0], THIGH * tk);
+  const ankle = at(knee, leg[1], SHIN);
+  const legs = chain(
+    [
+      { id: `${view}-thigh`, p: hip, deg: leg[0], flip, sx: tk },
+      { id: `${view}-shin`, p: knee, deg: leg[1], flip },
+      { id: `${view}-foot`, p: ankle, deg: view === "side" ? footA : leg[1], flip: view === "side" && flip },
+    ],
+    opacity,
+  );
+  const arms = chain(
+    [
+      { id: `${view}-upper`, p: shoulder, deg: arm[0], flip, sx: ak },
+      { id: `${view}-fore`, p: elbow, deg: arm[1], flip, sx: ak },
+      { id: `${view}-hand`, p: wrist, deg: arm[1], flip, sx: ak },
+    ],
+    opacity,
+  );
+  return { legs, arms, hand, ankle };
+}
+
+/** Ponto de apoio (pé ou mão de cá) de um quadro, para o anchor. */
+function anchorPoint(pose: PoseDef, fr: Frame): Pt {
+  const j = joints(fr, pose.view);
+  const l = limbs(fr, false, j.shoulder, j.hip, false, 1, pose.view);
+  return pose.anchor === "hand" ? l.hand : l.ankle;
+}
+
+function frameAt(pose: PoseDef, t: number): Frame {
+  const fr = lerpFrame(pose.start, pose.peak, t);
+  if (!pose.anchor || t === 0) return fr;
+  const shift = sub(anchorPoint(pose, pose.start), anchorPoint(pose, fr));
+  return { ...fr, hip: add(fr.hip, shift) };
+}
 
 function gear(eq: Equipment, p: Pt, dim = false): string {
-  const c = dim ? "rgba(255,255,255,0.28)" : GEAR;
+  const c = dim ? GEAR_DIM : GEAR;
   switch (eq) {
     case "barbell":
     case "smith":
-      return ring(p, 4.4, 1.8, c) + circle(p, 1.2, c);
+      return ring(p, 3.4, 1.4, c) + circle(p, 0.9, c);
     case "dumbbell":
-      return circle(p, 2.5, c) + ring(p, 3.4, 0.9, c);
+      return circle(p, 1.9, c) + ring(p, 2.7, 0.7, c);
     case "kettlebell":
-      return ring(add(p, [0, -0.6]), 1.5, 1, c) + circle(add(p, [0, 2.6]), 2.8, c);
+      return ring(add(p, [0, -0.6]), 1.4, 0.9, c) + circle(add(p, [0, 2.5]), 2.7, c);
     case "plate":
-      return ring(p, 3.9, 2.4, c);
+      return ring(p, 3.4, 2.2, c);
+    case "cable":
+      return circle(p, 1.1, c);
     default:
       return "";
   }
 }
 
-/** SVG do bonequinho fazendo o exercício, com o músculo principal pintado e os de apoio mais claros. */
-export function renderFigure(ex: FigureInput): string {
-  const pose: Pose = POSES[pickPose(ex)];
+/** Halter visto de frente: barrinha com dois discos. */
+const dumbbellFront = (h: Pt) =>
+  line([h[0] - 2.2, h[1]], [h[0] + 2.2, h[1]], 0.9, GEAR) + rect(h[0] - 3.2, h[1] - 1.6, 1.3, 3.2, GEAR, 0.4) + rect(h[0] + 1.9, h[1] - 1.6, 1.3, 3.2, GEAR, 0.4);
+
+function paintOf(ex: FigureInput): Paint {
+  const paint: Paint = {};
+  for (const m of ex.secondary_muscles) paint[m] = SECONDARY;
+  paint[ex.primary_muscle] = 1;
+  return paint;
+}
+
+function drawSide(ex: FigureInput, pose: PoseDef, fr: Frame, j: Joints, torso: string, head: string, out: string[]) {
   const flip = pose.flip ?? false;
-  const hip = pose.hip;
-  const neck = at(hip, pose.torso, TORSO);
-  const shoulder = at(hip, pose.torso, TORSO - 1.6);
-  const head = at(neck, pose.torso, NECK + HEAD_R);
-  const torso: Segment = { a: neck, b: hip, w: W.torso };
-  const near: Body = { neck, shoulder, head, hip, torso, ...limbs(pose, false, shoulder, hip) };
-  const far: Body = { neck, shoulder, head, hip, torso, ...limbs(pose, true, shoulder, hip) };
+  const far = limbs(fr, true, add(j.shoulder, FAR), add(j.hip, FAR), flip, FAR_OPACITY, "side");
+  const near = limbs(fr, false, j.shoulder, j.hip, flip, 1, "side");
+  // corda da polia: da mão (ou do pé, se a postura não usa a mão) até a roldana
+  if (ex.equipment === "cable" && pose.cable) {
+    const from = pose.load === "none" && /coice|abdu|quadril/.test(ex.name.toLowerCase()) ? near.ankle : near.hand;
+    const pole: Pt = [pose.cable[0], pose.cable[1] < 32 ? 2 : 62];
+    out.push(line(pose.cable, pole, 1.6, SCENE), line(from, pose.cable, 0.8, GEAR), ring(pose.cable, 1.9, 1.1, GEAR));
+  }
+  if (ex.equipment === "smith") out.push(line([near.hand[0], 3], [near.hand[0], 60], 1.2, SCENE));
+  out.push(far.legs, far.arms);
+  if (pose.load === "hands" && (ex.equipment === "dumbbell" || ex.equipment === "kettlebell")) out.push(gear(ex.equipment, far.hand, true));
+  out.push(near.legs, torso, head, near.arms);
+  const k = flip ? -1 : 1;
+  const ant: Pt = [Math.sin(rad(j.down)) * k, -Math.cos(rad(j.down)) * k];
+  if (pose.load === "hands") out.push(gear(ex.equipment, near.hand));
+  else if (pose.load === "shoulders") out.push(gear(ex.equipment, add(at(j.neck, j.down, 1.6), [-ant[0] * 3.4, -ant[1] * 3.4])));
+  else if (pose.load === "hips") out.push(gear(ex.equipment, add(fr.hip, [ant[0] * 5.5, ant[1] * 5.5])));
+}
 
-  const muscles: [Muscle, Paint][] = [
-    ...ex.secondary_muscles.filter((m) => m !== ex.primary_muscle).map((m) => [m, { color: muscleColor(m), opacity: 0.45 }] as [Muscle, Paint]),
-    [ex.primary_muscle, { color: muscleColor(ex.primary_muscle), opacity: 1 }],
-  ];
-  const paint = (b: Body, part: "torso" | "arm" | "leg", dim: boolean) =>
-    muscles.map(([m, p]) => paintMuscle(m, b, flip, dim ? { ...p, opacity: p.opacity * 0.5 } : p, part)).join("");
+/** Frente e costas: o lado direito da tela é o espelho do esquerdo pelo eixo do tronco. */
+function drawFront(ex: FigureInput, pose: PoseDef, fr: Frame, j: Joints, torso: string, head: string, out: string[]) {
+  const [hx, hy] = fr.hip;
+  const mirror = (s: string) => `<g transform="translate(${f(hx)} ${f(hy)}) rotate(${f(fr.torso)}) scale(1 -1) rotate(${f(-fr.torso)}) translate(${f(-hx)} ${f(-hy)})">${s}</g>`;
+  const reflect = (p: Pt): Pt => {
+    const a = rad(fr.torso), ux = Math.cos(a), uy = Math.sin(a);
+    const dx = p[0] - hx, dy = p[1] - hy, d = dx * ux + dy * uy;
+    return [hx + 2 * d * ux - dx, hy + 2 * d * uy - dy];
+  };
+  const L = limbs(fr, false, j.shoulder, j.hip, false, 1, pose.view);
+  const R = limbs(fr, true, j.shoulder, j.hip, false, 1, pose.view);
+  const rHand = reflect(R.hand);
+  const mid: Pt = [(L.hand[0] + rHand[0]) / 2, (L.hand[1] + rHand[1]) / 2];
+  const bar = pose.load === "hands" && (pose.bar === true || ex.equipment === "barbell" || ex.equipment === "smith");
+  if (ex.equipment === "cable") {
+    if (pose.bar) out.push(line(mid, [mid[0], 2], 0.8, GEAR));
+    else if (pose.cable) {
+      out.push(line(L.hand, pose.cable, 0.8, GEAR), ring(pose.cable, 1.9, 1.1, GEAR));
+      if (pose.cables2) {
+        const c2 = reflect(pose.cable);
+        out.push(line(rHand, c2, 0.8, GEAR), ring(c2, 1.9, 1.1, GEAR));
+      }
+    }
+  }
+  if (!pose.noLegs) out.push(L.legs, mirror(R.legs));
+  out.push(torso, head);
+  if (bar) {
+    const dir = sub(rHand, L.hand);
+    const len = Math.hypot(dir[0], dir[1]) || 1;
+    const u: Pt = [dir[0] / len, dir[1] / len];
+    const a = sub(L.hand, [u[0] * 4, u[1] * 4]);
+    const b = add(rHand, [u[0] * 4, u[1] * 4]);
+    out.push(line(a, b, 1.1, GEAR));
+    if (ex.equipment === "barbell" || ex.equipment === "smith") {
+      const ang = (Math.atan2(u[1], u[0]) * 180) / Math.PI;
+      for (const end of [sub(a, [u[0] * 1.6, u[1] * 1.6]), add(b, [u[0] * 1.6, u[1] * 1.6])])
+        out.push(`<rect x="${f(end[0] - 0.9)}" y="${f(end[1] - 3.6)}" width="1.8" height="7.2" rx="0.6" fill="${GEAR}" transform="rotate(${f(ang)} ${fp(end)})"/>`);
+    }
+  }
+  out.push(L.arms, mirror(R.arms));
+  if (pose.load === "hands" && !bar) {
+    for (const h of [L.hand, rHand]) {
+      if (ex.equipment === "dumbbell") out.push(dumbbellFront(h));
+      else if (ex.equipment === "kettlebell" || ex.equipment === "plate") out.push(gear(ex.equipment, h));
+    }
+  }
+}
 
+/** SVG de um quadro: t = 0 é o início do movimento, t = 1 o pico. */
+function draw(ex: FigureInput, pose: PoseDef, t: number): string {
+  const fr = frameAt(pose, t);
+  const paint = paintOf(ex);
+  const j = joints(fr, pose.view);
   const out: string[] = [];
   for (const s of pose.scene ?? []) out.push(prim(s, SCENE));
   const framed = ex.equipment === "machine" || ex.equipment === "smith" || ex.equipment === "cable";
   if (framed) for (const s of pose.machine ?? []) out.push(prim(s, SCENE));
+  const head = `<circle cx="${f(j.head[0])}" cy="${f(j.head[1])}" r="${HEAD_R}" fill="${FILL}" stroke="${LINE}" stroke-width="0.55"/>`;
+  const torso = chain([{ id: `${pose.view}-torso`, p: j.neck, deg: j.down, flip: pose.flip ?? false }]);
+  if (pose.view === "side") drawSide(ex, pose, fr, j, torso, head, out);
+  else drawFront(ex, pose, fr, j, torso, head, out);
+  return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="${paintStyle(paint)}">${out.join("")}</svg>`;
+}
 
-  // corda da polia: da mão (ou do pé, se a postura não usa a mão) até a roldana
-  if (ex.equipment === "cable" && pose.cable) {
-    const from = pose.load === "none" && /coice|abdu|quadril/.test(ex.name.toLowerCase()) ? near.foot.a : near.fore.b;
-    const pole: Pt = [pose.cable[0], pose.cable[1] < 32 ? 2 : 62];
-    out.push(line(pose.cable, pole, 1.6, SCENE), line(from, pose.cable, 0.9, GEAR), ring(pose.cable, 2, 1.2, GEAR));
-  }
-  if (ex.equipment === "smith") {
-    const x = near.fore.b[0];
-    out.push(line([x, 3], [x, 60], 1.2, SCENE));
-  }
+/** SVG do boneco fazendo o exercício num instante t (0 = início, 1 = pico), com o músculo principal pintado. */
+export function renderFigure(ex: FigureInput, t = 1): string {
+  return draw(ex, POSES[pickPose(ex)], t);
+}
 
-  // lado de lá (mais apagado)
-  for (const seg of [far.thigh, far.shin, far.foot]) out.push(line(seg.a, seg.b, seg.w, BODY_FAR));
-  out.push(paint(far, "leg", true));
-  for (const seg of [far.upper, far.fore]) out.push(line(seg.a, seg.b, seg.w, BODY_FAR));
-  out.push(paint(far, "arm", true));
-
-  // tronco, pescoço e cabeça
-  out.push(line(torso.a, torso.b, W.torso, BODY), line(neck, at(neck, pose.torso, NECK + 1), W.neck, BODY), circle(head, HEAD_R, BODY));
-  out.push(paint(near, "torso", false));
-
-  // lado de cá
-  for (const seg of [near.thigh, near.shin, near.foot]) out.push(line(seg.a, seg.b, seg.w, BODY));
-  out.push(paint(near, "leg", false));
-  for (const seg of [near.upper, near.fore]) out.push(line(seg.a, seg.b, seg.w, BODY));
-  out.push(paint(near, "arm", false));
-
-  // ombro por cima da raiz do braço
-  for (const [m, p] of muscles) if (m === "shoulders") out.push(circle(shoulder, 3.2, p.color, p.opacity));
-
-  // carga
-  if (pose.load === "hands") {
-    if (ex.equipment === "dumbbell" || ex.equipment === "kettlebell") out.push(gear(ex.equipment, far.fore.b, true));
-    out.push(gear(ex.equipment, near.fore.b));
-  } else if (pose.load === "shoulders") {
-    const n = front(torso, flip);
-    out.push(gear(ex.equipment, add(neck, [-n[0] * 4.6, -n[1] * 4.6 + 1])));
-  } else if (pose.load === "hips") {
-    const n = front(torso, flip);
-    out.push(gear(ex.equipment, add(hip, [n[0] * 5.5, n[1] * 5.5])));
-  }
-
-  return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">${out.join("")}</svg>`;
+/** Gerador de quadros para a animação, com a pose já escolhida. */
+export function figureRig(ex: FigureInput): (t: number) => string {
+  const pose = POSES[pickPose(ex)];
+  return (t) => draw(ex, pose, t);
 }
 
 const cache = new Map<string, string>();
 
-/** renderFigure com cache (as listas desenham o mesmo exercício várias vezes). */
+/** renderFigure no pico, com cache (as listas desenham o mesmo exercício várias vezes). */
 export function figureSvg(ex: FigureInput): string {
   const key = `${ex.name}|${ex.equipment}|${ex.primary_muscle}|${ex.secondary_muscles.join(",")}`;
   let svg = cache.get(key);
   if (!svg) {
-    svg = renderFigure(ex);
+    svg = renderFigure(ex, 1);
     if (cache.size > 1000) cache.clear();
     cache.set(key, svg);
   }

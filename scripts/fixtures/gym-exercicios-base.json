@@ -1,0 +1,3409 @@
+[
+ {
+  "name": "Abdominal (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Abdominal Ajoelhado (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Abdominal Bicicleta (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Abdominal Canivete (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Abdominal Declinado (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Abdominal Dragon Flag (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Abdominal Escalador (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "abs",
+  "secondary_muscles": [
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Abdominal Hollow Rock (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Abdominal Infra (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Abdominal Infra na Paralela (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Abdominal Infra no Banco (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Abdominal Landmine (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "abs",
+  "secondary_muscles": [
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Abdominal Lateral (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Abdominal Limpador de Para-brisa (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Abdominal na Bola (Outro)",
+  "equipment": "other",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Abdominal Oblíquo (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Abdominal Oblíquo (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Abdominal Oblíquo (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Abdominal Remador (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Abdominal Supra (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Abdominal Supra com Peso (Anilha)",
+  "equipment": "plate",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Abdominal Tesoura (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Abdominal Vela (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Abdução com Tornozeleira (Outro)",
+  "equipment": "other",
+  "primary_muscle": "abductors",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Abdução de Quadril em Pé (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "abductors"
+  ]
+ },
+ {
+  "name": "Abdução Deitado (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "abductors",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Abdução em Pé (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "abductors",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Abdução na Polia (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "abductors",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Abdução Quatro Apoios (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "abductors",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Abdução Sentado Inclinado (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "abductors",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Abdução Unilateral (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "abductors",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Adução com Bola (Outro)",
+  "equipment": "other",
+  "primary_muscle": "adductors",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Adução com Tornozeleira (Outro)",
+  "equipment": "other",
+  "primary_muscle": "adductors",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Adução Deitado (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "adductors",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Adução em Pé (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "adductors",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Adução na Polia (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "adductors",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Adução Unilateral (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "adductors",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Afundo (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Afundo (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Afundo (Kettlebell)",
+  "equipment": "kettlebell",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Afundo (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Afundo (Smith)",
+  "equipment": "smith",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Afundo Lateral (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "adductors",
+   "glutes"
+  ]
+ },
+ {
+  "name": "Afundo Lateral (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "adductors",
+   "glutes"
+  ]
+ },
+ {
+  "name": "Afundo Lateral Cossaco (Kettlebell)",
+  "equipment": "kettlebell",
+  "primary_muscle": "adductors",
+  "secondary_muscles": [
+   "quads",
+   "glutes"
+  ]
+ },
+ {
+  "name": "Afundo Lateral Cossaco (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "adductors",
+  "secondary_muscles": [
+   "quads",
+   "glutes"
+  ]
+ },
+ {
+  "name": "Afundo Reverso (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Afundo Reverso (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Afundo Reverso (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Agachamento (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Agachamento (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Agachamento (Smith)",
+  "equipment": "smith",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Agachamento Belt Squat (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Agachamento Box (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Agachamento Búlgaro (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Agachamento Búlgaro (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Agachamento Búlgaro (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Agachamento Búlgaro Foco Glúteo (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "quads",
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Agachamento com Salto (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "calves"
+  ]
+ },
+ {
+  "name": "Agachamento Frontal (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "abs"
+  ]
+ },
+ {
+  "name": "Agachamento Frontal (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Agachamento Frontal (Smith)",
+  "equipment": "smith",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Agachamento Goblet (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Agachamento Goblet (Kettlebell)",
+  "equipment": "kettlebell",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Agachamento Hack (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Agachamento Hack Invertido (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Agachamento Landmine (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Agachamento Livre (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings",
+   "lower_back"
+  ]
+ },
+ {
+  "name": "Agachamento Pausado (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Agachamento Pêndulo (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Agachamento Pistol (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Agachamento Sissy (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "quads",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Agachamento Sumô (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "adductors"
+  ]
+ },
+ {
+  "name": "Agachamento Sumô (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "adductors",
+   "glutes"
+  ]
+ },
+ {
+  "name": "Agachamento Sumô (Kettlebell)",
+  "equipment": "kettlebell",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "adductors"
+  ]
+ },
+ {
+  "name": "Agachamento Sumô Pés no Step (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "adductors",
+  "secondary_muscles": [
+   "quads",
+   "glutes"
+  ]
+ },
+ {
+  "name": "Agachamento V Squat (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Agachamento Zercher (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "abs"
+  ]
+ },
+ {
+  "name": "Barra Fixa (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "traps"
+  ]
+ },
+ {
+  "name": "Barra Fixa Assistida (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps"
+  ]
+ },
+ {
+  "name": "Barra Fixa com Peso (Anilha)",
+  "equipment": "plate",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps"
+  ]
+ },
+ {
+  "name": "Barra Fixa Negativa (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps"
+  ]
+ },
+ {
+  "name": "Barra Fixa Pegada Aberta (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps"
+  ]
+ },
+ {
+  "name": "Barra Fixa Pegada Neutra (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps"
+  ]
+ },
+ {
+  "name": "Barra Fixa Supinada (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps"
+  ]
+ },
+ {
+  "name": "Barra Fixa Supinada com Peso (Anilha)",
+  "equipment": "plate",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "lats"
+  ]
+ },
+ {
+  "name": "Bom Dia (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "lower_back",
+  "secondary_muscles": [
+   "hamstrings",
+   "glutes"
+  ]
+ },
+ {
+  "name": "Bom Dia (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": [
+   "lower_back",
+   "glutes"
+  ]
+ },
+ {
+  "name": "Bom Dia (Smith)",
+  "equipment": "smith",
+  "primary_muscle": "lower_back",
+  "secondary_muscles": [
+   "hamstrings",
+   "glutes"
+  ]
+ },
+ {
+  "name": "Cadeira Abdutora (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "abductors",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Cadeira Adutora (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "adductors",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Cadeira Extensora (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "quads",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Cadeira Extensora Unilateral (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "quads",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Cadeira Flexora (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Cadeira Flexora Unilateral (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": [
+   "calves"
+  ]
+ },
+ {
+  "name": "Caminhada Lateral (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "abductors",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Coice (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Coice com Tornozeleira (Outro)",
+  "equipment": "other",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Coice em Pé (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Coice em Pé (Smith)",
+  "equipment": "smith",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Coice na Polia (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Coice Quatro Apoios (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Crossover (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Crossover Alto (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Crossover Baixo (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Crossover Médio (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Crossover Unilateral (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Crucifixo (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Crucifixo (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Crucifixo Declinado (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Crucifixo Inclinado (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Crucifixo Inclinado (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Crucifixo Inverso (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "traps"
+  ]
+ },
+ {
+  "name": "Crucifixo Inverso (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "traps"
+  ]
+ },
+ {
+  "name": "Crucifixo Inverso (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "traps"
+  ]
+ },
+ {
+  "name": "Crucifixo Inverso Deitado no Banco Inclinado (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "traps"
+  ]
+ },
+ {
+  "name": "Crucifixo Inverso Sentado (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "traps"
+  ]
+ },
+ {
+  "name": "Crucifixo Inverso Unilateral (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "traps"
+  ]
+ },
+ {
+  "name": "Crucifixo Reto (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Crucifixo Unilateral (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Desenvolvimento (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "triceps"
+  ]
+ },
+ {
+  "name": "Desenvolvimento (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "triceps"
+  ]
+ },
+ {
+  "name": "Desenvolvimento (Kettlebell)",
+  "equipment": "kettlebell",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "triceps"
+  ]
+ },
+ {
+  "name": "Desenvolvimento (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "triceps"
+  ]
+ },
+ {
+  "name": "Desenvolvimento (Smith)",
+  "equipment": "smith",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "triceps"
+  ]
+ },
+ {
+  "name": "Desenvolvimento Arnold (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "triceps"
+  ]
+ },
+ {
+  "name": "Desenvolvimento Articulado (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "triceps"
+  ]
+ },
+ {
+  "name": "Desenvolvimento em Pé (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "triceps",
+   "abs"
+  ]
+ },
+ {
+  "name": "Desenvolvimento Landmine (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "chest",
+   "triceps"
+  ]
+ },
+ {
+  "name": "Desenvolvimento Militar em Pé (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "triceps",
+   "abs"
+  ]
+ },
+ {
+  "name": "Desenvolvimento Pegada Neutra (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "triceps"
+  ]
+ },
+ {
+  "name": "Desenvolvimento por Trás da Nuca (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "triceps"
+  ]
+ },
+ {
+  "name": "Desenvolvimento Sentado (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "triceps"
+  ]
+ },
+ {
+  "name": "Desenvolvimento Unilateral (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "triceps",
+   "abs"
+  ]
+ },
+ {
+  "name": "Elevação de Joelhos na Barra (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "abs",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Elevação de Joelhos na Paralela (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Elevação de Pernas Deitado (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Elevação de Pernas na Barra (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "abs",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Elevação em Y (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "traps"
+  ]
+ },
+ {
+  "name": "Elevação Frontal (Anilha)",
+  "equipment": "plate",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "chest"
+  ]
+ },
+ {
+  "name": "Elevação Frontal (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "chest"
+  ]
+ },
+ {
+  "name": "Elevação Frontal (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "chest"
+  ]
+ },
+ {
+  "name": "Elevação Frontal (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "chest"
+  ]
+ },
+ {
+  "name": "Elevação Frontal Alternada (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "chest"
+  ]
+ },
+ {
+  "name": "Elevação Frontal com Corda (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "chest"
+  ]
+ },
+ {
+  "name": "Elevação Frontal Pegada Neutra (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "chest"
+  ]
+ },
+ {
+  "name": "Elevação Lateral (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "traps"
+  ]
+ },
+ {
+  "name": "Elevação Lateral (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "traps"
+  ]
+ },
+ {
+  "name": "Elevação Lateral (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "traps"
+  ]
+ },
+ {
+  "name": "Elevação Lateral Atrás do Corpo (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "traps"
+  ]
+ },
+ {
+  "name": "Elevação Lateral Deitado (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "traps"
+  ]
+ },
+ {
+  "name": "Elevação Lateral Inclinado (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "traps"
+  ]
+ },
+ {
+  "name": "Elevação Lateral Sentado (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "traps"
+  ]
+ },
+ {
+  "name": "Elevação Lateral Unilateral (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "traps"
+  ]
+ },
+ {
+  "name": "Elevação Pélvica (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Elevação Pélvica (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Elevação Pélvica (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Elevação Pélvica (Smith)",
+  "equipment": "smith",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Elevação Pélvica com Pés Elevados (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Elevação Pélvica Unilateral (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Elevação Pélvica Unilateral (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Encolhimento (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "traps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Encolhimento (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "traps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Encolhimento (Kettlebell)",
+  "equipment": "kettlebell",
+  "primary_muscle": "traps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Encolhimento (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "traps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Encolhimento (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "traps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Encolhimento (Smith)",
+  "equipment": "smith",
+  "primary_muscle": "traps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Encolhimento Atrás do Corpo (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "traps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Encolhimento Atrás do Corpo (Smith)",
+  "equipment": "smith",
+  "primary_muscle": "traps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Encolhimento Sentado (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "traps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Encolhimento Unilateral (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "traps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Enrolador de Punho (Outro)",
+  "equipment": "other",
+  "primary_muscle": "forearms",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Extensão de Quadril (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Extensão Lombar Sentado (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "lower_back",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Face Pull (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "traps"
+  ]
+ },
+ {
+  "name": "Face Pull Ajoelhado (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "traps"
+  ]
+ },
+ {
+  "name": "Flexão Aberta (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Flexão Arqueiro (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Flexão com Pés Elevados (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps"
+  ]
+ },
+ {
+  "name": "Flexão com Peso (Anilha)",
+  "equipment": "plate",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Flexão de Braço (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Flexão de Joelhos (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Flexão Declinada (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps"
+  ]
+ },
+ {
+  "name": "Flexão Diamante (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Flexão em Parada de Mão (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "triceps"
+  ]
+ },
+ {
+  "name": "Flexão Explosiva (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Flexão Inclinada (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Flexão Lateral de Tronco (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Flexão Nórdica (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Flexão Nórdica Assistida (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Flexão Pike (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "triceps"
+  ]
+ },
+ {
+  "name": "Flexão Suspensa (Outro)",
+  "equipment": "other",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders",
+   "abs"
+  ]
+ },
+ {
+  "name": "Flexora Deitado (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": [
+   "calves"
+  ]
+ },
+ {
+  "name": "Flexora em Pé (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Flexora em Pé (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Flexora na Bola Suíça (Outro)",
+  "equipment": "other",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Giro Russo (Anilha)",
+  "equipment": "plate",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Giro Russo (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Giro Russo (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Glute Ham Raise (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Glúteo Quatro Apoios (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Hiperextensão Lombar (Anilha)",
+  "equipment": "plate",
+  "primary_muscle": "lower_back",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Hiperextensão Lombar (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "lower_back",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Hiperextensão Lombar (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "lower_back",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Hiperextensão para Glúteo (Anilha)",
+  "equipment": "plate",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Hiperextensão para Glúteo (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "lower_back"
+  ]
+ },
+ {
+  "name": "Leg Press 45° (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Leg Press 45° Unilateral (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Leg Press Horizontal (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Leg Press Pés Altos (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "quads",
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Leg Press Pés Baixos (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Leg Press Vertical (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Lenhador Alto (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "abs",
+  "secondary_muscles": [
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Lenhador Baixo (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "abs",
+  "secondary_muscles": [
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Levantamento Terra (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "lower_back",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings",
+   "traps"
+  ]
+ },
+ {
+  "name": "Levantamento Terra (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "lower_back",
+  "secondary_muscles": [
+   "hamstrings",
+   "glutes",
+   "traps"
+  ]
+ },
+ {
+  "name": "Levantamento Terra (Kettlebell)",
+  "equipment": "kettlebell",
+  "primary_muscle": "lower_back",
+  "secondary_muscles": [
+   "hamstrings",
+   "glutes"
+  ]
+ },
+ {
+  "name": "Levantamento Terra com Déficit (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "lower_back",
+  "secondary_muscles": [
+   "hamstrings",
+   "glutes",
+   "traps"
+  ]
+ },
+ {
+  "name": "Levantamento Terra no Trap Bar (Outro)",
+  "equipment": "other",
+  "primary_muscle": "lower_back",
+  "secondary_muscles": [
+   "quads",
+   "glutes",
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Levantamento Terra Sumô (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "adductors",
+   "hamstrings",
+   "quads"
+  ]
+ },
+ {
+  "name": "Levantamento Terra Sumô (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "quads",
+   "adductors"
+  ]
+ },
+ {
+  "name": "Levantamento Turco (Kettlebell)",
+  "equipment": "kettlebell",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "abs",
+   "glutes"
+  ]
+ },
+ {
+  "name": "Mergulho (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Mergulho Assistido (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Mergulho no Banco (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Mergulho no Banco com Peso (Anilha)",
+  "equipment": "plate",
+  "primary_muscle": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Mergulho para Peito (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Mesa Flexora (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": [
+   "calves"
+  ]
+ },
+ {
+  "name": "Mesa Flexora Unilateral (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": [
+   "calves"
+  ]
+ },
+ {
+  "name": "Pallof Press (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Panturrilha (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "calves",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Panturrilha Donkey (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "calves",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Panturrilha em Pé (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "calves",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Panturrilha em Pé (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "calves",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Panturrilha em Pé (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "calves",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Panturrilha em Pé (Smith)",
+  "equipment": "smith",
+  "primary_muscle": "calves",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Panturrilha no Hack (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "calves",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Panturrilha no Leg Press (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "calves",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Panturrilha Sentado (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "calves",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Panturrilha Sentado (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "calves",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Panturrilha Sentado (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "calves",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Panturrilha Unilateral (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "calves",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Panturrilha Unilateral (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "calves",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Panturrilha Vertical (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "calves",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Paralelas (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Paralelas com Peso (Anilha)",
+  "equipment": "plate",
+  "primary_muscle": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Passada (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Passada (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes",
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Passada (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Passada Cruzada (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "quads",
+   "adductors"
+  ]
+ },
+ {
+  "name": "Perdigueiro (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "lower_back",
+  "secondary_muscles": [
+   "glutes",
+   "abs"
+  ]
+ },
+ {
+  "name": "Ponte de Glúteo (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Ponte de Glúteo (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Ponte de Glúteo (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Ponte de Glúteo Unilateral (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Prancha Lateral com Abdução (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "abductors",
+  "secondary_muscles": [
+   "abs",
+   "glutes"
+  ]
+ },
+ {
+  "name": "Pull Through (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings"
+  ]
+ },
+ {
+  "name": "Pulldown Braços Estendidos (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "triceps"
+  ]
+ },
+ {
+  "name": "Pulldown com Corda (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "triceps"
+  ]
+ },
+ {
+  "name": "Pullover (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "lats",
+   "triceps"
+  ]
+ },
+ {
+  "name": "Pullover (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "lats",
+   "triceps"
+  ]
+ },
+ {
+  "name": "Pullover (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "chest"
+  ]
+ },
+ {
+  "name": "Pullover (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "chest"
+  ]
+ },
+ {
+  "name": "Push Press (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "triceps",
+   "quads"
+  ]
+ },
+ {
+  "name": "Puxada Alta para Trapézio (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "traps",
+  "secondary_muscles": [
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Puxada Articulada (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps"
+  ]
+ },
+ {
+  "name": "Puxada Atrás da Nuca (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Puxada com Triângulo (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps"
+  ]
+ },
+ {
+  "name": "Puxada Frontal (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "traps"
+  ]
+ },
+ {
+  "name": "Puxada Frontal (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "traps"
+  ]
+ },
+ {
+  "name": "Puxada Frontal Pegada Aberta (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps"
+  ]
+ },
+ {
+  "name": "Puxada Frontal Pegada Fechada (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps"
+  ]
+ },
+ {
+  "name": "Puxada Frontal Pegada Neutra (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps"
+  ]
+ },
+ {
+  "name": "Puxada Supinada (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps"
+  ]
+ },
+ {
+  "name": "Puxada Supinada (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps"
+  ]
+ },
+ {
+  "name": "Puxada Unilateral (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps"
+  ]
+ },
+ {
+  "name": "Puxada Unilateral (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps"
+  ]
+ },
+ {
+  "name": "Rack Pull (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "lower_back",
+  "secondary_muscles": [
+   "traps",
+   "glutes"
+  ]
+ },
+ {
+  "name": "Remada (Kettlebell)",
+  "equipment": "kettlebell",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "traps",
+   "biceps"
+  ]
+ },
+ {
+  "name": "Remada Alta (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "traps",
+  "secondary_muscles": [
+   "shoulders",
+   "biceps"
+  ]
+ },
+ {
+  "name": "Remada Alta (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "traps",
+  "secondary_muscles": [
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Remada Alta (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "traps",
+  "secondary_muscles": [
+   "shoulders",
+   "biceps"
+  ]
+ },
+ {
+  "name": "Remada Alta (Smith)",
+  "equipment": "smith",
+  "primary_muscle": "traps",
+  "secondary_muscles": [
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Remada Apoiada no Banco (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "traps",
+   "biceps"
+  ]
+ },
+ {
+  "name": "Remada Articulada (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "traps",
+   "biceps"
+  ]
+ },
+ {
+  "name": "Remada Baixa (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "traps",
+   "biceps"
+  ]
+ },
+ {
+  "name": "Remada Baixa (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "traps",
+   "biceps"
+  ]
+ },
+ {
+  "name": "Remada Baixa com Corda (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "traps",
+   "biceps"
+  ]
+ },
+ {
+  "name": "Remada Baixa Pegada Aberta (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "traps",
+   "biceps"
+  ]
+ },
+ {
+  "name": "Remada Baixa Pegada Supinada (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "traps"
+  ]
+ },
+ {
+  "name": "Remada Cavalinho (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "traps",
+   "biceps"
+  ]
+ },
+ {
+  "name": "Remada Cavalinho (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "traps",
+   "biceps"
+  ]
+ },
+ {
+  "name": "Remada Curvada (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "traps",
+   "biceps",
+   "lower_back"
+  ]
+ },
+ {
+  "name": "Remada Curvada (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "traps",
+   "biceps"
+  ]
+ },
+ {
+  "name": "Remada Curvada (Smith)",
+  "equipment": "smith",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "traps",
+   "biceps"
+  ]
+ },
+ {
+  "name": "Remada Curvada Pegada Neutra (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "traps",
+   "biceps"
+  ]
+ },
+ {
+  "name": "Remada Curvada Supinada (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "traps"
+  ]
+ },
+ {
+  "name": "Remada Invertida (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "traps",
+   "biceps"
+  ]
+ },
+ {
+  "name": "Remada Landmine (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "traps",
+   "biceps"
+  ]
+ },
+ {
+  "name": "Remada para Deltoide Posterior (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "traps",
+   "lats"
+  ]
+ },
+ {
+  "name": "Remada para Deltoide Posterior (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": [
+   "traps",
+   "lats"
+  ]
+ },
+ {
+  "name": "Remada Pendlay (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "traps",
+   "biceps",
+   "lower_back"
+  ]
+ },
+ {
+  "name": "Remada Renegada (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "abs",
+   "biceps"
+  ]
+ },
+ {
+  "name": "Remada Sentada (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "traps",
+   "biceps"
+  ]
+ },
+ {
+  "name": "Remada Serrote (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "traps",
+   "biceps"
+  ]
+ },
+ {
+  "name": "Remada Suspensa (Outro)",
+  "equipment": "other",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "biceps",
+   "traps"
+  ]
+ },
+ {
+  "name": "Remada Unilateral (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "traps",
+   "biceps"
+  ]
+ },
+ {
+  "name": "Remada Unilateral (Kettlebell)",
+  "equipment": "kettlebell",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "traps",
+   "biceps"
+  ]
+ },
+ {
+  "name": "Remada Unilateral (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "traps",
+   "biceps"
+  ]
+ },
+ {
+  "name": "Remada Unilateral (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "lats",
+  "secondary_muscles": [
+   "traps",
+   "biceps"
+  ]
+ },
+ {
+  "name": "Roda Abdominal (Outro)",
+  "equipment": "other",
+  "primary_muscle": "abs",
+  "secondary_muscles": [
+   "shoulders",
+   "lats"
+  ]
+ },
+ {
+  "name": "Roda Abdominal em Pé (Outro)",
+  "equipment": "other",
+  "primary_muscle": "abs",
+  "secondary_muscles": [
+   "lats",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Rosca 21 (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Rosca Alternada (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Rosca Arrastada (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Rosca Barra W (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Rosca Bayesiana (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "biceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Rosca com Corda (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Rosca Concentrada (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "biceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Rosca Concentrada (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Rosca de Punho (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "forearms",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Rosca de Punho (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "forearms",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Rosca de Punho (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "forearms",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Rosca de Punho Atrás do Corpo (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "forearms",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Rosca de Punho Inversa (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "forearms",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Rosca de Punho Inversa (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "forearms",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Rosca de Punho Inversa (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "forearms",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Rosca Direta (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Rosca Direta (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Rosca Direta (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Rosca Direta (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Rosca Direta Pegada Aberta (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Rosca Direta Pegada Fechada (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Rosca Inclinada (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "biceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Rosca Inclinada Alternada (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Rosca Inversa (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "forearms",
+  "secondary_muscles": [
+   "biceps"
+  ]
+ },
+ {
+  "name": "Rosca Inversa (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "forearms",
+  "secondary_muscles": [
+   "biceps"
+  ]
+ },
+ {
+  "name": "Rosca Inversa (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "forearms",
+  "secondary_muscles": [
+   "biceps"
+  ]
+ },
+ {
+  "name": "Rosca Inversa Barra W (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "forearms",
+  "secondary_muscles": [
+   "biceps"
+  ]
+ },
+ {
+  "name": "Rosca Martelo (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Rosca Martelo (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Rosca Martelo Cruzada (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Rosca Martelo Inclinada (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Rosca Scott (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "biceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Rosca Scott (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "biceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Rosca Scott (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "biceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Rosca Scott (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Rosca Scott Barra W (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Rosca Scott Unilateral (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Rosca Simultânea (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Rosca Spider (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Rosca Spider (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Rosca Unilateral (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Rosca Unilateral (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Rosca Zottman (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "biceps",
+  "secondary_muscles": [
+   "forearms"
+  ]
+ },
+ {
+  "name": "Rotação de Tronco (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Rotação de Tronco (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "abs",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Rotação Externa (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Rotação Externa (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "shoulders",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Stiff (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": [
+   "glutes",
+   "lower_back"
+  ]
+ },
+ {
+  "name": "Stiff (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": [
+   "glutes",
+   "lower_back"
+  ]
+ },
+ {
+  "name": "Stiff (Kettlebell)",
+  "equipment": "kettlebell",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": [
+   "glutes",
+   "lower_back"
+  ]
+ },
+ {
+  "name": "Stiff (Smith)",
+  "equipment": "smith",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": [
+   "glutes",
+   "lower_back"
+  ]
+ },
+ {
+  "name": "Stiff Pegada Sumô (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": [
+   "glutes",
+   "adductors"
+  ]
+ },
+ {
+  "name": "Stiff Unilateral (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": [
+   "glutes",
+   "lower_back"
+  ]
+ },
+ {
+  "name": "Subida no Banco (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Subida no Banco (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "quads"
+  ]
+ },
+ {
+  "name": "Subida no Banco (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "quads",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Subida no Banco Lateral (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "quads"
+  ]
+ },
+ {
+  "name": "Superman (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "lower_back",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Supino Articulado (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Supino Declinado (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "triceps"
+  ]
+ },
+ {
+  "name": "Supino Declinado (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "triceps"
+  ]
+ },
+ {
+  "name": "Supino Declinado (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "triceps"
+  ]
+ },
+ {
+  "name": "Supino Declinado (Smith)",
+  "equipment": "smith",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "triceps"
+  ]
+ },
+ {
+  "name": "Supino Fechado (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Supino Fechado (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "triceps",
+  "secondary_muscles": [
+   "chest"
+  ]
+ },
+ {
+  "name": "Supino Fechado (Smith)",
+  "equipment": "smith",
+  "primary_muscle": "triceps",
+  "secondary_muscles": [
+   "chest"
+  ]
+ },
+ {
+  "name": "Supino Guilhotina (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps"
+  ]
+ },
+ {
+  "name": "Supino Inclinado (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps"
+  ]
+ },
+ {
+  "name": "Supino Inclinado (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps"
+  ]
+ },
+ {
+  "name": "Supino Inclinado (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps"
+  ]
+ },
+ {
+  "name": "Supino Inclinado (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps"
+  ]
+ },
+ {
+  "name": "Supino Inclinado (Smith)",
+  "equipment": "smith",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps"
+  ]
+ },
+ {
+  "name": "Supino Inclinado Articulado (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps"
+  ]
+ },
+ {
+  "name": "Supino Inclinado Pegada Neutra (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps"
+  ]
+ },
+ {
+  "name": "Supino Inclinado Unilateral (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "shoulders",
+   "triceps"
+  ]
+ },
+ {
+  "name": "Supino no Chão (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "triceps"
+  ]
+ },
+ {
+  "name": "Supino no Chão (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "triceps"
+  ]
+ },
+ {
+  "name": "Supino Reto (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Supino Reto (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Supino Reto (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Supino Reto (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Supino Reto (Smith)",
+  "equipment": "smith",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Supino Reto Pegada Neutra (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Supino Reto Unilateral (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "triceps",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Svend Press (Anilha)",
+  "equipment": "plate",
+  "primary_muscle": "chest",
+  "secondary_muscles": [
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Swing (Kettlebell)",
+  "equipment": "kettlebell",
+  "primary_muscle": "glutes",
+  "secondary_muscles": [
+   "hamstrings",
+   "lower_back"
+  ]
+ },
+ {
+  "name": "Swing Unilateral (Kettlebell)",
+  "equipment": "kettlebell",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": [
+   "glutes",
+   "lower_back"
+  ]
+ },
+ {
+  "name": "Terra Romeno (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": [
+   "glutes",
+   "lower_back"
+  ]
+ },
+ {
+  "name": "Terra Romeno (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": [
+   "glutes",
+   "lower_back"
+  ]
+ },
+ {
+  "name": "Terra Romeno (Smith)",
+  "equipment": "smith",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": [
+   "glutes",
+   "lower_back"
+  ]
+ },
+ {
+  "name": "Terra Romeno Unilateral (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "hamstrings",
+  "secondary_muscles": [
+   "glutes"
+  ]
+ },
+ {
+  "name": "Tibial Anterior (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "calves",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Toque nos Pés na Barra (Peso do corpo)",
+  "equipment": "bodyweight",
+  "primary_muscle": "abs",
+  "secondary_muscles": [
+   "lats",
+   "forearms"
+  ]
+ },
+ {
+  "name": "Tríceps (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "triceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Tríceps Coice (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "triceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Tríceps Coice (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "triceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Tríceps Corda (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "triceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Tríceps Cruzado (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "triceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Tríceps Francês (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "triceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Tríceps Francês (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "triceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Tríceps Francês (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "triceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Tríceps Francês (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "triceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Tríceps Francês com Corda (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "triceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Tríceps Francês Unilateral (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "triceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Tríceps Francês Unilateral (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "triceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Tríceps JM Press (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "triceps",
+  "secondary_muscles": [
+   "chest"
+  ]
+ },
+ {
+  "name": "Tríceps Mergulho (Máquina)",
+  "equipment": "machine",
+  "primary_muscle": "triceps",
+  "secondary_muscles": [
+   "chest",
+   "shoulders"
+  ]
+ },
+ {
+  "name": "Tríceps Pulley com Barra (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "triceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Tríceps Pulley com Barra V (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "triceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Tríceps Pulley Pegada Inversa (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "triceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Tríceps Pulley Unilateral (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "triceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Tríceps Tate Press (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "triceps",
+  "secondary_muscles": [
+   "chest"
+  ]
+ },
+ {
+  "name": "Tríceps Testa (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "triceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Tríceps Testa (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "triceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Tríceps Testa (Polia)",
+  "equipment": "cable",
+  "primary_muscle": "triceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Tríceps Testa Barra W (Barra)",
+  "equipment": "barbell",
+  "primary_muscle": "triceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Tríceps Testa Inclinado (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "triceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Tríceps Testa Unilateral (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "triceps",
+  "secondary_muscles": []
+ },
+ {
+  "name": "Y no Banco Inclinado (Halter)",
+  "equipment": "dumbbell",
+  "primary_muscle": "traps",
+  "secondary_muscles": [
+   "shoulders"
+  ]
+ }
+]
