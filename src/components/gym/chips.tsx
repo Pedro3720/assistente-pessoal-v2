@@ -2,6 +2,7 @@
 
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { figureSvg, type FigureInput } from "@/lib/gym/figure/render";
 
 /** Grade de opções em pílula (escolha única ou várias). */
 export function Chips<T extends string>({
@@ -43,42 +44,16 @@ export function Chips<T extends string>({
 }
 
 /** Bolinha do exercício: inicial do grupo muscular numa cor por região. */
-const REGION_TONE: Record<string, string> = {
-  chest: "bg-rose-400/25 text-rose-100",
-  lats: "bg-sky-400/25 text-sky-100",
-  traps: "bg-sky-400/25 text-sky-100",
-  lower_back: "bg-sky-400/25 text-sky-100",
-  shoulders: "bg-amber-400/25 text-amber-100",
-  biceps: "bg-violet-400/25 text-violet-100",
-  triceps: "bg-violet-400/25 text-violet-100",
-  forearms: "bg-violet-400/25 text-violet-100",
-  abs: "bg-teal-400/25 text-teal-100",
-  quads: "bg-emerald-400/25 text-emerald-100",
-  hamstrings: "bg-emerald-400/25 text-emerald-100",
-  glutes: "bg-emerald-400/25 text-emerald-100",
-  calves: "bg-emerald-400/25 text-emerald-100",
-  adductors: "bg-emerald-400/25 text-emerald-100",
-  abductors: "bg-emerald-400/25 text-emerald-100",
-};
-
-export function ExerciseAvatar({ name, muscle, size = "md" }: { name: string; muscle: string; size?: "sm" | "md" }) {
-  const initials = name
-    .replace(/\(.*\)/, "")
-    .split(" ")
-    .filter((w) => w.length > 2)
-    .slice(0, 2)
-    .map((w) => w[0]!.toUpperCase())
-    .join("");
+/** Bonequinho fazendo o exercício, com o músculo principal pintado na cor da região. */
+export function ExerciseAvatar({ exercise, size = "md" }: { exercise: FigureInput | null | undefined; size?: "sm" | "md" | "lg" }) {
   return (
     <span
       aria-hidden
       className={cn(
-        "grid shrink-0 place-items-center rounded-full font-display font-bold",
-        size === "sm" ? "h-8 w-8 text-[11px]" : "h-10 w-10 text-xs",
-        REGION_TONE[muscle] ?? "bg-white/12 text-white"
+        "block shrink-0 overflow-hidden bg-white/[0.07] ring-1 ring-white/10 [&>svg]:h-full [&>svg]:w-full",
+        size === "sm" ? "h-9 w-9 rounded-xl" : size === "lg" ? "h-28 w-28 rounded-3xl" : "h-11 w-11 rounded-2xl"
       )}
-    >
-      {initials || "?"}
-    </span>
+      dangerouslySetInnerHTML={{ __html: exercise ? figureSvg(exercise) : "" }}
+    />
   );
 }

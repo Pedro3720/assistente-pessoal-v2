@@ -1,10 +1,11 @@
 import { Link } from "next-view-transitions";
 import { ArrowLeft, Trophy } from "lucide-react";
 import { PageHero, HeroAction, GlassCard, GlassEmpty } from "@/components/immersive";
-import { EQUIPMENT_LABEL, KIND_LABEL, MUSCLE_LABEL, formatKg } from "@/lib/gym/constants";
+import { EQUIPMENT_LABEL, KIND_LABEL, MUSCLE_LABEL, formatKg, muscleColor } from "@/lib/gym/constants";
 import { currentBests, type DatedSet } from "@/lib/gym/history";
 import type { ExerciseSession } from "@/lib/data/gym";
 import type { GymExercise } from "@/types/gym";
+import { ExerciseAvatar } from "../chips";
 
 const DATE = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric" });
 const fmtDate = (iso: string) => DATE.format(new Date(iso));
@@ -30,11 +31,24 @@ export function ExercisePageView({ exercise, bests: bestRows, sessions }: { exer
         status={meta.join(", ")}
         actions={<HeroAction icon={ArrowLeft} href="/academia/exercicios">Biblioteca</HeroAction>}
       />
-      {exercise.secondary_muscles.length > 0 && (
-        <p className="px-1 text-sm text-white/75 [text-shadow:0_2px_12px_rgb(0_0_0/0.35)]">
-          Também trabalha: {exercise.secondary_muscles.map((m) => MUSCLE_LABEL[m]).join(", ")}
-        </p>
-      )}
+      <GlassCard body="padded">
+        <div className="flex items-center gap-4">
+          <ExerciseAvatar exercise={exercise} size="lg" />
+          <ul className="min-w-0 space-y-1.5 text-sm">
+            <li className="flex items-center gap-2">
+              <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: muscleColor(exercise.primary_muscle) }} />
+              <span className="font-semibold">{MUSCLE_LABEL[exercise.primary_muscle]}</span>
+              <span className="text-white/50">principal</span>
+            </li>
+            {exercise.secondary_muscles.map((m) => (
+              <li key={m} className="flex items-center gap-2 text-white/75">
+                <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full opacity-50" style={{ background: muscleColor(m) }} />
+                {MUSCLE_LABEL[m]}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </GlassCard>
 
       <GlassCard title="Recordes" body="padded">
         {bestRows.length === 0 ? (

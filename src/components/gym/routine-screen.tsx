@@ -117,7 +117,7 @@ function RoutineView({
           return (
             <GlassCard key={i} body="padded">
               <div className="mb-3 flex items-center gap-3">
-                <ExerciseAvatar name={ex?.name ?? "?"} muscle={ex?.primary_muscle ?? ""} />
+                <ExerciseAvatar exercise={ex} />
                 <Link href={`/academia/exercicios/${e.exercise_id}`} className="min-w-0 flex-1 truncate font-display text-base font-bold hover:underline">
                   {ex?.name ?? "Exercício removido"}
                 </Link>
@@ -291,7 +291,7 @@ function RoutineEditor({
           <GlassCard key={it._k} body="padded">
             <div className="mb-3 flex items-center gap-3">
               <span className="w-5 text-center text-sm font-bold text-white/50">{i + 1}</span>
-              <ExerciseAvatar name={ex?.name ?? "?"} muscle={ex?.primary_muscle ?? ""} />
+              <ExerciseAvatar exercise={ex} />
               <h2 className="min-w-0 flex-1 truncate font-display text-base font-bold">{ex?.name ?? "Exercício"}</h2>
               <button
                 type="button"

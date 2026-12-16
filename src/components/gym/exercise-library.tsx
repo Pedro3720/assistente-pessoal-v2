@@ -50,7 +50,7 @@ export function ExerciseList({
         )}
       >
         <span className={cn("h-8 w-1 shrink-0 rounded-full", on ? "bg-white" : "bg-transparent")} aria-hidden />
-        <ExerciseAvatar name={e.name} muscle={e.primary_muscle} />
+        <ExerciseAvatar exercise={e} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold">{e.name}</span>
           <span className="block truncate text-xs text-white/60">
