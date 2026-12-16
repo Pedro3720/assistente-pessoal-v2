@@ -23,7 +23,7 @@ export function ExercisePicker({
   title?: string;
   onPick: (ids: number[]) => void;
   onClose: () => void;
-  top?: (visible: GymExercise[]) => React.ReactNode;
+  top?: (visible: GymExercise[], row: (e: GymExercise) => React.ReactNode) => React.ReactNode;
 }) {
   const [chosen, setChosen] = useState<number[]>([]);
   const [creating, setCreating] = useState(false);

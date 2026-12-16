@@ -25,7 +25,7 @@ export function ExerciseList({
   selected?: Set<number>;
   onPick: (e: GymExercise) => void;
   onCreate?: () => void;
-  top?: (visible: GymExercise[]) => React.ReactNode;
+  top?: (visible: GymExercise[], row: (e: GymExercise) => React.ReactNode) => React.ReactNode;
 }) {
   const [text, setText] = useState("");
   const [muscles, setMuscles] = useState<Muscle[]>([]);
@@ -40,7 +40,7 @@ export function ExerciseList({
     const on = selected?.has(e.id) ?? false;
     return (
       <button
-        key={e.id}
+        key={`${e.id}`}
         type="button"
         onClick={() => onPick(e)}
         aria-pressed={selected ? on : undefined}
@@ -106,7 +106,7 @@ export function ExerciseList({
         </div>
       )}
 
-      {!filtering && top?.(visible)}
+      {!filtering && top?.(visible, row)}
 
       {visible.length === 0 ? (
         <p className="px-2 py-8 text-center text-sm text-white/60">Nenhum exercício encontrado.</p>
