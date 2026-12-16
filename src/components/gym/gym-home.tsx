@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Link } from "next-view-transitions";
+import { warmGymCache } from "@/lib/pwa/offline";
 import { Copy, Dumbbell, Edit3, FolderInput, FolderPlus, History, Library, Play, Plus, Trash2, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
 import { DndContext, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
@@ -51,6 +52,7 @@ export function GymHome({
   const [folderSheet, setFolderSheet] = useState<{ editing: GymFolder | null } | null>(null);
   const [moving, setMoving] = useState<GymRoutine | null>(null);
 
+  useEffect(() => warmGymCache(), []); // guarda a Academia para começar treino sem internet
   useEffect(() => setFolders(initialFolders), [initialFolders]);
   useEffect(() => setRoutines(initialRoutines), [initialRoutines]);
   useEffect(() => {

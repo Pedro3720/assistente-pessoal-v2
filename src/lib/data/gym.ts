@@ -90,6 +90,14 @@ export async function getGymFolders(): Promise<GymFolder[]> {
   return (data ?? []) as GymFolder[];
 }
 
+/** Todas as fichas (a tela de treino escolhe a do ?ficha no aparelho, para funcionar também sem internet). */
+export async function getRoutines(): Promise<GymRoutine[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("gym_routines").select(ROUTINE_COLS).order("position").order("id");
+  check(error);
+  return ((data ?? []) as unknown as RoutineRow[]).map(toRoutine);
+}
+
 export async function getRoutine(id: number): Promise<GymRoutine | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.from("gym_routines").select(ROUTINE_COLS).eq("id", id).maybeSingle();

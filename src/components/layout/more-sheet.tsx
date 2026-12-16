@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ElementType } from "react";
 import { useTransitionRouter } from "next-view-transitions";
+import { clearPageCache } from "@/lib/pwa/offline";
 import { ListChecks, Shield, Lightbulb, Cog, User, LogOut, X, ImageIcon, Dumbbell } from "lucide-react";
 import { Drawer } from "vaul";
 import { logout } from "@/lib/actions/auth";
@@ -96,7 +97,7 @@ export function MoreSheet({ isAdmin, onClose }: { isAdmin: boolean; onClose: () 
             Fundo
           </button>
 
-          <form action={logout}>
+          <form action={logout} onSubmit={clearPageCache}>
             <button
               type="submit"
               className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium text-red-300 hover:bg-white/10"

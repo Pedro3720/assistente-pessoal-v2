@@ -1,23 +1,29 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getAuthUser } from "@/lib/auth/user";
-import { getRoutine, getWorkoutContext, type WorkoutContext } from "@/lib/data/gym";
+import { getRoutines, getWorkoutContext, type WorkoutContext } from "@/lib/data/gym";
 import { WorkoutScreen } from "@/components/gym/workout/workout-screen";
 import { GymLoadError } from "@/components/gym/gym-load-error";
 import type { GymRoutine } from "@/types/gym";
 
-export default async function TreinoPage({ searchParams }: { searchParams: Promise<{ ficha?: string; livre?: string }> }) {
-  const [user, sp] = await Promise.all([getAuthUser(), searchParams]);
+/**
+ * Tela do treino. Carrega o contexto e TODAS as fichas; quem escolhe a ficha (?ficha=ID) ou o treino
+ * livre (?livre=1) é o aparelho. Assim a mesma página guardada pelo service worker serve para começar
+ * qualquer ficha sem internet.
+ */
+export default async function TreinoPage() {
+  const user = await getAuthUser();
   if (!user) redirect("/login");
-  const fichaId = Number(sp.ficha);
   let context: WorkoutContext;
-  let routine: GymRoutine | null = null;
+  let routines: GymRoutine[];
   try {
-    [context, routine] = await Promise.all([
-      getWorkoutContext(),
-      Number.isInteger(fichaId) && fichaId > 0 ? getRoutine(fichaId) : Promise.resolve(null),
-    ]);
+    [context, routines] = await Promise.all([getWorkoutContext(), getRoutines()]);
   } catch (e) {
     return <GymLoadError title="Treino" message={e instanceof Error ? e.message : "Erro desconhecido"} />;
   }
-  return <WorkoutScreen userId={user.id} context={context} startRoutine={routine} startFree={sp.livre === "1"} />;
+  return (
+    <Suspense fallback={<p className="py-20 text-center text-sm text-white/60">Carregando treino...</p>}>
+      <WorkoutScreen userId={user.id} context={context} routines={routines} />
+    </Suspense>
+  );
 }
