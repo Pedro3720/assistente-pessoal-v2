@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ElementType } from "react";
 import { useTransitionRouter } from "next-view-transitions";
-import { ListChecks, Shield, Lightbulb, Cog, User, LogOut, X, ImageIcon } from "lucide-react";
+import { ListChecks, Shield, Lightbulb, Cog, User, LogOut, X, ImageIcon, Dumbbell } from "lucide-react";
 import { Drawer } from "vaul";
 import { logout } from "@/lib/actions/auth";
 import { useAppearance } from "@/components/appearance/appearance-provider";
@@ -24,6 +24,7 @@ export function MoreSheet({ isAdmin, onClose }: { isAdmin: boolean; onClose: () 
   const close = useDrawerClose(setOpen, onClose);
 
   const items: Item[] = [
+    { label: "Academia", href: "/academia", icon: Dumbbell },
     { label: "Tarefas", href: "/tarefas", icon: ListChecks },
     { label: "Senhas", href: "/senhas", icon: Shield },
     { label: "Sugestões", href: "/sugestoes", icon: Lightbulb },

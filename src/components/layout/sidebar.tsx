@@ -16,15 +16,18 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ImageIcon,
+  Dumbbell,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { logout } from "@/lib/actions/auth";
 import { useAppearance } from "@/components/appearance/appearance-provider";
+import { WorkoutBanner } from "@/components/gym/workout/workout-banner";
 
 const navItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/calendario", label: "Calendário", icon: Calendar },
   { href: "/financas", label: "Finanças", icon: Wallet },
+  { href: "/academia", label: "Academia", icon: Dumbbell },
   { href: "/tarefas", label: "Tarefas", icon: ListChecks },
   { href: "/senhas", label: "Senhas", icon: Shield },
   { href: "/sugestoes", label: "Sugestões", icon: Lightbulb },
@@ -39,11 +42,13 @@ export function Sidebar({
   displayName,
   avatarUrl,
   isAdmin = false,
+  userId,
 }: {
   userEmail: string;
   displayName: string;
   avatarUrl: string | null;
   isAdmin?: boolean;
+  userId: string;
 }) {
   const pathname = usePathname();
   const { openSheet } = useAppearance();
@@ -140,6 +145,7 @@ export function Sidebar({
 
       {/* Footer: recolher + perfil + sair */}
       <div className={cn("border-t border-white/12 px-4 py-4", collapsed && "md:px-2")}>
+        <WorkoutBanner userId={userId} variant="sidebar" collapsed={collapsed} />
         <button
           onClick={toggleCollapsed}
           title={collapsed ? "Expandir menu" : "Recolher menu"}

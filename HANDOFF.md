@@ -29,6 +29,7 @@
   GSAP + Three.js · lucide-react · sonner · @dnd-kit · sharp (gerar assets) · IBM Plex Mono (números).
 
 ## 2. Estado atual (2026-12-15)
+- **Ondas 35 a 37 (Academia, inspirada no Hevy, sem limite de fichas) prontas no branch `onda35-academia`, NÃO mescladas nem enviadas** (aguardam o OK do dono). Migrações `0027`, `0028` e `0029` já rodadas em 15/12/2026. Testes 125/125 e build ok. Falta conferir no navegador logado (feito só por SQL e build). Ver 3.45.
 - **Onda 34 (desempenho: funções em `gru1`, sessão uma vez por requisição, sem refresh repetido) mesclada na `main` e enviada ao GitHub em 15/12/2026**, sem migração, testes 93/93 e build ok (ver 3.41).
 - **Onda 30 (rosca dos maiores gastos no Dashboard) mesclada na `main` e enviada ao GitHub em 08/12/2026**, sem migração, testes 52/52 e build ok (ver 3.35).
 - **Onda 29 (Resumo de Finanças mais visual) mesclada na `main` e enviada ao GitHub em 08/12/2026**, sem migração, testes 49/49 e build ok (ver 3.34).
@@ -1431,6 +1432,24 @@ visível ao usuário.
 - **Correção:** `src/lib/finance/invoice-status.ts` compara em centavos (`Math.round(v * 100)`), como `import-plan.ts`, `import-rows.ts` e `reconcile.ts` já faziam.
 - **Teste:** `scripts/fatura-centavos.test.mjs`, 3 casos (95 testes no total). Spec `docs/superpowers/specs/2026-12-15-fatura-paga-centavos-design.md` e plano em `docs/superpowers/plans/`.
 - **Conferido na conta demo:** os 3 cartões mostram "Fatura paga", e "fatura atual" no Resumo foi de R$ 4.916,87 para R$ 0,00. Sem migração e sem mudança visual.
+
+### 3.45 Ondas 35 a 37: Academia (branch `onda35-academia`, NÃO mesclada, 15/12/2026)
+- **Por quê:** o Hevy grátis limita fichas (4). A Academia dá fichas ilimitadas no visual imersivo do Zênite, sem rede social. Base de comportamento tirada do app real por adb (`D:\Projetos\Zenite\hevy-analise\observacoes.md`); nada de código, imagem ou lista copiada.
+- **Specs:** `docs/superpowers/specs/2026-12-15-academia-etapa{1-base,2-treino-ao-vivo,3-historico}-design.md`. Planos em `docs/superpowers/plans/2026-12-15-academia-etapa{1,2}-*.md`. Prévia estática: `D:\Projetos\Zenite	estes-designcademia\previa.html`.
+- **Etapa 1 (fichas):**
+  - `/academia`: pastas recolhíveis e arrastáveis, fichas arrastáveis dentro da pasta, menu ⋯ (Editar, Duplicar, Mover para pasta, Excluir), "Sem pasta" por último, botão Começar.
+  - `/academia/fichas/[id]` (ver e editar com Cancelar/Salvar e "Descartar alterações?") e `/academia/fichas/nova?pasta=`.
+  - `/academia/exercicios`: 148 exercícios base + os do usuário, busca sem acento, filtros de grupo e equipamento, criar, editar, "Duplicar e editar" da base; excluir em uso só arquiva.
+  - Menu: item Academia depois de Finanças (PC), primeiro em "Mais" (celular).
+- **Etapa 2 (treino ao vivo):**
+  - `/academia/treino?ficha=ID` ou `?livre=1` monta o treino no aparelho (`localStorage`, chave por usuário) e segue em `/academia/treino`.
+  - Tabela Série | Anterior | Kg | Reps | ✓, sugestão em cinza (última vez, senão a ficha), ✓ usa a sugestão, teclado próprio no celular, descanso padrão 90 s (ajustável, salvo em `gym_settings`) com bipe, vibração e fim em horário absoluto, tela acesa (Wake Lock), recordes 🏆.
+  - Concluir: "Salvar treino", envio idempotente por `client_id`; sem internet vai para a fila e é reenviado ao abrir o app ou quando a conexão volta. Depois oferece "Atualizar a ficha?" ou "Salvar como ficha nova?". Tela final `/academia/treino/concluido`.
+  - Faixa "Treino em andamento": celular acima da barra, PC no rodapé da barra lateral. Ação rápida "Iniciar treino" (`/academia?iniciar=1`).
+- **Etapa 3 (histórico):** `/academia/historico` (por mês, 20 por vez), `/academia/historico/[id]` (editar via `gym_update_workout`, excluir), `/academia/exercicios/[id]` (maior carga, melhores reps por carga, últimas 10 vezes). Recordes são calculados (não gravados), então editar ou excluir recalcula.
+- **Dados:** migrações `20260701000027_gym.sql` (exercícios, pastas, fichas, `gym_save_routine`, seed), `..._28_gym_workouts.sql` (treinos, `gym_save_workout`, `gym_settings`), `..._29_gym_edit.sql` (`gym_update_workout`). Todas aplicadas e testadas por SQL com rollback.
+- **Código:** `src/lib/gym/*` (regras puras), `src/lib/{data,actions,validation}/gym.ts`, `src/components/gym/**`, `src/types/gym.ts`. Testes `scripts/academia-{base,treino,historico}.test.mjs`.
+- **Pendente do dono:** conferir no navegador logado (PC e celular), testar bipe, vibração e tela acesa no celular, revisar a lista base de exercícios, dar o OK para mesclar e enviar.
 
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 

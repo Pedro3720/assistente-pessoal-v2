@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTransitionRouter } from "next-view-transitions";
-import { Wallet, ListChecks, Calendar, X } from "lucide-react";
+import { Wallet, ListChecks, Calendar, X, Dumbbell } from "lucide-react";
 import { Drawer } from "vaul";
 import { Pressable } from "@/components/effects/pressable";
 import { useDrawerClose } from "@/hooks/use-drawer-close";
@@ -11,6 +11,7 @@ const ACTIONS = [
   { label: "Nova transação", href: "/financas?new=1", icon: Wallet },
   { label: "Nova tarefa", href: "/tarefas?new=1", icon: ListChecks },
   { label: "Novo evento", href: "/calendario?new=1", icon: Calendar },
+  { label: "Iniciar treino", href: "/academia?iniciar=1", icon: Dumbbell },
 ];
 
 /**
