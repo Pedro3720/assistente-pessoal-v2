@@ -29,6 +29,7 @@
   GSAP + Three.js · lucide-react · sonner · @dnd-kit · sharp (gerar assets) · IBM Plex Mono (números).
 
 ## 2. Estado atual (2026-12-15)
+- **Ondas 35 a 37 (Academia, inspirada no Hevy, sem limite de fichas) em andamento no branch `onda35-academia`**, NÃO mesclada nem enviada (aguarda o OK do dono). Etapa 1 pronta (pastas, fichas, biblioteca de 148 exercícios); migração `0027` já rodada em 15/12/2026. Detalhes em 3.45.
 - **Onda 34 (desempenho: funções em `gru1`, sessão uma vez por requisição, sem refresh repetido) mesclada na `main` e enviada ao GitHub em 15/12/2026**, sem migração, testes 93/93 e build ok (ver 3.41).
 - **Onda 30 (rosca dos maiores gastos no Dashboard) mesclada na `main` e enviada ao GitHub em 08/12/2026**, sem migração, testes 52/52 e build ok (ver 3.35).
 - **Onda 29 (Resumo de Finanças mais visual) mesclada na `main` e enviada ao GitHub em 08/12/2026**, sem migração, testes 49/49 e build ok (ver 3.34).
