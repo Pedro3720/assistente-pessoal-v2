@@ -1419,10 +1419,18 @@ visível ao usuário.
   - Gera um SQL que roda pela CLI: `supabase db query --remote -f`.
   - Duas travas: só age no e-mail passado e para se a conta já tiver lançamentos ou eventos. Para refazer, apague antes os dados da conta demo.
 - **Sem eventos de dia inteiro:** o formulário do app não cria esse tipo, e a tela mostraria "00:00". Todos os eventos têm horário.
-- **Bug achado no app (não corrigido):**
-  - Fatura paga com o valor exato pode aparecer como "Vence dd/mm" em vez de "Fatura paga". `invoiceStatus` compara `pago >= fatura_mes` em ponto flutuante, e a soma das compras (feita da mais nova para a mais antiga em `buildCardInvoice`) pode dar 2.621,0400000000004.
-  - Aparece na conta demo nos cartões Itaú e Nubank.
-  - Correção proposta: comparar em centavos (`Math.round(x * 100)`).
+- **Bug achado no caminho:** fatura paga com o valor exato aparecia como não paga. Corrigido na seção 3.44.
+
+### 3.44 Fatura paga comparada em centavos (branch `fix-fatura-centavos`, 15/12/2026)
+- **Sintoma:** fatura paga com o valor exato aparecia como "Vence dd/mm" em vez de "Fatura paga". Na conta demo, Itaú e Nubank; no Resumo, ela ainda entrava em "fatura atual".
+- **Causa:**
+  - `buildCardInvoice` soma as compras em ponto flutuante, da mais nova para a mais antiga.
+  - Nesses dois casos o total sai 2.295,8300000000004 e 2.621,0400000000004.
+  - `invoiceStatus` comparava `pago >= fatura_mes` com os números crus.
+  - Pode acontecer em qualquer conta.
+- **Correção:** `src/lib/finance/invoice-status.ts` compara em centavos (`Math.round(v * 100)`), como `import-plan.ts`, `import-rows.ts` e `reconcile.ts` já faziam.
+- **Teste:** `scripts/fatura-centavos.test.mjs`, 3 casos (95 testes no total). Spec `docs/superpowers/specs/2026-12-15-fatura-paga-centavos-design.md` e plano em `docs/superpowers/plans/`.
+- **Conferido na conta demo:** os 3 cartões mostram "Fatura paga", e "fatura atual" no Resumo foi de R$ 4.916,87 para R$ 0,00. Sem migração e sem mudança visual.
 
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 
