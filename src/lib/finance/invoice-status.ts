@@ -20,6 +20,9 @@ export function invoiceStatus(
   if (today < cycleEnd) return { estado: "aberta", pago: 0, vencimento };
   const noCiclo = payments.filter((t) => t.occurred_on >= cycleEnd && t.occurred_on <= vencimento);
   const pago = noCiclo.reduce((s, t) => s + Number(t.amount), 0);
-  if (noCiclo.length > 0 && pago >= card.fatura_mes) return { estado: "paga", pago, vencimento };
+  // em centavos: a soma das compras em ponto flutuante pode dar 2621.0400000000004 e
+  // um pagamento exato de 2621.04 não seria "paga"
+  const cents = (v: number) => Math.round(v * 100);
+  if (noCiclo.length > 0 && cents(pago) >= cents(card.fatura_mes)) return { estado: "paga", pago, vencimento };
   return { estado: "fechada", pago, vencimento };
 }
