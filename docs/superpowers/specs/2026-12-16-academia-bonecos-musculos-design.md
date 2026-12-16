@@ -34,10 +34,11 @@ Data: 16/12/2026. Pedido do dono: bonecos mais bem acabados, com o formato dos m
 
 ## Arte do corpo
 
-- **Estilo da referência, adaptado ao tema escuro:**
-  - preenchimento `rgba(255,255,255,0.14)`;
-  - contorno e linhas internas entre músculos em `rgba(255,255,255,0.55)`, de 0,6 a 0,8 unidade;
+- **Estilo da referência, adaptado ao tema escuro** (ajustado na prévia aprovada):
+  - preenchimento opaco `#262e3d` com contorno `#9aa3b4` só por fora (cada braço, perna e tronco é desenhado em duas passadas, contorno e depois preenchimento, para as juntas não aparecerem como círculos sobrepostos);
+  - linhas internas entre músculos em `rgba(255,255,255,0.42)`, de 0,35 unidade;
   - cabeça lisa, sem rosto.
+  - Por quê opaco: com o corpo translúcido, a sobreposição das peças nas juntas dava um efeito de manequim.
 - **Três vistas:** `front`, `back` e `side`. Cada vista tem as suas peças:
   - cabeça e pescoço;
   - tronco (com quadril);
@@ -68,7 +69,7 @@ Data: 16/12/2026. Pedido do dono: bonecos mais bem acabados, com o formato dos m
 
 ```ts
 type View = "front" | "back" | "side";
-interface Frame { hip: Pt; torso: number; arm: Limb; armFar?: Limb; leg: Limb; legFar?: Limb; foot?: number; footFar?: number }
+interface Frame { hip: Pt; torso: number; arm: Limb; armFar?: Limb; leg: Limb; legFar?: Limb; foot?: number; footFar?: number; thighK?: number }
 interface PoseDef {
   view: View;
   start: Frame;          // posição inicial
@@ -78,12 +79,15 @@ interface PoseDef {
   cable?: Pt;            // roldana, quando na polia
   scene?: Prim[];        // banco, chão, apoio
   machine?: Prim[];      // estrutura quando é máquina, Smith ou polia
+  anchor?: "foot";       // mantém o pé de cá parado no chão durante a animação
+  bar?: boolean;         // frente/costas: barra ligando as duas mãos
 }
 ```
 
 - **Na vista `front` e `back`:**
   - os ângulos de braço e perna são no plano da tela, com abdução para o lado;
   - os dois lados são espelhados, salvo quando a pose define `armFar` ou `legFar`, como no exercício unilateral.
+- `thighK` encurta a coxa (sentado visto de frente ou de costas, com a coxa apontando para a câmera).
 - **Equipamento:** desenhado a partir de `equipment` e `load`, como hoje: barra, halter, kettlebell, anilha, polia com cabo até a mão, máquina e Smith.
 - **Animação:**
   - Interpola cada ângulo de `start` até `peak` e volta, com easing suave, em cerca de 2,4 s por repetição e pausa curta no pico.

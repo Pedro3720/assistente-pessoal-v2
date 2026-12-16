@@ -20,8 +20,8 @@
 - **Sem migração e sem mudança de dados:** o desenho vem de `name`, `equipment`, `primary_muscle` e `secondary_muscles`.
 - **`ExerciseAvatar` mantém os tamanhos** de 36 px (`sm`), 44 px (`md`) e 112 px (`lg`) e o quadro `viewBox="0 0 64 64"`.
 - **Cores:**
-  - corpo com preenchimento `rgba(255,255,255,0.14)`;
-  - contorno e linhas internas em `rgba(255,255,255,0.55)`, de 0,6 a 0,8 unidade;
+  - corpo com preenchimento opaco `#262e3d` e contorno `#9aa3b4` só por fora (duas passadas por cadeia de peças);
+  - linhas internas em `rgba(255,255,255,0.42)`, 0,35 unidade;
   - músculo principal em `muscleColor(m)` com opacidade 1;
   - secundários na mesma cor com opacidade 0,45.
 - **Animação:**
@@ -165,8 +165,8 @@ test("arte: peças e músculos por vista", () => {
 ```ts
 export type Pt = [number, number];
 export type Limb = [number, number];
-export interface Frame { hip: Pt; torso: number; arm: Limb; armFar?: Limb; leg: Limb; legFar?: Limb; foot?: number; footFar?: number }
-export interface PoseDef { view: View; start: Frame; peak: Frame; flip?: boolean; load: Load; cable?: Pt; scene?: Prim[]; machine?: Prim[] }
+export interface Frame { hip: Pt; torso: number; arm: Limb; armFar?: Limb; leg: Limb; legFar?: Limb; foot?: number; footFar?: number; thighK?: number }
+export interface PoseDef { view: View; start: Frame; peak: Frame; flip?: boolean; load: Load; cable?: Pt; scene?: Prim[]; machine?: Prim[]; anchor?: "foot"; bar?: boolean }
 export const POSES: Record<PoseId, PoseDef>;
 export type PoseId = keyof typeof POSES;
 export function lerpFrame(a: Frame, b: Frame, t: number): Frame; // interpola hip, torso e cada ângulo
