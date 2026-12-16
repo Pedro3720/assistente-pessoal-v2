@@ -29,7 +29,7 @@
   GSAP + Three.js · lucide-react · sonner · @dnd-kit · sharp (gerar assets) · IBM Plex Mono (números).
 
 ## 2. Estado atual (2026-12-16)
-- **Onda 39 (teclado no celular) pronta no branch `onda39-teclado` em 16/12/2026, aguardando o OK do dono para mesclar e enviar.** Sem migração. Testes 165/165 e build ok. Falta conferir no iPhone (app instalado) e num Android. Ver 3.49.
+- **Onda 39 (teclado no celular) mesclada na main em 16/12/2026** (merge 7c5d042), depois de o dono testar no iPhone numa versão de teste (preview da Vercel). Sem migração. Testes 165/165 e build ok. Ver 3.49.
 - **Melhorias da Academia (branch `academia-melhorias`) mescladas na main e enviadas em 16/12/2026** (merge b569561, publicado na Vercel). Migração `0031` rodada no banco. Testes 139/139 e build ok. Ver 3.46.
 - **Ondas 35 a 37 (Academia, inspirada no Hevy, sem limite de fichas) mescladas na main e enviadas em 16/12/2026** (merge 5b45e02, publicado na Vercel). Migrações `0027`, `0028` e `0029` rodadas em 15/12/2026. Testes 125/125 e build ok. Ver 3.45.
 - **Onda 34 (desempenho: funções em `gru1`, sessão uma vez por requisição, sem refresh repetido) mesclada na `main` e enviada ao GitHub em 15/12/2026**, sem migração, testes 93/93 e build ok (ver 3.41).
@@ -1485,7 +1485,7 @@ visível ao usuário.
 - **Vale para todas as listas:** biblioteca, ficha, treino e histórico.
 - **Testes:** novo caso em `scripts/bonecos.test.mjs` (quadro quadrado entre 12 e 64 para os 431, página no quadro inteiro, deitado cresce). 157 testes passando, build ok. Conferido logado em produção local (biblioteca e ficha).
 
-### 3.49 Onda 39: teclado no celular (branch `onda39-teclado`, aguardando OK para mesclar)
+### 3.49 Onda 39: teclado no celular (branch `onda39-teclado`, mesclada na main em 16/12/2026, merge 7c5d042)
 - **Por quê:** no iPhone (app instalado), abrir "Novo evento" fazia a gaveta sumir por cima da tela (print do dono, 16/12). A Vaul (`repositionInputs`, ligado por padrão) subia a gaveta e o Safari também deslocava a tela: os dois empurrões somavam. O `autoFocus` do Título abria o teclado no meio da animação. No Android a tela não encolhia (faltava `interactiveWidget`). Spec `docs/superpowers/specs/2026-12-16-teclado-celular-design.md`, plano `docs/superpowers/plans/2026-12-16-teclado-celular.md`.
 - **Conta do teclado:** `src/lib/keyboard.ts` (`keyboardInset`, `isKeyboardOpen` com queda mínima de 150 px, `isEditableTarget`), testada em `scripts/teclado.test.mjs`.
 - **Vigia único:** `src/components/layout/keyboard-watcher.tsx`, montado no layout raiz. Ouve `visualViewport` (resize e scroll) e foco, e grava no `<html>` `--kb`, `--vvh` e `data-keyboard="open"`.
@@ -1494,7 +1494,7 @@ visível ao usuário.
 - **Teclado só ao tocar no celular:** `useDesktopAutofocus()` em 11 janelas (evento, conta, conta a pagar, cartão, lançamento, exercício, pasta, rotina, senha, tarefa, busca do seletor). Os 3 campos que só aparecem depois de um toque (renomear parcela, editar e criar categoria) mantêm o foco automático.
 - **Android e altura:** `viewport.interactiveWidget = "resizes-content"`; `min-h-screen` virou `min-h-dvh` no layout do app e nas telas de login, cadastro e senha.
 - **Conferido no navegador (390x844, conta real, nada salvo):** iPhone simulado (teclado de 336 px, com e sem deslocamento de 120 px) e Android simulado (tela de 480 px) em Novo evento, Nova tarefa e Novo lançamento: a gaveta encosta no teclado, o Salvar fica visível, a barra some e volta, e o teclado não abre sozinho. No computador o Título continua recebendo foco.
-- **Pendente do dono:** testar no iPhone com o app instalado e num Android depois do merge (ou numa versão de teste).
+- **Testado pelo dono no iPhone** numa versão de teste (preview da Vercel, 16/12/2026): funcionou. Falta conferir num Android quando houver um à mão.
 
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 
