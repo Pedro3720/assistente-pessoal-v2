@@ -13,7 +13,7 @@ import { formatClock } from "@/lib/gym/rest-timer";
 import type { RecordHit } from "@/lib/gym/records";
 import type { WorkoutDetail } from "@/lib/data/gym";
 import { cn } from "@/lib/utils";
-import type { ExerciseKind } from "@/types/gym";
+import type { Equipment, ExerciseKind, Muscle } from "@/types/gym";
 import { ExerciseAvatar } from "../chips";
 import { NumberCell } from "../set-table";
 import { volumeText } from "./history-view";
@@ -27,7 +27,7 @@ const WHEN = new Intl.DateTimeFormat("pt-BR", {
   minute: "2-digit",
 });
 
-type Info = { name: string; muscle: string; kind: ExerciseKind };
+type Info = { name: string; muscle: Muscle; kind: ExerciseKind; equipment: Equipment; secondary: Muscle[] };
 
 export function WorkoutDetailView({
   workout,
@@ -79,7 +79,7 @@ export function WorkoutDetailView({
         return (
           <GlassCard key={ei} body="padded">
             <Link href={`/academia/exercicios/${e.exercise_id}`} className="mb-3 flex items-center gap-3 hover:opacity-90">
-              <ExerciseAvatar name={inf?.name ?? "?"} muscle={inf?.muscle ?? ""} />
+              <ExerciseAvatar exercise={inf ? { name: inf.name, equipment: inf.equipment, primary_muscle: inf.muscle, secondary_muscles: inf.secondary } : null} />
               <h2 className="min-w-0 flex-1 truncate font-display text-base font-bold">{inf?.name ?? "Exercício"}</h2>
             </Link>
             {e.notes && <p className="mb-3 rounded-xl bg-white/[0.06] px-3 py-2 text-sm text-white/80">{e.notes}</p>}

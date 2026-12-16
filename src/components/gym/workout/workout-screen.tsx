@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowDown, ArrowUp, ChevronDown, Dumbbell, Plus, Repeat, Timer, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { GlassCard, GlassEmpty, GlassSheet, GLASS_FIELD, HeroAction, SheetFooter, useConfirm } from "@/components/immersive";
@@ -53,17 +53,18 @@ const isNetworkError = (e: unknown) =>
 export function WorkoutScreen({
   userId,
   context,
-  startRoutine,
-  startFree,
+  routines,
 }: {
   userId: string;
   context: WorkoutContext;
-  /** ?ficha=ID: ficha a começar */
-  startRoutine: GymRoutine | null;
-  /** ?livre=1 */
-  startFree: boolean;
+  /** todas as fichas; ?ficha=ID escolhe a que começa, ?livre=1 começa vazio */
+  routines: GymRoutine[];
 }) {
   const router = useRouter();
+  const params = useSearchParams();
+  const fichaId = Number(params.get("ficha"));
+  const startRoutine = useMemo(() => routines.find((r) => r.id === fichaId) ?? null, [routines, fichaId]);
+  const startFree = params.get("livre") === "1";
   const confirm = useConfirm();
   const isMobile = useIsMobile() === true;
   const { workout, update, replace } = useActiveWorkout(userId);
@@ -116,7 +117,7 @@ export function WorkoutScreen({
       <div className="mx-auto w-full max-w-3xl">
         <GlassCard body="none">
           <GlassEmpty
-            lottie="/lottie/empty-gym.lottie"
+            icon={<Dumbbell className="h-6 w-6" />}
             text="Nenhum treino em andamento."
             action={<HeroAction icon={Dumbbell} variant="solid" href="/academia" keepLabel>Ir para a Academia</HeroAction>}
           />
@@ -355,7 +356,7 @@ function ActiveWorkoutView({
 
       {w.exercises.length === 0 && (
         <GlassCard body="none">
-          <GlassEmpty lottie="/lottie/empty-gym.lottie" text="Adicione os exercícios que vai fazer hoje." />
+          <GlassEmpty icon={<Dumbbell className="h-6 w-6" />} text="Adicione os exercícios que vai fazer hoje." />
         </GlassCard>
       )}
 

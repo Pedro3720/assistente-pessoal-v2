@@ -106,7 +106,7 @@ export function WorkoutExerciseCard({
     <GlassCard body="padded">
       <div className="mb-2 flex items-center gap-3">
         <span className="w-5 text-center text-sm font-bold text-white/50">{index + 1}</span>
-        <ExerciseAvatar name={info?.name ?? "?"} muscle={info?.primary_muscle ?? ""} />
+        <ExerciseAvatar exercise={info} />
         <Link href={`/academia/exercicios/${ex.exercise_id}`} className="min-w-0 flex-1 truncate font-display text-base font-bold hover:underline">
           {info?.name ?? "Exercício"}
         </Link>

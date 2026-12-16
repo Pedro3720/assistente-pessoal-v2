@@ -97,3 +97,22 @@ test("routineChanged ignora espaços nas pontas e detecta série nova", () => {
   c.exercises[0].notes = "";
   assert.equal(routineChanged(a, c), false); // null e vazio são a mesma nota
 });
+
+test("sinônimos: termo em inglês e apelido acham o nome em português", () => {
+  const lib = [
+    ex(10, "Supino Reto (Barra)", "chest", "barbell"),
+    ex(11, "Elevação Pélvica (Barra)", "glutes", "barbell"),
+    ex(12, "Panturrilha em Pé (Máquina)", "calves", "machine"),
+    ex(13, "Stiff (Halter)", "hamstrings", "dumbbell"),
+    ex(14, "Rosca Direta (Barra)", "biceps", "barbell"),
+  ];
+  const q = (text) => filterExercises(lib, { text, muscles: [], equipment: [] }).map((e) => e.id);
+  assert.deepEqual(q("bench"), [10]);
+  assert.deepEqual(q("hip thrust"), [11]);
+  assert.deepEqual(q("gêmeos"), [12]);
+  assert.deepEqual(q("rdl"), [13]);
+  assert.deepEqual(q("curl barbell"), [14]);
+  assert.deepEqual(q("bíceps"), [14]); // pelo grupo muscular
+  assert.deepEqual(q("glúteo"), [11]);
+  assert.deepEqual(q("dumbbell"), [13]); // pelo equipamento
+});

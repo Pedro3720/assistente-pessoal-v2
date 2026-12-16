@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
 import { Link } from "next-view-transitions";
 import { ArrowLeft, CalendarCheck, Dumbbell, Trophy, Weight } from "lucide-react";
 import { PageHero, HeroAction, StatStrip, StatCard, GlassCard, GlassEmpty } from "@/components/immersive";
@@ -8,53 +9,65 @@ import { Reveal } from "@/components/effects/reveal";
 import { groupByMonth, workoutCardSummary, workoutTotals } from "@/lib/gym/history";
 import { formatClock } from "@/lib/gym/rest-timer";
 import type { RecordHit } from "@/lib/gym/records";
-import type { WorkoutDetail } from "@/lib/data/gym";
+import type { WorkoutPage } from "@/lib/data/gym";
+import { loadMoreWorkouts } from "@/lib/actions/gym";
 
-const PAGE = 20;
 const DAY = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", weekday: "short", day: "numeric", month: "short" });
-const MONTH = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit" });
 const MONTH_NAME = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", month: "long" });
 
 export const volumeText = (kg: number) => `${kg.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} kg`;
 
 export function HistoryView({
-  workouts,
-  records,
+  initial,
+  month,
   names,
 }: {
-  workouts: WorkoutDetail[];
-  records: Record<number, RecordHit[]>;
+  initial: WorkoutPage;
+  month: { count: number; volume: number; records: number };
   names: Record<number, string>;
 }) {
-  const [shown, setShown] = useState(PAGE);
+  const [workouts, setWorkouts] = useState(initial.workouts);
+  const [records, setRecords] = useState<Record<number, RecordHit[]>>(initial.records);
+  const [next, setNext] = useState(initial.next);
+  const [loading, startLoading] = useTransition();
   const nameMap = new Map(Object.entries(names).map(([k, v]) => [Number(k), v]));
-  const thisMonth = MONTH.format(new Date());
-  const monthItems = workouts.filter((w) => MONTH.format(new Date(w.started_at)) === thisMonth);
-  const monthVolume = monthItems.reduce((s, w) => s + workoutTotals(w).volume, 0);
-  const monthRecords = monthItems.reduce((s, w) => s + (records[w.id]?.length ?? 0), 0);
-  const groups = groupByMonth(workouts.slice(0, shown));
+  const groups = groupByMonth(workouts);
   const monthName = MONTH_NAME.format(new Date());
+
+  const loadMore = () => {
+    if (!next) return;
+    startLoading(async () => {
+      try {
+        const page = await loadMoreWorkouts(next);
+        setWorkouts((w) => [...w, ...page.workouts.filter((x) => !w.some((y) => y.id === x.id))]);
+        setRecords((r) => ({ ...r, ...page.records }));
+        setNext(page.next);
+      } catch {
+        toast.error("Não foi possível carregar mais treinos.");
+      }
+    });
+  };
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-5">
       <PageHero
         eyebrow="Academia"
         title="Histórico"
-        status={workouts.length === 0 ? "Nenhum treino ainda" : `${monthItems.length === 1 ? "1 treino" : `${monthItems.length} treinos`} em ${monthName}`}
+        status={workouts.length === 0 ? "Nenhum treino ainda" : `${month.count === 1 ? "1 treino" : `${month.count} treinos`} em ${monthName}`}
         actions={<HeroAction icon={ArrowLeft} href="/academia">Voltar</HeroAction>}
       />
       <Reveal>
         <StatStrip cols={3}>
-          <StatCard icon={CalendarCheck} label="Treinos no mês" value={monthItems.length} />
-          <StatCard icon={Weight} label="Volume no mês" value={volumeText(monthVolume)} />
-          <StatCard icon={Trophy} label="Recordes no mês" value={monthRecords} />
+          <StatCard icon={CalendarCheck} label="Treinos no mês" value={month.count} />
+          <StatCard icon={Weight} label="Volume no mês" value={volumeText(month.volume)} />
+          <StatCard icon={Trophy} label="Recordes no mês" value={month.records} />
         </StatStrip>
       </Reveal>
 
       {workouts.length === 0 ? (
         <GlassCard body="none">
           <GlassEmpty
-            lottie="/lottie/empty-gym.lottie"
+            icon={<Dumbbell className="h-6 w-6" />}
             text="Os treinos que você concluir aparecem aqui."
             action={<HeroAction icon={Dumbbell} variant="solid" href="/academia" keepLabel>Começar um treino</HeroAction>}
           />
@@ -92,13 +105,14 @@ export function HistoryView({
         ))
       )}
 
-      {shown < workouts.length && (
+      {next && (
         <button
           type="button"
-          onClick={() => setShown((n) => n + PAGE)}
-          className="imm-glass flex h-11 w-full items-center justify-center rounded-full text-sm font-semibold text-white hover:bg-white/15"
+          onClick={loadMore}
+          disabled={loading}
+          className="imm-glass flex h-11 w-full items-center justify-center rounded-full text-sm font-semibold text-white hover:bg-white/15 disabled:opacity-60"
         >
-          Carregar mais
+          {loading ? "Carregando..." : "Carregar mais"}
         </button>
       )}
     </div>

@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth/session";
 import { idParam } from "@/lib/validation/common";
 import { exerciseInput, folderInput, nullableFolderId, orderInput, restSecondsInput, routineInput, workoutEditInput, workoutInput } from "@/lib/validation/gym";
-import { getRoutine } from "@/lib/data/gym";
+import { z } from "zod";
+import { getRoutine, getWorkoutsPage, type WorkoutPage } from "@/lib/data/gym";
 import { duplicateRoutine } from "@/lib/gym/routine";
 
 function revalidate() {
@@ -197,4 +198,22 @@ export async function deleteWorkout(id: number) {
   const { error } = await supabase.from("gym_workouts").delete().eq("id", rowId);
   fail(error);
   revalidate();
+}
+
+const workoutCursor = z.object({ started_at: z.string().datetime({ offset: true }), id: z.number().int().positive() });
+
+/** "Carregar mais" do Histórico: o próximo pedaço depois do cursor. */
+export async function loadMoreWorkouts(cursor: unknown): Promise<WorkoutPage> {
+  await requireUser();
+  const c = workoutCursor.parse(cursor);
+  return getWorkoutsPage(c);
+}
+
+/** Meta de treinos por semana da tela Evolução. */
+export async function setWeeklyGoal(goal: number) {
+  const value = z.number().int().min(1).max(14).parse(goal);
+  const { supabase, userId } = await requireUser();
+  const { error } = await supabase.from("gym_settings").upsert({ user_id: userId, weekly_goal: value });
+  fail(error);
+  revalidatePath("/academia/evolucao");
 }

@@ -1,23 +1,19 @@
 import { Link } from "next-view-transitions";
-import { ArrowLeft, Trophy } from "lucide-react";
+import { ArrowLeft, Dumbbell, Trophy } from "lucide-react";
 import { PageHero, HeroAction, GlassCard, GlassEmpty } from "@/components/immersive";
-import { EQUIPMENT_LABEL, KIND_LABEL, MUSCLE_LABEL, formatKg } from "@/lib/gym/constants";
+import { EQUIPMENT_LABEL, KIND_LABEL, MUSCLE_LABEL, formatKg, muscleColor } from "@/lib/gym/constants";
 import { currentBests, type DatedSet } from "@/lib/gym/history";
-import type { WorkoutDetail } from "@/lib/data/gym";
+import type { ExerciseSession } from "@/lib/data/gym";
 import type { GymExercise } from "@/types/gym";
+import { ExerciseAvatar } from "../chips";
 
 const DATE = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric" });
 const fmtDate = (iso: string) => DATE.format(new Date(iso));
 
 /** Página do exercício: dados, recordes atuais e as 10 últimas vezes. */
-export function ExercisePageView({ exercise, workouts }: { exercise: GymExercise; workouts: WorkoutDetail[] }) {
+export function ExercisePageView({ exercise, bests: bestRows, sessions }: { exercise: GymExercise; bests: DatedSet[]; sessions: ExerciseSession[] }) {
   const withWeight = exercise.kind === "weight_reps";
-  const sets: DatedSet[] = [];
-  const sessions = workouts
-    .map((w) => ({ w, sets: w.exercises.filter((e) => e.exercise_id === exercise.id).flatMap((e) => e.sets) }))
-    .filter((s) => s.sets.length > 0);
-  for (const s of sessions) for (const set of s.sets) sets.push({ ...set, at: s.w.started_at });
-  const bests = currentBests(sets);
+  const bests = currentBests(bestRows);
   const setText = (s: { weight_kg: number | null; reps: number }) => (withWeight && s.weight_kg !== null ? `${formatKg(s.weight_kg)} kg × ${s.reps}` : `${s.reps} reps`);
 
   const meta = [
@@ -35,14 +31,27 @@ export function ExercisePageView({ exercise, workouts }: { exercise: GymExercise
         status={meta.join(", ")}
         actions={<HeroAction icon={ArrowLeft} href="/academia/exercicios">Biblioteca</HeroAction>}
       />
-      {exercise.secondary_muscles.length > 0 && (
-        <p className="px-1 text-sm text-white/75 [text-shadow:0_2px_12px_rgb(0_0_0/0.35)]">
-          Também trabalha: {exercise.secondary_muscles.map((m) => MUSCLE_LABEL[m]).join(", ")}
-        </p>
-      )}
+      <GlassCard body="padded">
+        <div className="flex items-center gap-4">
+          <ExerciseAvatar exercise={exercise} size="lg" />
+          <ul className="min-w-0 space-y-1.5 text-sm">
+            <li className="flex items-center gap-2">
+              <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: muscleColor(exercise.primary_muscle) }} />
+              <span className="font-semibold">{MUSCLE_LABEL[exercise.primary_muscle]}</span>
+              <span className="text-white/50">principal</span>
+            </li>
+            {exercise.secondary_muscles.map((m) => (
+              <li key={m} className="flex items-center gap-2 text-white/75">
+                <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full opacity-50" style={{ background: muscleColor(m) }} />
+                {MUSCLE_LABEL[m]}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </GlassCard>
 
       <GlassCard title="Recordes" body="padded">
-        {sets.length === 0 ? (
+        {bestRows.length === 0 ? (
           <p className="text-sm text-white/65">Ainda não há treinos com este exercício.</p>
         ) : withWeight ? (
           <div className="space-y-4">
@@ -85,15 +94,15 @@ export function ExercisePageView({ exercise, workouts }: { exercise: GymExercise
 
       <GlassCard title="Últimas vezes" body="padded">
         {sessions.length === 0 ? (
-          <GlassEmpty lottie="/lottie/empty-gym.lottie" text="Quando você fizer este exercício num treino, ele aparece aqui." />
+          <GlassEmpty icon={<Dumbbell className="h-6 w-6" />} text="Quando você fizer este exercício num treino, ele aparece aqui." />
         ) : (
           <ul className="divide-y divide-white/10">
-            {sessions.slice(0, 10).map(({ w, sets: ss }) => (
-              <li key={w.id}>
-                <Link href={`/academia/historico/${w.id}`} className="block rounded-xl px-1 py-2.5 hover:bg-white/5">
+            {sessions.map(({ workout_id, started_at, title, sets: ss }) => (
+              <li key={workout_id}>
+                <Link href={`/academia/historico/${workout_id}`} className="block rounded-xl px-1 py-2.5 hover:bg-white/5">
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="truncate text-sm font-semibold">{w.title}</span>
-                    <span className="shrink-0 text-xs text-white/55">{fmtDate(w.started_at)}</span>
+                    <span className="truncate text-sm font-semibold">{title}</span>
+                    <span className="shrink-0 text-xs text-white/55">{fmtDate(started_at)}</span>
                   </div>
                   <p className="mt-0.5 text-xs tabular-nums text-white/70">
                     {ss.map((s) => (withWeight && s.weight_kg !== null ? `${formatKg(s.weight_kg)} × ${s.reps}` : `${s.reps}`)).join(", ")}
