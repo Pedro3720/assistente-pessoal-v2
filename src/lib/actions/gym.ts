@@ -1,0 +1,162 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { requireUser } from "@/lib/auth/session";
+import { idParam } from "@/lib/validation/common";
+import { exerciseInput, folderInput, nullableFolderId, orderInput, routineInput } from "@/lib/validation/gym";
+import { getRoutine } from "@/lib/data/gym";
+import { duplicateRoutine } from "@/lib/gym/routine";
+
+function revalidate() {
+  revalidatePath("/academia", "layout");
+}
+
+function fail(error: { message: string } | null) {
+  if (error) throw new Error(error.message);
+}
+
+// ── Pastas ─────────────────────────────────────────────────
+
+export async function createFolder(raw: unknown): Promise<number> {
+  const input = folderInput.parse(raw);
+  const { supabase, userId } = await requireUser();
+  const { data: last } = await supabase
+    .from("gym_folders")
+    .select("position")
+    .order("position", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const { data, error } = await supabase
+    .from("gym_folders")
+    .insert({ name: input.name, user_id: userId, position: (last?.position ?? -1) + 1 })
+    .select("id")
+    .single();
+  fail(error);
+  revalidate();
+  return data!.id as number;
+}
+
+export async function renameFolder(id: number, raw: unknown) {
+  const rowId = idParam.parse(id);
+  const input = folderInput.parse(raw);
+  const { supabase } = await requireUser();
+  const { error } = await supabase.from("gym_folders").update({ name: input.name }).eq("id", rowId);
+  fail(error);
+  revalidate();
+}
+
+/** Exclui a pasta; as fichas dela vão para "Sem pasta" (FK com on delete set null). */
+export async function deleteFolder(id: number) {
+  const rowId = idParam.parse(id);
+  const { supabase } = await requireUser();
+  const { error } = await supabase.from("gym_folders").delete().eq("id", rowId);
+  fail(error);
+  revalidate();
+}
+
+export async function reorderFolders(ids: unknown) {
+  const order = orderInput.parse(ids);
+  const { supabase } = await requireUser();
+  const results = await Promise.all(order.map((id, i) => supabase.from("gym_folders").update({ position: i }).eq("id", id)));
+  fail(results.find((r) => r.error)?.error ?? null);
+  revalidate();
+}
+
+// ── Fichas ─────────────────────────────────────────────────
+
+/** Cria (sem id) ou atualiza (com id) a ficha inteira numa transação. Devolve o id. */
+export async function saveRoutine(raw: unknown): Promise<number> {
+  const input = routineInput.parse(raw);
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase.rpc("gym_save_routine", { p: input });
+  fail(error);
+  revalidate();
+  return Number(data);
+}
+
+export async function duplicateRoutineAction(id: number): Promise<number> {
+  const rowId = idParam.parse(id);
+  const routine = await getRoutine(rowId);
+  if (!routine) throw new Error("Ficha não encontrada");
+  return saveRoutine(duplicateRoutine(routine));
+}
+
+export async function deleteRoutine(id: number) {
+  const rowId = idParam.parse(id);
+  const { supabase } = await requireUser();
+  const { error } = await supabase.from("gym_routines").delete().eq("id", rowId);
+  fail(error);
+  revalidate();
+}
+
+export async function moveRoutine(id: number, folderId: number | null) {
+  const rowId = idParam.parse(id);
+  const folder = nullableFolderId.parse(folderId);
+  const { supabase } = await requireUser();
+  const { error } = await supabase.from("gym_routines").update({ folder_id: folder }).eq("id", rowId);
+  fail(error);
+  revalidate();
+}
+
+export async function reorderRoutines(ids: unknown) {
+  const order = orderInput.parse(ids);
+  const { supabase } = await requireUser();
+  const results = await Promise.all(order.map((id, i) => supabase.from("gym_routines").update({ position: i }).eq("id", id)));
+  fail(results.find((r) => r.error)?.error ?? null);
+  revalidate();
+}
+
+// ── Exercícios do usuário ──────────────────────────────────
+
+export async function createExercise(raw: unknown): Promise<number> {
+  const input = exerciseInput.parse(raw);
+  const { supabase, userId } = await requireUser();
+  const { data, error } = await supabase
+    .from("gym_exercises")
+    .insert({ ...input, user_id: userId })
+    .select("id")
+    .single();
+  fail(error);
+  revalidate();
+  return data!.id as number;
+}
+
+export async function updateExercise(id: number, raw: unknown) {
+  const rowId = idParam.parse(id);
+  const input = exerciseInput.parse(raw);
+  const { supabase, userId } = await requireUser();
+  const { error } = await supabase.from("gym_exercises").update(input).eq("id", rowId).eq("user_id", userId);
+  fail(error);
+  revalidate();
+}
+
+/** Tabelas que guardam referência a um exercício (a de treinos só existe a partir da etapa 2). */
+const EXERCISE_REFS = ["gym_routine_exercises", "gym_workout_exercises"] as const;
+
+/** Apaga o exercício; se ele estiver em uso numa ficha ou treino, só arquiva (o nome continua onde já está). */
+export async function deleteExercise(id: number): Promise<"deleted" | "archived"> {
+  const rowId = idParam.parse(id);
+  const { supabase, userId } = await requireUser();
+  let inUse = false;
+  for (const table of EXERCISE_REFS) {
+    const { count, error } = await supabase.from(table).select("id", { count: "exact", head: true }).eq("exercise_id", rowId);
+    if (error) {
+      if (error.code === "42P01" || error.code === "PGRST205") continue; // tabela ainda não existe
+      throw new Error(error.message);
+    }
+    if ((count ?? 0) > 0) {
+      inUse = true;
+      break;
+    }
+  }
+  if (inUse) {
+    const { error } = await supabase.from("gym_exercises").update({ archived: true }).eq("id", rowId).eq("user_id", userId);
+    fail(error);
+    revalidate();
+    return "archived";
+  }
+  const { error } = await supabase.from("gym_exercises").delete().eq("id", rowId).eq("user_id", userId);
+  fail(error);
+  revalidate();
+  return "deleted";
+}
