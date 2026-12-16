@@ -238,3 +238,11 @@ Poses próprias, no mesmo modelo, para:
 - Agachamento sissy: [Tua Saúde](https://www.tuasaude.com/agachamento-sissy/), [Fitwill](https://fitwill.app/pt-br/exercise/4032/weighted-sissy-squat/).
 - Tate press: [GetFitCraft](https://getfitcraft.com/pt/exercises/tate-press), [BarBend](https://barbend.com/tate-press/).
 - Abdominal remador: [Psicopedagogia](https://psicopedagogia.com.br/conteudo/abdominal-remador-como-fazer-e-beneficios), [TotalPass](https://totalpass.com/br/blog/atividade-fisica/abdominal-remador).
+
+## Ajuste depois da etapa 1 (16/12/2026): boneco maior nas listas
+
+- **Pedido:** os bonecos ficaram difíceis de ver nas listas (44 px). O dono viu fundo branco (opções A, B e C) e preferiu manter o fundo escuro; depois viu cinco tamanhos e escolheu **56 px com o boneco ajustado ao corpo** (opção C da prévia `tamanho.html`).
+- **Descartados:** fundo branco (o dono preferiu o fundo atual), 64 px (ocupa mais a linha), 56 e 64 px com o mesmo desenho (o boneco continua pequeno dentro do quadro).
+- **Regra do enquadramento:** nas listas (tamanhos `sm` e `md`), o `viewBox` vira um quadrado em volta do corpo, juntando os quadros de início e pico (cabeça, ombros, cotovelos, punhos, mãos, quadris, joelhos, tornozelos e ponta dos pés), com folga para a largura dos membros e o peso na mão. Chão, aparelho e cabos ficam cortados na borda. Cada exercício tem a sua escala.
+- **Página do exercício:** continua no quadro inteiro de 64 (112 px, animado), sem enquadramento.
+- **Tamanho:** `md` passa de 44 para 56 px (`h-14 w-14`, canto de 20 px).
