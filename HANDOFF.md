@@ -29,6 +29,7 @@
   GSAP + Three.js · lucide-react · sonner · @dnd-kit · sharp (gerar assets) · IBM Plex Mono (números).
 
 ## 2. Estado atual (2026-12-16)
+- **Onda 39 (teclado no celular) pronta no branch `onda39-teclado` em 16/12/2026, aguardando o OK do dono para mesclar e enviar.** Sem migração. Testes 165/165 e build ok. Falta conferir no iPhone (app instalado) e num Android. Ver 3.49.
 - **Melhorias da Academia (branch `academia-melhorias`) mescladas na main e enviadas em 16/12/2026** (merge b569561, publicado na Vercel). Migração `0031` rodada no banco. Testes 139/139 e build ok. Ver 3.46.
 - **Ondas 35 a 37 (Academia, inspirada no Hevy, sem limite de fichas) mescladas na main e enviadas em 16/12/2026** (merge 5b45e02, publicado na Vercel). Migrações `0027`, `0028` e `0029` rodadas em 15/12/2026. Testes 125/125 e build ok. Ver 3.45.
 - **Onda 34 (desempenho: funções em `gru1`, sessão uma vez por requisição, sem refresh repetido) mesclada na `main` e enviada ao GitHub em 15/12/2026**, sem migração, testes 93/93 e build ok (ver 3.41).
@@ -1483,6 +1484,17 @@ visível ao usuário.
 - **Como:** `ExerciseAvatar` tamanho `md` foi de 44 para 56 px (`h-14 w-14 rounded-[20px]`) e, em `sm` e `md`, usa `figureSvg(ex, true)`: o `viewBox` vira um quadrado em volta do corpo nos quadros de início e pico (`bodyBox` em `render.ts`, folga `FIT_PAD` 3,6). Chão, aparelho e cabos ficam cortados na borda; cada exercício tem a sua escala. A página do exercício (112 px, animada) continua no quadro inteiro.
 - **Vale para todas as listas:** biblioteca, ficha, treino e histórico.
 - **Testes:** novo caso em `scripts/bonecos.test.mjs` (quadro quadrado entre 12 e 64 para os 431, página no quadro inteiro, deitado cresce). 157 testes passando, build ok. Conferido logado em produção local (biblioteca e ficha).
+
+### 3.49 Onda 39: teclado no celular (branch `onda39-teclado`, aguardando OK para mesclar)
+- **Por quê:** no iPhone (app instalado), abrir "Novo evento" fazia a gaveta sumir por cima da tela (print do dono, 16/12). A Vaul (`repositionInputs`, ligado por padrão) subia a gaveta e o Safari também deslocava a tela: os dois empurrões somavam. O `autoFocus` do Título abria o teclado no meio da animação. No Android a tela não encolhia (faltava `interactiveWidget`). Spec `docs/superpowers/specs/2026-12-16-teclado-celular-design.md`, plano `docs/superpowers/plans/2026-12-16-teclado-celular.md`.
+- **Conta do teclado:** `src/lib/keyboard.ts` (`keyboardInset`, `isKeyboardOpen` com queda mínima de 150 px, `isEditableTarget`), testada em `scripts/teclado.test.mjs`.
+- **Vigia único:** `src/components/layout/keyboard-watcher.tsx`, montado no layout raiz. Ouve `visualViewport` (resize e scroll) e foco, e grava no `<html>` `--kb`, `--vvh` e `data-keyboard="open"`.
+- **Gaveta do celular** (`MobileSheet` em `glass-sheet.tsx`): `repositionInputs={false}`, `bottom: var(--kb)`, altura máxima pelo espaço acima do teclado, folga de baixo menor com o teclado aberto (`data-keyboard-pad`) e o campo tocado rola para a vista. Sem `transition` inline, porque ela apagaria a animação de entrada da Vaul.
+- **Barras somem com o teclado** (`data-hide-on-keyboard`, regra fora de `@layer` em `globals.css`): barra de baixo, faixa verde do treino e a base de descanso do treino (o teclado numérico próprio continua).
+- **Teclado só ao tocar no celular:** `useDesktopAutofocus()` em 11 janelas (evento, conta, conta a pagar, cartão, lançamento, exercício, pasta, rotina, senha, tarefa, busca do seletor). Os 3 campos que só aparecem depois de um toque (renomear parcela, editar e criar categoria) mantêm o foco automático.
+- **Android e altura:** `viewport.interactiveWidget = "resizes-content"`; `min-h-screen` virou `min-h-dvh` no layout do app e nas telas de login, cadastro e senha.
+- **Conferido no navegador (390x844, conta real, nada salvo):** iPhone simulado (teclado de 336 px, com e sem deslocamento de 120 px) e Android simulado (tela de 480 px) em Novo evento, Nova tarefa e Novo lançamento: a gaveta encosta no teclado, o Salvar fica visível, a barra some e volta, e o teclado não abre sozinho. No computador o Título continua recebendo foco.
+- **Pendente do dono:** testar no iPhone com o app instalado e num Android depois do merge (ou numa versão de teste).
 
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 

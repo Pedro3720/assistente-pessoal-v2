@@ -69,8 +69,8 @@ Android. Na análise de 16/12, com um teclado simulado por cima, os campos de ba
 
 - `Drawer.Root` recebe `repositionInputs={false}`: é o fim do segundo empurrão.
 - `Drawer.Content`:
-  - `bottom: var(--kb, 0px)`: a gaveta senta em cima do teclado. A transição de `bottom` é curta (150 ms) e
-    fica desligada para quem pede menos movimento.
+  - `bottom: var(--kb, 0px)`: a gaveta senta em cima do teclado. Sem transição no `bottom`: um `transition`
+    inline apagaria o da Vaul (a animação de entrada). O teclado do sistema já anima sozinho.
   - `max-height`: `min(92dvh, calc(var(--vvh, 100dvh) - env(safe-area-inset-top) - 0.5rem))`. Com o teclado
     aberto, cabe no espaço que sobra, e o conteúdo rola por dentro.
 - Com `data-keyboard="open"`, o rodapé e a área sem rodapé trocam a folga da barrinha do iPhone
@@ -107,6 +107,9 @@ Android. Na análise de 16/12, com um teclado simulado por cima, os campos de ba
   - `src/components/passwords/password-modal.tsx`
   - `src/components/tasks/task-modal.tsx`
   - `src/components/ui/select-menu.tsx`
+- Ficam como estão (ajuste na implementação): os campos que só aparecem depois de um toque, com a gaveta já
+  aberta e parada (`card-installments.tsx`, `categories-rules-sheet.tsx`, `category-select.tsx`). Ali o teclado
+  responde ao toque do usuário.
 - Fica como está: o `autoFocus` do botão "Cancelar" em `src/components/immersive/confirm-dialog.tsx`, porque
   um botão não abre teclado.
 - As janelas do celular só montam depois que `useIsMobile()` sai de `null` (a `GlassSheet` não renderiza
