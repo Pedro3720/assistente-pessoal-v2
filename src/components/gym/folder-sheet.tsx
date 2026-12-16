@@ -5,9 +5,11 @@ import { toast } from "sonner";
 import { GlassSheet, SheetFooter, GLASS_FIELD } from "@/components/immersive";
 import { createFolder, renameFolder } from "@/lib/actions/gym";
 import type { GymFolder } from "@/types/gym";
+import { useDesktopAutofocus } from "@/hooks/use-desktop-autofocus";
 
 /** Criar pasta (editing null) ou renomear. */
 export function FolderSheet({ editing, onClose }: { editing: GymFolder | null; onClose: () => void }) {
+  const desktopFocus = useDesktopAutofocus();
   const [name, setName] = useState(editing?.name ?? "");
   const [saving, setSaving] = useState(false);
 
@@ -47,7 +49,7 @@ export function FolderSheet({ editing, onClose }: { editing: GymFolder | null; o
           id="gym-folder-name"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          autoFocus
+          autoFocus={desktopFocus}
           maxLength={60}
           placeholder="Ex.: Treino ABC"
           className={GLASS_FIELD}

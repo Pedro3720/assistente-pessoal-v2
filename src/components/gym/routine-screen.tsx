@@ -14,6 +14,7 @@ import { ActionSheet } from "./action-sheet";
 import { ExerciseAvatar } from "./chips";
 import { ExercisePicker } from "./exercise-picker";
 import { SetTable } from "./set-table";
+import { useDesktopAutofocus } from "@/hooks/use-desktop-autofocus";
 
 type Item = RoutineExercise & { _k: number };
 let nextKey = 1;
@@ -147,6 +148,7 @@ function RoutineEditor({
   defaultFolderId: number | null;
   onDone: () => void;
 }) {
+  const desktopFocus = useDesktopAutofocus();
   const router = useRouter();
   const confirm = useConfirm();
   const original = useRef<RoutineDraft>(
@@ -246,7 +248,7 @@ function RoutineEditor({
               value={name}
               onChange={(e) => setName(e.target.value)}
               maxLength={80}
-              autoFocus={!routine}
+              autoFocus={desktopFocus && !routine}
               placeholder="Ex.: Peito e tríceps"
               className={GLASS_FIELD}
             />

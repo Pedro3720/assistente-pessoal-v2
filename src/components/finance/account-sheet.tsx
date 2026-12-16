@@ -14,6 +14,7 @@ import { formatDateBR } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { MoneyInput, toMoneyInput } from "./money-input";
 import type { BankWithBalance } from "@/types/finance";
+import { useDesktopAutofocus } from "@/hooks/use-desktop-autofocus";
 
 const LABEL = "text-sm font-medium text-white/85";
 
@@ -104,6 +105,7 @@ export function BankFormSheet({ bank, onClose }: { bank?: BankWithBalance; onClo
 }
 
 function BankForm({ bank }: { bank?: BankWithBalance }) {
+  const desktopFocus = useDesktopAutofocus();
   const router = useRouter();
   const close = useSheetClose();
   const [name, setName] = useState(bank?.name ?? "");
@@ -132,7 +134,7 @@ function BankForm({ bank }: { bank?: BankWithBalance }) {
   }
   return (
     <form id="bank-form" onSubmit={submit} className="space-y-4" aria-busy={saving}>
-      <label className="block space-y-1.5"><span className={LABEL}>Nome</span><input className={GLASS_FIELD} value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Inter" autoFocus /></label>
+      <label className="block space-y-1.5"><span className={LABEL}>Nome</span><input className={GLASS_FIELD} value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Inter" autoFocus={desktopFocus} /></label>
       <div className="space-y-1.5"><span className={LABEL}>Ícone ou banco</span><IconPicker value={icon} onChange={setIcon} withBanks fallback="bank" /></div>
       <label className="block space-y-1.5"><span className={LABEL}>Saldo inicial</span><MoneyInput value={opening} onChange={setOpening} /></label>
     </form>

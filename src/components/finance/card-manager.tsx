@@ -11,6 +11,7 @@ import { MoneyInput, toMoneyInput } from "./money-input";
 import { SelectMenu, type SelectOption } from "@/components/ui/select-menu";
 import { cn } from "@/lib/utils";
 import type { BankWithBalance, CardWithInvoice } from "@/types/finance";
+import { useDesktopAutofocus } from "@/hooks/use-desktop-autofocus";
 
 const LABEL = "text-sm font-medium text-white/85";
 
@@ -54,6 +55,7 @@ export function CardForm({
 }
 
 function Form({ banks, card }: { banks: BankWithBalance[]; card?: CardWithInvoice }) {
+  const desktopFocus = useDesktopAutofocus();
   const close = useSheetClose();
   const [saving, setSaving] = useState(false);
   const busy = useRef(false);
@@ -105,7 +107,7 @@ function Form({ banks, card }: { banks: BankWithBalance[]; card?: CardWithInvoic
     <form id="card-form" onSubmit={save} className="space-y-4" aria-busy={saving}>
       <label className="block space-y-1.5">
         <span className={LABEL}>Nome</span>
-        <input value={name} onChange={(e) => setName(e.target.value)} autoFocus placeholder="Nome do cartão" className={GLASS_FIELD} />
+        <input value={name} onChange={(e) => setName(e.target.value)} autoFocus={desktopFocus} placeholder="Nome do cartão" className={GLASS_FIELD} />
       </label>
       <div className="space-y-1.5">
         <span className={LABEL}>Conta que paga a fatura</span>

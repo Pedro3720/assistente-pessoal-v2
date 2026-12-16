@@ -14,6 +14,7 @@ import { parseBRL, formatBRL } from "@/lib/money";
 import { MoneyInput } from "./money-input";
 import { CategorySelect } from "./category-select";
 import type { BankWithBalance, CardWithInvoice, Category } from "@/types/finance";
+import { useDesktopAutofocus } from "@/hooks/use-desktop-autofocus";
 
 type Tipo = "expense" | "income" | "transfer" | "card";
 
@@ -52,6 +53,7 @@ export function TransactionFormSheet({
 }
 
 function Form({ banks, cards, categories, defaultDate }: { banks: BankWithBalance[]; cards: CardWithInvoice[]; categories: Category[]; defaultDate: string }) {
+  const desktopFocus = useDesktopAutofocus();
   const close = useSheetClose();
   const [tipo, setTipo] = useState<Tipo>("expense");
   const [description, setDescription] = useState("");
@@ -117,7 +119,7 @@ function Form({ banks, cards, categories, defaultDate }: { banks: BankWithBalanc
       />
       <label className="block space-y-1.5">
         <span className={LABEL}>Descrição</span>
-        <input className={GLASS_FIELD} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={tipo === "transfer" ? "Ex.: reserva" : "Ex.: mercado"} autoFocus />
+        <input className={GLASS_FIELD} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={tipo === "transfer" ? "Ex.: reserva" : "Ex.: mercado"} autoFocus={desktopFocus} />
       </label>
       <div className="grid grid-cols-2 gap-3">
         <label className="block space-y-1.5">
