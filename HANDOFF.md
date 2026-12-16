@@ -1450,6 +1450,7 @@ visível ao usuário.
 - **Dados:** migrações `20260701000027_gym.sql` (exercícios, pastas, fichas, `gym_save_routine`, seed), `..._28_gym_workouts.sql` (treinos, `gym_save_workout`, `gym_settings`), `..._29_gym_edit.sql` (`gym_update_workout`). Todas aplicadas e testadas por SQL com rollback.
 - **Código:** `src/lib/gym/*` (regras puras), `src/lib/{data,actions,validation}/gym.ts`, `src/components/gym/**`, `src/types/gym.ts`. Testes `scripts/academia-{base,treino,historico}.test.mjs`.
 - **Ajuste após a conferência (16/12/2026):** a tela `/academia` perdeu a faixa de números (Fichas, Pastas, Meus exercícios); as fichas vêm logo abaixo do título, "Iniciar treino vazio" foi para o fim e a biblioteca abre pelo botão "Exercícios" do topo.
+- **Lista ampliada (16/12/2026):** migração `20260701000030_gym_more_exercises.sql` levou a lista base de 148 para 431 exercícios (só musculação; só acrescenta, `on conflict do nothing`). Gerador em `scripts/academia/gerar-exercicios-0030.py`. Rodada no banco e mesclada (merge b8e9298).
 - **Pendente do dono:** testar bipe, vibração e tela acesa num treino real no celular.
 
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
