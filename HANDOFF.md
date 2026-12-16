@@ -1421,7 +1421,7 @@ visível ao usuário.
 - **Sem eventos de dia inteiro:** o formulário do app não cria esse tipo, e a tela mostraria "00:00". Todos os eventos têm horário.
 - **Bug achado no caminho:** fatura paga com o valor exato aparecia como não paga. Corrigido na seção 3.44.
 
-### 3.44 Fatura paga comparada em centavos (branch `fix-fatura-centavos`, 15/12/2026)
+### 3.44 Fatura paga comparada em centavos (branch `fix-fatura-centavos`, mesclada na main e enviada em 15/12/2026)
 - **Sintoma:** fatura paga com o valor exato aparecia como "Vence dd/mm" em vez de "Fatura paga". Na conta demo, Itaú e Nubank; no Resumo, ela ainda entrava em "fatura atual".
 - **Causa:**
   - `buildCardInvoice` soma as compras em ponto flutuante, da mais nova para a mais antiga.
