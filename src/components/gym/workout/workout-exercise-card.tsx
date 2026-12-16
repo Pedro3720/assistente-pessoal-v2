@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, MoreHorizontal, Plus, Trophy, X } from "lucide-react";
+import { Link } from "next-view-transitions";
 import { GlassCard, GLASS_FIELD } from "@/components/immersive";
 import { formatKg } from "@/lib/gym/constants";
 import { setHint } from "@/lib/gym/workout-state";
@@ -106,7 +107,9 @@ export function WorkoutExerciseCard({
       <div className="mb-2 flex items-center gap-3">
         <span className="w-5 text-center text-sm font-bold text-white/50">{index + 1}</span>
         <ExerciseAvatar name={info?.name ?? "?"} muscle={info?.primary_muscle ?? ""} />
-        <h2 className="min-w-0 flex-1 truncate font-display text-base font-bold">{info?.name ?? "Exercício"}</h2>
+        <Link href={`/academia/exercicios/${ex.exercise_id}`} className="min-w-0 flex-1 truncate font-display text-base font-bold hover:underline">
+          {info?.name ?? "Exercício"}
+        </Link>
         <button
           type="button"
           onClick={onMenu}

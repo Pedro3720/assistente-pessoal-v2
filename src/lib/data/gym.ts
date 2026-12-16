@@ -236,3 +236,17 @@ export async function getWorkoutSummary(id: number): Promise<{
   );
   return { workout, number: countRes.count ?? 1, records, exercises };
 }
+
+// ── Etapa 3: histórico ─────────────────────────────────────
+
+/** Todos os treinos (até 2000), do mais recente para o mais antigo, com exercícios e séries. */
+export async function getAllWorkouts(): Promise<WorkoutDetail[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("gym_workouts")
+    .select(WORKOUT_COLS)
+    .order("started_at", { ascending: false })
+    .limit(2000);
+  check(error);
+  return ((data ?? []) as unknown as WorkoutDbRow[]).map(toWorkout);
+}

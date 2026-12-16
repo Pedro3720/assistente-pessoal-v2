@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth/session";
 import { idParam } from "@/lib/validation/common";
-import { exerciseInput, folderInput, nullableFolderId, orderInput, restSecondsInput, routineInput, workoutInput } from "@/lib/validation/gym";
+import { exerciseInput, folderInput, nullableFolderId, orderInput, restSecondsInput, routineInput, workoutEditInput, workoutInput } from "@/lib/validation/gym";
 import { getRoutine } from "@/lib/data/gym";
 import { duplicateRoutine } from "@/lib/gym/routine";
 
@@ -178,4 +178,23 @@ export async function setRestSeconds(seconds: number) {
   const { supabase, userId } = await requireUser();
   const { error } = await supabase.from("gym_settings").upsert({ user_id: userId, rest_seconds: value });
   fail(error);
+}
+
+// ── Etapa 3: editar e excluir treinos ──────────────────────
+
+export async function updateWorkout(raw: unknown): Promise<number> {
+  const input = workoutEditInput.parse(raw);
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase.rpc("gym_update_workout", { p: input });
+  fail(error);
+  revalidate();
+  return Number(data);
+}
+
+export async function deleteWorkout(id: number) {
+  const rowId = idParam.parse(id);
+  const { supabase } = await requireUser();
+  const { error } = await supabase.from("gym_workouts").delete().eq("id", rowId);
+  fail(error);
+  revalidate();
 }

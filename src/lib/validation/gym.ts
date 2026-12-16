@@ -79,3 +79,5 @@ export const workoutInput = z.object({
 export type WorkoutInput = z.infer<typeof workoutInput>;
 
 export const restSecondsInput = z.number().int().min(15).max(900);
+
+export const workoutEditInput = workoutInput.omit({ client_id: true, routine_id: true }).extend({ id: z.number().int().positive() });

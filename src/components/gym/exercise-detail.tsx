@@ -1,6 +1,7 @@
 "use client";
 
-import { Copy, Edit3, Trash2 } from "lucide-react";
+import { ChartLine, Copy, Edit3, Trash2 } from "lucide-react";
+import { Link } from "next-view-transitions";
 import { toast } from "sonner";
 import { GlassSheet, SheetFooter, useConfirm } from "@/components/immersive";
 import { deleteExercise } from "@/lib/actions/gym";
@@ -65,6 +66,12 @@ export function ExerciseDetail({
         />
         <Item label="Registro" value={KIND_LABEL[exercise.kind]} />
       </dl>
+      <Link
+        href={`/academia/exercicios/${exercise.id}`}
+        className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-white/10 text-sm font-semibold text-white hover:bg-white/20"
+      >
+        <ChartLine className="h-4 w-4" /> Recordes e últimas vezes
+      </Link>
       {!mine && <p className="mt-3 text-xs text-white/55">Exercícios da lista base não mudam. Para ajustar, duplique e edite a sua cópia.</p>}
     </GlassSheet>
   );

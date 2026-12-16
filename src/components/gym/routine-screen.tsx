@@ -118,7 +118,9 @@ function RoutineView({
             <GlassCard key={i} body="padded">
               <div className="mb-3 flex items-center gap-3">
                 <ExerciseAvatar name={ex?.name ?? "?"} muscle={ex?.primary_muscle ?? ""} />
-                <h2 className="min-w-0 flex-1 truncate font-display text-base font-bold">{ex?.name ?? "Exercício removido"}</h2>
+                <Link href={`/academia/exercicios/${e.exercise_id}`} className="min-w-0 flex-1 truncate font-display text-base font-bold hover:underline">
+                  {ex?.name ?? "Exercício removido"}
+                </Link>
               </div>
               {e.notes && <p className="mb-3 rounded-xl bg-white/[0.06] px-3 py-2 text-sm text-white/80">{e.notes}</p>}
               <SetTable sets={e.sets} kind={ex?.kind ?? "weight_reps"} />
