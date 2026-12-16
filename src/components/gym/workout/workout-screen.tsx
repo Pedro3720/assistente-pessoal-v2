@@ -400,6 +400,8 @@ function ActiveWorkoutView({
       {/* base fixa: descanso e teclado */}
       {(restRunning || keypadOpen) && (
         <div
+          // Onda 39: o descanso some com o teclado do sistema; o teclado numérico próprio não conta.
+          data-hide-on-keyboard={keypadOpen ? undefined : ""}
           className={cn(
             "fixed inset-x-0 z-50 mx-auto w-full max-w-3xl px-3 md:px-6",
             keypadOpen ? "bottom-0 px-0 md:px-0" : "bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] md:bottom-6"

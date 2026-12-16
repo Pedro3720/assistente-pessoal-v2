@@ -54,6 +54,7 @@ export function BottomNav({ isAdmin }: { isAdmin: boolean }) {
       <nav
         aria-label="Navegação principal"
         data-testid="bottom-nav"
+        data-hide-on-keyboard=""
         className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-40 rounded-[32px] border border-white/18 bg-[rgb(12_16_26/0.5)] backdrop-blur-[24px] backdrop-saturate-150 md:hidden"
       >
         <div className="flex h-16 items-center justify-around px-2">
