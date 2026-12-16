@@ -3,13 +3,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Link } from "next-view-transitions";
-import { ClipboardList, Copy, Dumbbell, Edit3, Folder, FolderInput, FolderPlus, History, Library, Play, Plus, Trash2 } from "lucide-react";
+import { Copy, Dumbbell, Edit3, FolderInput, FolderPlus, History, Library, Play, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { DndContext, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { PageHero, HeroAction, StatStrip, StatCard, GlassCard, GlassEmpty, useConfirm } from "@/components/immersive";
+import { PageHero, HeroAction, GlassCard, GlassEmpty, useConfirm } from "@/components/immersive";
 import { BackgroundButton } from "@/components/appearance/background-button";
-import { Reveal } from "@/components/effects/reveal";
 import { deleteFolder, deleteRoutine, duplicateRoutineAction, reorderFolders, reorderRoutines } from "@/lib/actions/gym";
 import { groupRoutines, routineSummary } from "@/lib/gym/routine";
 import type { GymExercise, GymFolder, GymRoutine } from "@/types/gym";
@@ -66,7 +65,6 @@ export function GymHome({
 
   const byId = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
   const groups = useMemo(() => groupRoutines(routines, folders), [routines, folders]);
-  const myExercises = exercises.filter((e) => e.user_id !== null && !e.archived).length;
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -186,6 +184,9 @@ export function GymHome({
             <HeroAction icon={History} href="/academia/historico">
               Histórico
             </HeroAction>
+            <HeroAction icon={Library} href="/academia/exercicios">
+              Exercícios
+            </HeroAction>
             <HeroAction icon={FolderPlus} onClick={() => setFolderSheet({ editing: null })}>
               Nova pasta
             </HeroAction>
@@ -196,21 +197,6 @@ export function GymHome({
           </>
         }
       />
-
-      <Reveal>
-        <StatStrip cols={3}>
-          <StatCard icon={ClipboardList} label="Fichas" value={routines.length} />
-          <StatCard icon={Folder} label="Pastas" value={folders.length} />
-          <StatCard icon={Library} label="Meus exercícios" value={myExercises} href="/academia/exercicios" hint="Ver biblioteca" />
-        </StatStrip>
-      </Reveal>
-
-      <Link
-        href="/academia/treino?livre=1"
-        className="imm-glass flex h-12 w-full items-center justify-center gap-2 rounded-full text-sm font-semibold text-white transition-colors hover:bg-white/15"
-      >
-        <Play className="h-4 w-4" /> Iniciar treino vazio
-      </Link>
 
       {routines.length === 0 && folders.length === 0 ? (
         <GlassCard title="Fichas" body="none">
@@ -279,6 +265,13 @@ export function GymHome({
           </SortableContext>
         </DndContext>
       )}
+
+      <Link
+        href="/academia/treino?livre=1"
+        className="imm-glass flex h-12 w-full items-center justify-center gap-2 rounded-full text-sm font-semibold text-white transition-colors hover:bg-white/15"
+      >
+        <Play className="h-4 w-4" /> Iniciar treino vazio
+      </Link>
 
       {menu && (
         <ActionSheet
