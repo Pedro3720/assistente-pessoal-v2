@@ -315,3 +315,12 @@ main h1 + p {
     transition: none;
   }
 }
+
+/* Onda 39: teclado do celular aberto (data-keyboard vem do KeyboardWatcher). Fora de @layer para
+   vencer as utilities do Tailwind sem !important. */
+html[data-keyboard="open"] [data-hide-on-keyboard] {
+  display: none;
+}
+html[data-keyboard="open"] [data-keyboard-pad] {
+  padding-bottom: 0.75rem;
+}

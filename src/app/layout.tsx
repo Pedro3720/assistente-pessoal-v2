@@ -7,6 +7,7 @@ import { ThemedToaster } from "@/components/providers/themed-toaster";
 import { RegisterSW } from "@/components/pwa/register-sw";
 import { AppleSplash } from "@/components/pwa/apple-splash";
 import { LockZoom } from "@/components/pwa/lock-zoom";
+import { KeyboardWatcher } from "@/components/layout/keyboard-watcher";
 
 // Corpo/UI — Inter (legível, precisão)
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
@@ -47,6 +48,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  // Onda 39: no Android a tela encolhe quando o teclado abre (o Safari ignora; lá vale o KeyboardWatcher).
+  interactiveWidget: "resizes-content",
 };
 
 export default function RootLayout({
@@ -70,6 +73,7 @@ export default function RootLayout({
           <ThemedToaster />
           <RegisterSW />
           <LockZoom />
+          <KeyboardWatcher />
         </ThemeProvider>
       </body>
     </html>
