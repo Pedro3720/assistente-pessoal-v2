@@ -54,3 +54,28 @@ export type RoutineInput = z.infer<typeof routineInput>;
 
 export const orderInput = z.array(z.number().int().positive()).min(1);
 export const nullableFolderId = z.number().int().positive().nullable();
+
+export const workoutInput = z.object({
+  client_id: z.string().uuid(),
+  routine_id: z.number().int().positive().nullable(),
+  title: z.string().trim().min(1, "Dê um título ao treino").max(80, "Título muito longo"),
+  notes: optionalText(2000),
+  started_at: z.string().datetime({ offset: true }),
+  ended_at: z.string().datetime({ offset: true }),
+  exercises: z
+    .array(
+      z.object({
+        exercise_id: z.number().int().positive(),
+        notes: optionalText(500),
+        sets: z
+          .array(z.object({ weight_kg: weight, reps: z.number().int().min(0).max(999) }))
+          .min(1)
+          .max(50),
+      })
+    )
+    .min(1, "Marque pelo menos uma série")
+    .max(60),
+});
+export type WorkoutInput = z.infer<typeof workoutInput>;
+
+export const restSecondsInput = z.number().int().min(15).max(900);

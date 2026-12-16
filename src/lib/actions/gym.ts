@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth/session";
 import { idParam } from "@/lib/validation/common";
-import { exerciseInput, folderInput, nullableFolderId, orderInput, routineInput } from "@/lib/validation/gym";
+import { exerciseInput, folderInput, nullableFolderId, orderInput, restSecondsInput, routineInput, workoutInput } from "@/lib/validation/gym";
 import { getRoutine } from "@/lib/data/gym";
 import { duplicateRoutine } from "@/lib/gym/routine";
 
@@ -159,4 +159,23 @@ export async function deleteExercise(id: number): Promise<"deleted" | "archived"
   fail(error);
   revalidate();
   return "deleted";
+}
+
+// ── Etapa 2: treinos ───────────────────────────────────────
+
+/** Salva o treino concluído (idempotente pelo client_id). Devolve o id. */
+export async function saveWorkout(raw: unknown): Promise<number> {
+  const input = workoutInput.parse(raw);
+  const { supabase } = await requireUser();
+  const { data, error } = await supabase.rpc("gym_save_workout", { p: input });
+  fail(error);
+  revalidate();
+  return Number(data);
+}
+
+export async function setRestSeconds(seconds: number) {
+  const value = restSecondsInput.parse(seconds);
+  const { supabase, userId } = await requireUser();
+  const { error } = await supabase.from("gym_settings").upsert({ user_id: userId, rest_seconds: value });
+  fail(error);
 }
