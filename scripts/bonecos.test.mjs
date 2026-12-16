@@ -88,3 +88,17 @@ test("toda peça usada pelos bonecos existe no sprite e o boneco fica leve", () 
   }
   assert.match(sprite, /style="fill:var\(--zf-biceps,none\);fill-opacity:var\(--zf-biceps-o,1\)"/);
 });
+
+test("nas listas o quadro enquadra o corpo (menor que 64, quadrado) e a página fica no quadro inteiro", () => {
+  const vb = (svg) => svg.match(/viewBox="([^"]+)"/)[1].split(" ").map(Number);
+  for (const e of base) {
+    const [x, y, w, h] = vb(figureSvg(e, true));
+    assert.ok([x, y, w, h].every(Number.isFinite), e.name);
+    assert.equal(w, h, `${e.name}: quadrado`);
+    assert.ok(w > 12 && w <= 64, `${e.name}: lado ${w}`);
+  }
+  const rosca = find("Rosca Bayesiana (Polia)");
+  assert.deepEqual(vb(figureSvg(rosca)), [0, 0, 64, 64]);
+  assert.notEqual(figureSvg(rosca, true), figureSvg(rosca));
+  assert.ok(vb(figureSvg(find("Abdominal Supra (Peso do corpo)"), true))[2] < 56, "deitado cresce na lista");
+});

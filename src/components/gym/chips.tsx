@@ -92,8 +92,9 @@ export function ExerciseAvatar({
 }) {
   const className = cn(
     "block shrink-0 overflow-hidden bg-white/[0.07] ring-1 ring-white/10 [&>svg]:h-full [&>svg]:w-full",
-    size === "sm" ? "h-9 w-9 rounded-xl" : size === "lg" ? "h-28 w-28 rounded-3xl" : "h-11 w-11 rounded-2xl"
+    size === "sm" ? "h-9 w-9 rounded-xl" : size === "lg" ? "h-28 w-28 rounded-3xl" : "h-14 w-14 rounded-[20px]"
   );
   if (exercise && animate) return <AnimatedFigure exercise={exercise} className={className} />;
-  return <span aria-hidden className={className} dangerouslySetInnerHTML={{ __html: exercise ? figureSvg(exercise) : "" }} />;
+  // Nas listas o boneco enquadra só o corpo e fica maior; o grande (página do exercício) mostra o quadro inteiro.
+  return <span aria-hidden className={className} dangerouslySetInnerHTML={{ __html: exercise ? figureSvg(exercise, size !== "lg") : "" }} />;
 }

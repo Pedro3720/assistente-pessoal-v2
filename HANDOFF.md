@@ -1478,6 +1478,12 @@ visível ao usuário.
 - **Conferido logado (produção local, 445 px):** biblioteca com cada rosca diferente, página da Rosca Bayesiana animando. O navegador embutido estava com "reduzir movimento" ligado (vem do Windows); com ele ligado o boneco fica parado, como planejado.
 - **Etapa 2 (depois do aval da etapa 1 no app):** poses próprias para os exercícios que ainda usam pose genérica parada (antebraço, glúteo, lombar, abdução, carregada etc.).
 
+### 3.48 Bonecos maiores nas listas (branch `onda38-tamanho`, ainda não mesclada)
+- **Por quê:** o dono achou os bonecos difíceis de ver nas listas. Viu fundo branco na prévia e preferiu manter o fundo escuro; entre cinco tamanhos escolheu **56 px com o boneco ajustado ao corpo**. Registro no spec dos bonecos (seção "Ajuste depois da etapa 1") e plano `docs/superpowers/plans/2026-12-16-academia-bonecos-tamanho.md`.
+- **Como:** `ExerciseAvatar` tamanho `md` foi de 44 para 56 px (`h-14 w-14 rounded-[20px]`) e, em `sm` e `md`, usa `figureSvg(ex, true)`: o `viewBox` vira um quadrado em volta do corpo nos quadros de início e pico (`bodyBox` em `render.ts`, folga `FIT_PAD` 3,6). Chão, aparelho e cabos ficam cortados na borda; cada exercício tem a sua escala. A página do exercício (112 px, animada) continua no quadro inteiro.
+- **Vale para todas as listas:** biblioteca, ficha, treino e histórico.
+- **Testes:** novo caso em `scripts/bonecos.test.mjs` (quadro quadrado entre 12 e 64 para os 431, página no quadro inteiro, deitado cresce). 157 testes passando, build ok. Conferido logado em produção local (biblioteca e ficha).
+
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 
 - **Onda 34 (desempenho):** região conferida em produção. Vale o dono sentir no uso do dia a dia (celular e PC). Melhorias que ficaram fora: esqueletos de carregamento, Finanças com menos esperas em fila, menos JS no cliente e ligar o Speed Insights (mudar o banco de região não é preciso).
