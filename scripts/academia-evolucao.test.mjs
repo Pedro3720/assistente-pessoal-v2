@@ -69,3 +69,14 @@ test("parâmetros de data", () => {
   assert.deepEqual(parseMonthParam("2026-12"), { year: 2026, month: 12 });
   assert.equal(parseMonthParam("2026-13"), null);
 });
+
+test("comparação com a última vez", async () => {
+  const { compareWorkouts } = await import("../src/lib/gym/stats.ts");
+  const cur = { started_at: "2026-12-16T10:00:00-03:00", ended_at: "2026-12-16T11:00:00-03:00", exercises: [{ sets: [{ weight_kg: 50, reps: 10 }, { weight_kg: 50, reps: 8 }] }] };
+  const prev = { started_at: "2026-12-09T10:00:00-03:00", ended_at: "2026-12-09T11:10:00-03:00", exercises: [{ sets: [{ weight_kg: 45, reps: 10 }] }] };
+  const r = Object.fromEntries(compareWorkouts(cur, prev).map((x) => [x.label, x]));
+  assert.equal(r["Volume"].delta, 450);
+  assert.equal(r["Séries"].delta, 1);
+  assert.equal(r["Repetições"].delta, 8);
+  assert.equal(r["Duração"].delta, -600);
+});

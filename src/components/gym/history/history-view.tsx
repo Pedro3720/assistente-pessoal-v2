@@ -67,7 +67,7 @@ export function HistoryView({
       {workouts.length === 0 ? (
         <GlassCard body="none">
           <GlassEmpty
-            lottie="/lottie/empty-gym.lottie"
+            icon={<Dumbbell className="h-6 w-6" />}
             text="Os treinos que você concluir aparecem aqui."
             action={<HeroAction icon={Dumbbell} variant="solid" href="/academia" keepLabel>Começar um treino</HeroAction>}
           />

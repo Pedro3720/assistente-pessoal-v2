@@ -116,7 +116,7 @@ export function WorkoutScreen({
       <div className="mx-auto w-full max-w-3xl">
         <GlassCard body="none">
           <GlassEmpty
-            lottie="/lottie/empty-gym.lottie"
+            icon={<Dumbbell className="h-6 w-6" />}
             text="Nenhum treino em andamento."
             action={<HeroAction icon={Dumbbell} variant="solid" href="/academia" keepLabel>Ir para a Academia</HeroAction>}
           />
@@ -355,7 +355,7 @@ function ActiveWorkoutView({
 
       {w.exercises.length === 0 && (
         <GlassCard body="none">
-          <GlassEmpty lottie="/lottie/empty-gym.lottie" text="Adicione os exercícios que vai fazer hoje." />
+          <GlassEmpty icon={<Dumbbell className="h-6 w-6" />} text="Adicione os exercícios que vai fazer hoje." />
         </GlassCard>
       )}
 

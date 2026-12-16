@@ -202,7 +202,7 @@ export function GymHome({
       {routines.length === 0 && folders.length === 0 ? (
         <GlassCard title="Fichas" body="none">
           <GlassEmpty
-            lottie="/lottie/empty-gym.lottie"
+            icon={<Dumbbell className="h-6 w-6" />}
             text="Nenhuma ficha ainda. Crie uma ficha com os exercícios do seu treino."
             action={
               <HeroAction icon={Dumbbell} variant="solid" href="/academia/fichas/nova" keepLabel>

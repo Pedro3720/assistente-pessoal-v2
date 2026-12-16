@@ -1,5 +1,5 @@
 import { Link } from "next-view-transitions";
-import { ArrowLeft, Trophy } from "lucide-react";
+import { ArrowLeft, Dumbbell, Trophy } from "lucide-react";
 import { PageHero, HeroAction, GlassCard, GlassEmpty } from "@/components/immersive";
 import { EQUIPMENT_LABEL, KIND_LABEL, MUSCLE_LABEL, formatKg, muscleColor } from "@/lib/gym/constants";
 import { currentBests, type DatedSet } from "@/lib/gym/history";
@@ -94,7 +94,7 @@ export function ExercisePageView({ exercise, bests: bestRows, sessions }: { exer
 
       <GlassCard title="Últimas vezes" body="padded">
         {sessions.length === 0 ? (
-          <GlassEmpty lottie="/lottie/empty-gym.lottie" text="Quando você fizer este exercício num treino, ele aparece aqui." />
+          <GlassEmpty icon={<Dumbbell className="h-6 w-6" />} text="Quando você fizer este exercício num treino, ele aparece aqui." />
         ) : (
           <ul className="divide-y divide-white/10">
             {sessions.map(({ workout_id, started_at, title, sets: ss }) => (

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowLeft, ArrowUp, Edit3, MoreHorizontal, Play, Plus, Repeat, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Dumbbell, Edit3, MoreHorizontal, Play, Plus, Repeat, Trash2 } from "lucide-react";
 import { Link } from "next-view-transitions";
 import { toast } from "sonner";
 import { PageHero, HeroAction, GlassCard, GlassEmpty, GLASS_FIELD, useConfirm } from "@/components/immersive";
@@ -109,7 +109,7 @@ function RoutineView({
       )}
       {routine.exercises.length === 0 ? (
         <GlassCard body="none">
-          <GlassEmpty lottie="/lottie/empty-gym.lottie" text="Esta ficha ainda não tem exercícios." action={<HeroAction icon={Plus} variant="solid" onClick={onEdit} keepLabel>Adicionar exercícios</HeroAction>} />
+          <GlassEmpty icon={<Dumbbell className="h-6 w-6" />} text="Esta ficha ainda não tem exercícios." action={<HeroAction icon={Plus} variant="solid" onClick={onEdit} keepLabel>Adicionar exercícios</HeroAction>} />
         </GlassCard>
       ) : (
         routine.exercises.map((e, i) => {

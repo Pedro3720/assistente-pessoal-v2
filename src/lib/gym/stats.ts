@@ -108,3 +108,46 @@ export function parseMonthParam(v: string | undefined): { year: number; month: n
   const [year, month] = v.split("-").map(Number);
   return month! >= 1 && month! <= 12 && year! >= 2000 && year! <= 2100 ? { year: year!, month: month! } : null;
 }
+
+export interface WorkoutCompare {
+  label: string;
+  now: number;
+  before: number;
+  delta: number;
+  kind: "kg" | "count" | "seconds";
+}
+
+/** Comparação com a última vez da mesma ficha: volume, séries, repetições e duração. */
+export function compareWorkouts(
+  cur: { started_at: string; ended_at: string; exercises: { sets: { weight_kg: number | null; reps: number }[] }[] },
+  prev: { started_at: string; ended_at: string; exercises: { sets: { weight_kg: number | null; reps: number }[] }[] }
+): WorkoutCompare[] {
+  const totals = (w: typeof cur) => {
+    let volume = 0;
+    let sets = 0;
+    let reps = 0;
+    for (const e of w.exercises)
+      for (const s of e.sets) {
+        sets++;
+        reps += s.reps;
+        volume += (s.weight_kg ?? 0) * s.reps;
+      }
+    const seconds = Math.max(0, Math.round((new Date(w.ended_at).getTime() - new Date(w.started_at).getTime()) / 1000));
+    return { volume: Math.round(volume * 100) / 100, sets, reps, seconds };
+  };
+  const a = totals(cur);
+  const b = totals(prev);
+  const row = (label: string, now: number, before: number, kind: WorkoutCompare["kind"]): WorkoutCompare => ({
+    label,
+    now,
+    before,
+    delta: Math.round((now - before) * 100) / 100,
+    kind,
+  });
+  return [
+    row("Volume", a.volume, b.volume, "kg"),
+    row("Séries", a.sets, b.sets, "count"),
+    row("Repetições", a.reps, b.reps, "count"),
+    row("Duração", a.seconds, b.seconds, "seconds"),
+  ];
+}
