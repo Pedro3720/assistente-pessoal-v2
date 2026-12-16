@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { pickPose } from "../src/lib/gym/figure/pick.ts";
 import { POSES, lerpFrame } from "../src/lib/gym/figure/poses.ts";
-import { renderFigure, figureSvg } from "../src/lib/gym/figure/render.ts";
+import { renderFigure, figureSvg, figureSprite } from "../src/lib/gym/figure/render.ts";
 import { muscleColor } from "../src/lib/gym/constants.ts";
 import { BODY } from "../src/lib/gym/figure/body.ts";
 
@@ -66,8 +66,9 @@ const rosca = { name: "Rosca Direta (Barra)", equipment: "barbell", primary_musc
 test("SVG pinta o principal cheio e o secundário mais fraco", () => {
   const svg = renderFigure(rosca);
   assert.match(svg, /^<svg viewBox="0 0 64 64"/);
-  assert.ok(svg.includes(`fill="${muscleColor("biceps")}" stroke`));
-  assert.ok(svg.includes(`fill="${muscleColor("forearms")}" fill-opacity="0.45"`));
+  assert.ok(svg.includes(`--zf-biceps:${muscleColor("biceps")}`));
+  assert.ok(!svg.includes("--zf-biceps-o"));
+  assert.ok(svg.includes(`--zf-forearms:${muscleColor("forearms")};--zf-forearms-o:0.45`));
 });
 test("quadros diferentes geram desenhos diferentes", () => {
   assert.notEqual(renderFigure(rosca, 0), renderFigure(rosca, 1));
@@ -75,4 +76,15 @@ test("quadros diferentes geram desenhos diferentes", () => {
 });
 test("nenhum exercício gera SVG quebrado em qualquer quadro", () => {
   for (const e of base) for (const t of [0, 0.5, 1]) assert.doesNotMatch(renderFigure(e, t), /NaN|undefined/, `${e.name} t=${t}`);
+});
+
+test("toda peça usada pelos bonecos existe no sprite e o boneco fica leve", () => {
+  const sprite = figureSprite();
+  const ids = new Set([...sprite.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
+  for (const e of base) {
+    const svg = renderFigure(e, 1);
+    for (const [, id] of svg.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.has(id), `${e.name}: #${id}`);
+    assert.ok(svg.length < 8000, `${e.name}: ${svg.length} caracteres`);
+  }
+  assert.match(sprite, /style="fill:var\(--zf-biceps,none\);fill-opacity:var\(--zf-biceps-o,1\)"/);
 });

@@ -114,6 +114,7 @@ Execução conferida em guias de exercício (MuscleWiki, Fitwill, BarBend, Tua S
 - **skullcrusher** (side, deitado): barra acima do peito → antebraço desce até a testa. Testa, testa barra W, testa inclinado, testa unilateral.
 - **jm_press** (side, deitado): cotovelos à frente, barra desce até o queixo. JM press.
 - **tate_press** (front, deitado visto de cima): halteres juntos no alto → descem ao peito com os cotovelos abertos. Tate press.
+  - Ajuste na implementação (16/12/2026): desenhado de perfil (antebraço dobra até o peito), que lê melhor no tamanho pequeno.
 - **dip_bench** (side): mãos no banco atrás do corpo, pernas à frente → desce dobrando os cotovelos. Mergulho no banco, com peso.
 - **dip** (side): nas paralelas, braço estendido → desce. Paralelas, com peso, mergulho, assistido, tríceps mergulho. **dip_chest:** tronco inclinado à frente. Mergulho para peito.
 - **kickback_arm** (side): tronco a cerca de 45°, braço colado ao corpo → antebraço estendido para trás. Tríceps coice.

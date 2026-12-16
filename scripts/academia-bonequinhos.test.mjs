@@ -29,8 +29,8 @@ test("sem regra pelo nome, vale o músculo principal", () => {
 test("músculo principal na cor da região, apoio mais claro", () => {
   const svg = renderFigure(ex("Supino Reto (Barra)", "barbell", "chest", ["triceps"]));
   assert.match(svg, /^<svg viewBox="0 0 64 64"/);
-  assert.match(svg, /fill="#F87171" stroke/); // peito, vermelho
-  assert.match(svg, /fill="#C084FC" fill-opacity="0.45"/); // tríceps, roxo claro
+  assert.match(svg, /--zf-chest:#F87171/); // peito, vermelho
+  assert.match(svg, /--zf-triceps:#C084FC;--zf-triceps-o:0.45/); // tríceps, roxo claro
 });
 
 test("toda postura desenha com qualquer aparelho e músculo, sem NaN", () => {
