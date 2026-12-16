@@ -4,7 +4,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { pickPose } from "../src/lib/gym/figure/pick.ts";
-import { POSES } from "../src/lib/gym/figure/poses.ts";
+import { POSES, lerpFrame } from "../src/lib/gym/figure/poses.ts";
+import { renderFigure, figureSvg } from "../src/lib/gym/figure/render.ts";
+import { muscleColor } from "../src/lib/gym/constants.ts";
 import { BODY } from "../src/lib/gym/figure/body.ts";
 
 const base = JSON.parse(fs.readFileSync(new URL("./fixtures/gym-exercicios-base.json", import.meta.url), "utf8"));
@@ -48,4 +50,29 @@ test("arte: peças e músculos por vista", () => {
   for (const m of ["lats", "traps", "lower_back", "triceps", "hamstrings", "glutes", "calves"]) assert.ok(tem("back", m), `back ${m}`);
   for (const m of ["chest", "abs", "biceps", "triceps", "quads", "hamstrings", "glutes", "calves", "abductors"]) assert.ok(tem("side", m), `side ${m}`);
   for (const v of ["front", "back", "side"]) for (const p of ids) assert.doesNotMatch(BODY[v][p].outline + BODY[v][p].muscles.map((x) => x.d).join(""), /NaN|undefined/);
+});
+
+test("lerpFrame fica entre os dois quadros", () => {
+  const a = { hip: [30, 34], torso: -90, arm: [90, 90], leg: [90, 90] };
+  const b = { hip: [30, 40], torso: -60, arm: [90, -45], leg: [40, 130] };
+  const m = lerpFrame(a, b, 0.5);
+  assert.deepEqual(m.hip, [30, 37]);
+  assert.equal(m.torso, -75);
+  assert.deepEqual(m.arm, [90, 22.5]);
+  assert.deepEqual(lerpFrame(a, b, 1), { ...b, armFar: b.arm, legFar: b.leg });
+});
+
+const rosca = { name: "Rosca Direta (Barra)", equipment: "barbell", primary_muscle: "biceps", secondary_muscles: ["forearms"] };
+test("SVG pinta o principal cheio e o secundário mais fraco", () => {
+  const svg = renderFigure(rosca);
+  assert.match(svg, /^<svg viewBox="0 0 64 64"/);
+  assert.ok(svg.includes(`fill="${muscleColor("biceps")}" stroke`));
+  assert.ok(svg.includes(`fill="${muscleColor("forearms")}" fill-opacity="0.45"`));
+});
+test("quadros diferentes geram desenhos diferentes", () => {
+  assert.notEqual(renderFigure(rosca, 0), renderFigure(rosca, 1));
+  assert.equal(figureSvg(rosca), renderFigure(rosca, 1));
+});
+test("nenhum exercício gera SVG quebrado em qualquer quadro", () => {
+  for (const e of base) for (const t of [0, 0.5, 1]) assert.doesNotMatch(renderFigure(e, t), /NaN|undefined/, `${e.name} t=${t}`);
 });
