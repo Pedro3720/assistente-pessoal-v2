@@ -30,7 +30,7 @@ const weight = z
   .number()
   .min(0, "Carga inválida")
   .max(999.5, "Carga muito alta")
-  .refine((n) => Math.round(n * 2) === n * 2, "Use passos de 0,5 kg")
+  .refine((n) => Math.abs(Math.round(n * 100) - n * 100) < 1e-6, "No máximo 2 casas decimais")
   .nullable();
 
 export const routineInput = z.object({
