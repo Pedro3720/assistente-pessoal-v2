@@ -1478,7 +1478,7 @@ visível ao usuário.
 - **Conferido logado (produção local, 445 px):** biblioteca com cada rosca diferente, página da Rosca Bayesiana animando. O navegador embutido estava com "reduzir movimento" ligado (vem do Windows); com ele ligado o boneco fica parado, como planejado.
 - **Etapa 2 (depois do aval da etapa 1 no app):** poses próprias para os exercícios que ainda usam pose genérica parada (antebraço, glúteo, lombar, abdução, carregada etc.).
 
-### 3.48 Bonecos maiores nas listas (branch `onda38-tamanho`, ainda não mesclada)
+### 3.48 Bonecos maiores nas listas (branch `onda38-tamanho`, mesclada e enviada em 16/12/2026, merge 68d85e2)
 - **Por quê:** o dono achou os bonecos difíceis de ver nas listas. Viu fundo branco na prévia e preferiu manter o fundo escuro; entre cinco tamanhos escolheu **56 px com o boneco ajustado ao corpo**. Registro no spec dos bonecos (seção "Ajuste depois da etapa 1") e plano `docs/superpowers/plans/2026-12-16-academia-bonecos-tamanho.md`.
 - **Como:** `ExerciseAvatar` tamanho `md` foi de 44 para 56 px (`h-14 w-14 rounded-[20px]`) e, em `sm` e `md`, usa `figureSvg(ex, true)`: o `viewBox` vira um quadrado em volta do corpo nos quadros de início e pico (`bodyBox` em `render.ts`, folga `FIT_PAD` 3,6). Chão, aparelho e cabos ficam cortados na borda; cada exercício tem a sua escala. A página do exercício (112 px, animada) continua no quadro inteiro.
 - **Vale para todas as listas:** biblioteca, ficha, treino e histórico.
