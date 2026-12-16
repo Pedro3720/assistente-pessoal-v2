@@ -114,8 +114,14 @@ export function removeSet(w: ActiveWorkout, key: number, i: number): ActiveWorko
   return mapEx(w, key, (e) => ({ ...e, sets: e.sets.filter((_, j) => j !== i) }));
 }
 
+/** Edita a série. Se ela já estava marcada, refaz a conta do recorde com os valores novos (o texto digitado fica como está). */
 export function editSet(w: ActiveWorkout, key: number, i: number, patch: Partial<Pick<WorkoutSet, "weight" | "reps">>): ActiveWorkout {
-  return mapEx(w, key, (e) => ({ ...e, sets: e.sets.map((s, j) => (j === i ? { ...s, ...patch } : s)) }));
+  const next = mapEx(w, key, (e) => ({ ...e, sets: e.sets.map((s, j) => (j === i ? { ...s, ...patch } : s)) }));
+  const e = next.exercises.find((x) => x.key === key);
+  if (!e?.sets[i]?.done) return next;
+  const done = doneValues(next, e, i);
+  const pr = done ? recordFor(next, e, i, done) : null;
+  return mapEx(next, key, (x) => ({ ...x, sets: x.sets.map((s, j) => (j === i ? { ...s, pr } : s)) }));
 }
 
 export function editNote(w: ActiveWorkout, key: number, note: string): ActiveWorkout {
@@ -151,22 +157,11 @@ export function toggleDone(
   if (e.sets[i]!.done) {
     return { state: mapEx(w, key, (x) => ({ ...x, sets: x.sets.map((s, j) => (j === i ? { ...s, done: false, pr: null } : s)) })), record: null };
   }
-  const v = effectiveSet(w, e, i);
-  if (v.reps === null || (e.kind === "weight_reps" && v.weight_kg === null)) {
+  const done = doneValues(w, e, i);
+  if (!done) {
     return { state: w, record: null, error: e.kind === "reps" ? "Preencha as repetições" : "Preencha a carga e as repetições" };
   }
-  const done: DoneSet = { weight_kg: e.kind === "reps" ? null : Math.round(v.weight_kg! * 100) / 100, reps: Math.trunc(v.reps) };
-  let bests = w.history[e.exercise_id]?.bests ?? [];
-  // séries marcadas deste exercício em todo o treino (o mesmo exercício pode aparecer duas vezes)
-  for (const other of w.exercises) {
-    if (other.exercise_id !== e.exercise_id) continue;
-    other.sets.forEach((s, j) => {
-      if (!s.done || (other.key === key && j === i)) return;
-      bests = addBest(bests, { weight_kg: parseText(s.weight), reps: parseText(s.reps) ?? 0 });
-    });
-  }
-  const r = checkRecord(w.history[e.exercise_id]?.bests.length ? bests : [], done, e.kind);
-  const pr = r.weight || r.reps ? r : null;
+  const pr = recordFor(w, e, i, done);
   const state = mapEx(w, key, (x) => ({
     ...x,
     sets: x.sets.map((s, j) =>
@@ -174,6 +169,28 @@ export function toggleDone(
     ),
   }));
   return { state, record: pr };
+}
+
+/** Valores que a série grava ao ser marcada (vazio usa a sugestão); null quando falta valor. */
+function doneValues(w: ActiveWorkout, e: WorkoutExercise, i: number): DoneSet | null {
+  const v = effectiveSet(w, e, i);
+  if (v.reps === null || (e.kind === "weight_reps" && v.weight_kg === null)) return null;
+  return { weight_kg: e.kind === "reps" ? null : Math.round(v.weight_kg! * 100) / 100, reps: Math.trunc(v.reps) };
+}
+
+/** Recorde da série i contra o histórico e as outras séries marcadas deste exercício no treino. */
+function recordFor(w: ActiveWorkout, e: WorkoutExercise, i: number, done: DoneSet): SetRecord | null {
+  let bests = w.history[e.exercise_id]?.bests ?? [];
+  // séries marcadas deste exercício em todo o treino (o mesmo exercício pode aparecer duas vezes)
+  for (const other of w.exercises) {
+    if (other.exercise_id !== e.exercise_id) continue;
+    other.sets.forEach((s, j) => {
+      if (!s.done || (other.key === e.key && j === i)) return;
+      bests = addBest(bests, { weight_kg: parseText(s.weight), reps: parseText(s.reps) ?? 0 });
+    });
+  }
+  const r = checkRecord(w.history[e.exercise_id]?.bests.length ? bests : [], done, e.kind);
+  return r.weight || r.reps ? r : null;
 }
 
 function doneSets(e: WorkoutExercise): DoneSet[] {

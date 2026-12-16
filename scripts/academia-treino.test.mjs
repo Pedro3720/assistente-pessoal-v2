@@ -229,3 +229,16 @@ test("teclado: números, ponto único, apagar, +/- com mínimo 0", () => {
   assert.equal(applyKey("999", "9", reps), "999");
   assert.equal(applyKey("", "-", reps), "0");
 });
+
+test("editar a carga de uma série já marcada refaz o recorde, sem mexer no texto digitado", () => {
+  let w = base();
+  const k = w.exercises[0].key;
+  w = toggleDone(w, k, 0).state; // 42,5 × 8, igual ao histórico: sem recorde
+  assert.equal(w.exercises[0].sets[0].pr, null);
+  w = editSet(w, k, 0, { weight: "50." }); // ainda digitando
+  assert.equal(w.exercises[0].sets[0].weight, "50.");
+  assert.deepEqual(w.exercises[0].sets[0].pr, { weight: true, reps: false });
+  w = editSet(w, k, 0, { weight: "40" }); // mais leve: perde o selo
+  assert.equal(w.exercises[0].sets[0].pr, null);
+  assert.equal(w.exercises[0].sets[0].done, true);
+});

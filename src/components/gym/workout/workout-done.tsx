@@ -27,9 +27,9 @@ function CompareRow({ c }: { c: WorkoutCompare }) {
   return (
     <li className="flex items-center gap-3 py-2.5">
       <span className="w-24 shrink-0 text-sm text-white/65">{c.label}</span>
-      <span className="min-w-0 flex-1 truncate text-sm">
-        <span className="font-semibold tabular-nums">{compareText(c, c.now)}</span>
-        <span className="text-white/45"> (antes {compareText(c, c.before)})</span>
+      <span className="min-w-0 flex-1 leading-tight">
+        <span className="block truncate text-sm font-semibold tabular-nums">{compareText(c, c.now)}</span>
+        <span className="block truncate text-xs text-white/45 tabular-nums">antes {compareText(c, c.before)}</span>
       </span>
       <span
         className={cn(
