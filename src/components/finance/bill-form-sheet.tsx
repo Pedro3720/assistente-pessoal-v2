@@ -13,6 +13,7 @@ import { MoneyInput, toMoneyInput } from "./money-input";
 import { cardLabel } from "@/lib/finance/card-label";
 import { CategorySelect } from "./category-select";
 import type { Bill, BillRepeat, BankWithBalance, CardWithInvoice, Category, TxType } from "@/types/finance";
+import { useDesktopAutofocus } from "@/hooks/use-desktop-autofocus";
 
 const LABEL = "text-sm font-medium text-white/85";
 
@@ -67,6 +68,7 @@ function Footer({ bill }: { bill?: Bill }) {
 }
 
 function Form({ bill, draft, defaultDate, categories, banks, cards }: { bill?: Bill; draft?: BillDraft; defaultDate: string; categories: Category[]; banks: BankWithBalance[]; cards: CardWithInvoice[] }) {
+  const desktopFocus = useDesktopAutofocus();
   const close = useSheetClose();
   const src = bill ?? draft ?? {};
   const [type, setType] = useState<TxType>(src.type ?? "expense");
@@ -120,7 +122,7 @@ function Form({ bill, draft, defaultDate, categories, banks, cards }: { bill?: B
         onChange={(v) => { setType(v); setCategoryId(null); if (v === "income" && payWith.startsWith("c")) setPayWith(""); }}
         items={[{ value: "expense", label: "A pagar" }, { value: "income", label: "A receber" }]}
       />
-      <label className="block space-y-1.5"><span className={LABEL}>Descrição</span><input className={GLASS_FIELD} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ex.: aluguel" autoFocus /></label>
+      <label className="block space-y-1.5"><span className={LABEL}>Descrição</span><input className={GLASS_FIELD} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ex.: aluguel" autoFocus={desktopFocus} /></label>
       <div className="grid grid-cols-2 gap-3">
         <label className="block space-y-1.5"><span className={LABEL}>Valor</span><MoneyInput value={amount} onChange={setAmount} /></label>
         <div className="space-y-1.5"><span className={LABEL}>{repeat === "once" ? "Vencimento" : "Primeiro vencimento"}</span><DateField value={dueDate} onChange={setDueDate} aria-label="Vencimento" /></div>

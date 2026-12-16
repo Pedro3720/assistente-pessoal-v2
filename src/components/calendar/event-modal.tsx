@@ -11,6 +11,7 @@ import { createEvent, updateEvent } from "@/lib/actions/calendar";
 import { composeSP, spDateParts, todayISO } from "@/lib/dates";
 import { EVENT_CATEGORIES, REPEAT_OPTIONS, REMINDER_OPTIONS } from "@/lib/calendar/constants";
 import type { CalendarEvent, EventRepeat } from "@/types/calendar";
+import { useDesktopAutofocus } from "@/hooks/use-desktop-autofocus";
 
 export function EventModal({
   editing,
@@ -21,6 +22,7 @@ export function EventModal({
   presetDate: string | null;
   onClose: () => void;
 }) {
+  const desktopFocus = useDesktopAutofocus();
   const start = editing ? spDateParts(editing.starts_at) : { date: presetDate ?? todayISO(), time: "12:00" };
   const end = editing?.ends_at ? spDateParts(editing.ends_at) : { date: start.date, time: "13:00" };
 
@@ -89,7 +91,7 @@ export function EventModal({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Nome do evento"
-          autoFocus
+          autoFocus={desktopFocus}
           className={cn(GLASS_FIELD, "text-lg font-semibold")}
         />
 

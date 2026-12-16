@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X, type LucideIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -10,6 +10,7 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useDrawerClose } from "@/hooks/use-drawer-close";
 import { cn } from "@/lib/utils";
+import { isEditableTarget } from "@/lib/keyboard";
 import { HERO_GLASS, HERO_SOLID } from "./hero-action";
 import { isConfirmOpen } from "./confirm-dialog";
 
@@ -138,11 +139,29 @@ function MobileSheet({ title, onClose, children, footer, backdrop = "default" }:
   const [open, setOpen] = useState(true);
   const close = useDrawerClose(setOpen, onClose);
   const [layer, setLayer] = useState<HTMLDivElement | null>(null);
+  // Onda 39: ao focar um campo, espera o teclado mudar a área visível (ou 300 ms) e rola o campo para a vista.
+  const revealField = (e: FocusEvent<HTMLDivElement>) => {
+    const field = e.target as HTMLElement;
+    if (!isEditableTarget(field)) return;
+    const vv = window.visualViewport;
+    let done = false;
+    const reveal = () => {
+      if (done) return;
+      done = true;
+      vv?.removeEventListener("resize", reveal);
+      requestAnimationFrame(() => field.scrollIntoView({ block: "nearest" }));
+    };
+    vv?.addEventListener("resize", reveal);
+    setTimeout(reveal, 300);
+  };
   return (
     <SheetCloseContext.Provider value={close}>
     <SheetLayerContext.Provider value={layer}>
     <Drawer.Root
       open={open}
+      // Onda 39: a subida automática da Vaul somava com o empurrão do iPhone e jogava a gaveta para
+      // fora da tela. A posição agora vem do KeyboardWatcher (--kb, --vvh).
+      repositionInputs={false}
       onOpenChange={setOpen}
       onAnimationEnd={(isOpen) => {
         if (!isOpen) onClose();
@@ -157,7 +176,13 @@ function MobileSheet({ title, onClose, children, footer, backdrop = "default" }:
           }}
           onPointerDownOutside={guardConfirm}
           onInteractOutside={guardConfirm}
-          className="imm-glass-strong fixed inset-x-0 bottom-0 z-[100] flex max-h-[92dvh] flex-col rounded-t-3xl text-white shadow-2xl outline-none"
+          className="imm-glass-strong fixed inset-x-0 bottom-0 z-[100] flex flex-col rounded-t-3xl text-white shadow-2xl outline-none"
+          style={{
+            // Onda 39: senta em cima do teclado e cabe no espaço que sobra (KeyboardWatcher).
+            // Sem transition aqui: um transition inline apagaria o da Vaul (transform da entrada).
+            bottom: "var(--kb, 0px)",
+            maxHeight: "min(92dvh, calc(var(--vvh, 100dvh) - env(safe-area-inset-top) - 0.5rem))",
+          }}
         >
           <div className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-white/30" />
           <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-3">
@@ -167,6 +192,8 @@ function MobileSheet({ title, onClose, children, footer, backdrop = "default" }:
             </button>
           </div>
           <div
+            data-keyboard-pad={footer ? undefined : ""}
+            onFocus={revealField}
             className={cn(
               "min-h-0 flex-1 overflow-y-auto px-5",
               footer ? "pb-5" : "pb-[calc(env(safe-area-inset-bottom)+1.25rem)]"
@@ -175,7 +202,7 @@ function MobileSheet({ title, onClose, children, footer, backdrop = "default" }:
             {children}
           </div>
           {footer && (
-            <div className="border-t border-white/10 px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">{footer}</div>
+            <div data-keyboard-pad="" className="border-t border-white/10 px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">{footer}</div>
           )}
           <div ref={setLayer} className="pointer-events-none absolute inset-0 z-10" />
         </Drawer.Content>

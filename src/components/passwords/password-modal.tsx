@@ -7,6 +7,7 @@ import { GlassSheet, SheetFooter, GLASS_FIELD, HERO_GLASS } from "@/components/i
 import { cn } from "@/lib/utils";
 import { createPassword, updatePassword } from "@/lib/actions/password";
 import type { PasswordItem } from "@/types/password";
+import { useDesktopAutofocus } from "@/hooks/use-desktop-autofocus";
 
 function generatePassword(len = 16): string {
   const charset = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%&*?";
@@ -18,6 +19,7 @@ function generatePassword(len = 16): string {
 }
 
 export function PasswordModal({ editing, onClose }: { editing: PasswordItem | null; onClose: () => void }) {
+  const desktopFocus = useDesktopAutofocus();
   const [title, setTitle] = useState(editing?.title ?? "");
   const [username, setUsername] = useState(editing?.username ?? "");
   const [password, setPassword] = useState("");
@@ -71,7 +73,7 @@ export function PasswordModal({ editing, onClose }: { editing: PasswordItem | nu
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            autoFocus
+            autoFocus={desktopFocus}
             placeholder="Ex: Gmail, Nubank..."
             className={GLASS_FIELD}
           />

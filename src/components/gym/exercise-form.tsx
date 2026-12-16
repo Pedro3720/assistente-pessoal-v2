@@ -7,6 +7,7 @@ import { createExercise, updateExercise } from "@/lib/actions/gym";
 import { EQUIPMENT_LABEL, EQUIPMENT_ORDER, KIND_LABEL, MUSCLE_LABEL, MUSCLE_ORDER } from "@/lib/gym/constants";
 import type { Equipment, ExerciseKind, GymExercise, Muscle } from "@/types/gym";
 import { Chips } from "./chips";
+import { useDesktopAutofocus } from "@/hooks/use-desktop-autofocus";
 
 /**
  * Criar ou editar exercício do usuário. `editing` com id de exercício próprio = editar;
@@ -23,6 +24,7 @@ export function ExerciseForm({
   onClose: () => void;
   onSaved?: (id: number) => void;
 }) {
+  const desktopFocus = useDesktopAutofocus();
   const start = editing ?? seed ?? {};
   const [name, setName] = useState(start.name ?? "");
   const [equipment, setEquipment] = useState<Equipment | null>(start.equipment ?? null);
@@ -80,7 +82,7 @@ export function ExerciseForm({
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={80}
-            autoFocus={!seed}
+            autoFocus={desktopFocus && !seed}
             placeholder="Ex.: Supino com pausa (Barra)"
             className={GLASS_FIELD}
           />

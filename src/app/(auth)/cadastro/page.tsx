@@ -9,7 +9,7 @@ export default async function CadastroPage({
   const { error } = await searchParams;
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4 py-10">
+    <div className="flex min-h-dvh items-center justify-center px-4 py-10">
       <Reveal className="w-full max-w-sm">
         <div className="imm-glass rounded-3xl p-8 text-white shadow-2xl">
           <h1 className="text-gradient text-3xl font-extrabold tracking-tighter" style={{ fontFamily: "var(--font-display)" }}>

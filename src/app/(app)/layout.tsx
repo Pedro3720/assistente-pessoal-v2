@@ -26,7 +26,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <ConfirmProvider>
       <AppearanceProvider initial={profile?.appearance ?? DEFAULT_APPEARANCE}>
         <BackgroundLayer />
-        <div className="flex min-h-screen md:h-screen md:overflow-hidden">
+        <div className="flex min-h-dvh md:h-screen md:overflow-hidden">
           <Sidebar
             userEmail={user.email ?? ""}
             displayName={profile?.display_name ?? ""}

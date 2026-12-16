@@ -17,6 +17,7 @@ import {
   TASK_REMINDER_OPTIONS,
 } from "@/lib/tasks/constants";
 import type { Task, TaskCategory, TaskStatus, TaskPriority } from "@/types/task";
+import { useDesktopAutofocus } from "@/hooks/use-desktop-autofocus";
 
 export function TaskModal({
   editing,
@@ -27,6 +28,7 @@ export function TaskModal({
   categories: TaskCategory[];
   onClose: () => void;
 }) {
+  const desktopFocus = useDesktopAutofocus();
   const [title, setTitle] = useState(editing?.title ?? "");
   const [description, setDescription] = useState(editing?.description ?? "");
   const [status, setStatus] = useState<TaskStatus>(editing?.status ?? "pending");
@@ -86,7 +88,7 @@ export function TaskModal({
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            autoFocus
+            autoFocus={desktopFocus}
             placeholder="O que precisa ser feito?"
             className={GLASS_FIELD}
           />

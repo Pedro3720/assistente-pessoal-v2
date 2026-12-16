@@ -14,7 +14,7 @@ export default async function RecuperarSenhaPage({
   const { error, message } = await searchParams;
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
+    <div className="flex min-h-dvh items-center justify-center px-4">
       <Reveal className="w-full max-w-sm">
         <div className="imm-glass rounded-3xl p-8 text-white shadow-2xl">
           <div className="flex items-center gap-3">

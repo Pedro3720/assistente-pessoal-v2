@@ -6,6 +6,7 @@ import { GLASS_FIELD } from "@/components/immersive";
 import { cn } from "@/lib/utils";
 import { EntityIcon } from "./entity-icon";
 import { FloatingPanel } from "./floating-panel";
+import { useDesktopAutofocus } from "@/hooks/use-desktop-autofocus";
 
 export type SelectOption = {
   value: string;
@@ -44,6 +45,7 @@ export function SelectMenu({
   /** dispara quando o painel fecha sem o usuário escolher uma opção (Escape, clique fora ou o próprio botão) */
   onClose?: () => void;
 }) {
+  const desktopFocus = useDesktopAutofocus();
   const [open, setOpen] = useState(autoOpen);
   const [busca, setBusca] = useState("");
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -101,7 +103,7 @@ export function SelectMenu({
           <input
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
-            autoFocus
+            autoFocus={desktopFocus}
             placeholder="Buscar..."
             className={cn(GLASS_FIELD, "mb-1 py-1.5 text-xs")}
           />
