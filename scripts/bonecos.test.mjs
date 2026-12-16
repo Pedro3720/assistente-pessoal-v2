@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { pickPose } from "../src/lib/gym/figure/pick.ts";
 import { POSES } from "../src/lib/gym/figure/poses.ts";
+import { BODY } from "../src/lib/gym/figure/body.ts";
 
 const base = JSON.parse(fs.readFileSync(new URL("./fixtures/gym-exercicios-base.json", import.meta.url), "utf8"));
 const find = (name) => base.find((e) => e.name === name) ?? assert.fail(`sem ${name} na lista base`);
@@ -37,4 +38,14 @@ test("nenhuma pose da etapa 1 junta mais de 12 exercícios", () => {
   const conta = {};
   for (const e of base) if (ETAPA1.test(semAcento(e.name))) conta[pickPose(e)] = (conta[pickPose(e)] ?? 0) + 1;
   for (const [pose, n] of Object.entries(conta)) assert.ok(n <= 12, `${pose} tem ${n}`);
+});
+
+test("arte: peças e músculos por vista", () => {
+  const ids = ["head", "torso", "upper", "fore", "hand", "thigh", "shin", "foot"];
+  const tem = (v, m) => ids.some((p) => BODY[v][p].muscles.some((x) => x.m === m));
+  for (const v of ["front", "back", "side"]) for (const p of ids) assert.ok(BODY[v][p]?.outline, `${v}.${p}`);
+  for (const m of ["chest", "abs", "biceps", "quads", "adductors", "shoulders", "forearms"]) assert.ok(tem("front", m), `front ${m}`);
+  for (const m of ["lats", "traps", "lower_back", "triceps", "hamstrings", "glutes", "calves"]) assert.ok(tem("back", m), `back ${m}`);
+  for (const m of ["chest", "abs", "biceps", "triceps", "quads", "hamstrings", "glutes", "calves", "abductors"]) assert.ok(tem("side", m), `side ${m}`);
+  for (const v of ["front", "back", "side"]) for (const p of ids) assert.doesNotMatch(BODY[v][p].outline + BODY[v][p].muscles.map((x) => x.d).join(""), /NaN|undefined/);
 });
