@@ -1405,6 +1405,25 @@ visível ao usuário.
   - **VAPID:** par novo gerado (pública começa com `BF6VxiYq`), gravado no `.env.local` e na Vercel. No ar desde o deploy 8204df5 (15/12 às 20:57). As 12 inscrições antigas foram apagadas; cada aparelho precisa desativar e ativar as notificações de novo.
   - **Upstash removido da Vercel:** o banco tinha sido apagado no Upstash, e com as variáveis apontando para ele cada ação com limite (login, cadastro, senha, escritas de Finanças, upload) esperava 5 s pelo timeout da `@upstash/ratelimit` antes de liberar. Sem as variáveis o app pula o Redis na hora. Para religar: criar banco novo (grátis) e colar URL e token na Vercel e no `.env.local`.
 
+### 3.43 Conta de demonstração com dados fictícios (15/12/2026, sem mudança no app)
+- **Para que serve:** a conta `pedroviana.pinheiro@gmail.com` é a vitrine do app, para o dono mostrar todas as funções. Tudo nela é inventado.
+- **O que tem:**
+  - 4 contas: Itaú, Nubank, Inter e XP;
+  - 3 cartões: Nubank Ultravioleta, Itaú Personnalité e Inter Gold, com fechamento e vencimento;
+  - 253 lançamentos de 01/09 a 15/12/2026: salário, freelances, rendimentos, compras no cartão, 5 parceladas, estorno, transferências, faturas pagas até dezembro e 3 lançamentos "para revisar";
+  - 13 contas a pagar e a receber, com 22 pagamentos marcados;
+  - 51 eventos de nov/2026 a jan/2027, nas 6 categorias e com repetições;
+  - 25 tarefas (8 concluídas) em 5 categorias;
+  - 14 senhas fictícias, cifradas com a `APP_ENCRYPTION_KEY`, que é a mesma do `.env.local` e da produção.
+- **Gerador:** `scripts/demo/seed_demo.py` (com `scripts/demo/enc.mjs` para cifrar as senhas).
+  - Gera um SQL que roda pela CLI: `supabase db query --remote -f`.
+  - Duas travas: só age no e-mail passado e para se a conta já tiver lançamentos ou eventos. Para refazer, apague antes os dados da conta demo.
+- **Sem eventos de dia inteiro:** o formulário do app não cria esse tipo, e a tela mostraria "00:00". Todos os eventos têm horário.
+- **Bug achado no app (não corrigido):**
+  - Fatura paga com o valor exato pode aparecer como "Vence dd/mm" em vez de "Fatura paga". `invoiceStatus` compara `pago >= fatura_mes` em ponto flutuante, e a soma das compras (feita da mais nova para a mais antiga em `buildCardInvoice`) pode dar 2.621,0400000000004.
+  - Aparece na conta demo nos cartões Itaú e Nubank.
+  - Correção proposta: comparar em centavos (`Math.round(x * 100)`).
+
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 
 - **Onda 34 (desempenho):** região conferida em produção. Vale o dono sentir no uso do dia a dia (celular e PC). Melhorias que ficaram fora: esqueletos de carregamento, Finanças com menos esperas em fila, menos JS no cliente e ligar o Speed Insights (mudar o banco de região não é preciso).
