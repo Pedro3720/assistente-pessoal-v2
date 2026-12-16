@@ -220,7 +220,7 @@ export const POSES = {
     { view: "front", load: "hands", anchor: "foot", cable: [5, 57], cables2: true, scene: [FLOOR()] },
     STAND_FRONT,
     { arm: [140, 150] },
-    { arm: [-40, -64] },
+    { arm: [40, -120] },
   ),
   pushup: move(
     side({ load: "none", anchor: "hand", scene: [FLOOR(60)] }),
