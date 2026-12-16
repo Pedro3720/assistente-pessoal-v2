@@ -11,6 +11,7 @@ import { AppearanceProvider } from "@/components/appearance/appearance-provider"
 import { BackgroundLayer } from "@/components/appearance/background-layer";
 import { ConfirmProvider } from "@/components/immersive";
 import { DEFAULT_APPEARANCE } from "@/lib/appearance/schema";
+import { WorkoutBanner } from "@/components/gym/workout/workout-banner";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   // Os dois em paralelo; getProfile reaproveita a mesma conferência de sessão.
@@ -31,6 +32,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             displayName={profile?.display_name ?? ""}
             avatarUrl={profile?.avatar_url ?? null}
             isAdmin={isAdmin}
+            userId={user.id}
           />
           {/* min-w-0: item flex nasce com min-width:auto e NAO encolhe abaixo do
               conteudo. Sem isso, um texto longo (titulo de tarefa, descricao de
@@ -49,6 +51,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               </div>
             </AppFrame>
           </main>
+          <WorkoutBanner userId={user.id} variant="mobile" />
           <BottomNav isAdmin={isAdmin} />
         </div>
       </AppearanceProvider>

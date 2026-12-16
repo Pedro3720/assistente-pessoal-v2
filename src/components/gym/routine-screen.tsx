@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowLeft, ArrowUp, Edit3, MoreHorizontal, Plus, Repeat, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Edit3, MoreHorizontal, Play, Plus, Repeat, Trash2 } from "lucide-react";
+import { Link } from "next-view-transitions";
 import { toast } from "sonner";
 import { PageHero, HeroAction, GlassCard, GlassEmpty, GLASS_FIELD, useConfirm } from "@/components/immersive";
 import { saveRoutine } from "@/lib/actions/gym";
@@ -93,7 +94,14 @@ function RoutineView({
           </>
         }
       />
-      {startSlot}
+      {startSlot ?? (
+        <Link
+          href={`/academia/treino?ficha=${routine.id}`}
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white text-sm font-semibold text-[#0B1220] shadow-lg transition-colors hover:bg-white/90"
+        >
+          <Play className="h-4 w-4" /> Começar treino
+        </Link>
+      )}
       {routine.notes && (
         <GlassCard body="padded">
           <p className="whitespace-pre-wrap text-sm text-white/85">{routine.notes}</p>

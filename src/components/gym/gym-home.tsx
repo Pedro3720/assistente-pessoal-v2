@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
-import { ClipboardList, Copy, Dumbbell, Edit3, Folder, FolderInput, FolderPlus, Library, Plus, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Link } from "next-view-transitions";
+import { ClipboardList, Copy, Dumbbell, Edit3, Folder, FolderInput, FolderPlus, History, Library, Play, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { DndContext, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, verticalListSortingStrategy } from "@dnd-kit/sortable";
@@ -17,6 +18,7 @@ import { FolderSection } from "./folder-section";
 import { FolderSheet } from "./folder-sheet";
 import { MoveRoutineSheet } from "./move-routine-sheet";
 import { RoutineCard } from "./routine-card";
+import { ChooseRoutineSheet } from "./choose-routine-sheet";
 
 const COLLAPSED_KEY = "gym-folder-collapsed";
 const folderKey = (id: number | null) => (id === null ? "none" : String(id));
@@ -27,21 +29,22 @@ export function GymHome({
   folders: initialFolders,
   routines: initialRoutines,
   exercises,
-  /** Botão extra em cada card (Etapa 2: "Começar"). */
-  renderStart,
-  /** Ações extras no topo (Etapa 2/3: Histórico, Iniciar treino vazio). */
-  extraActions,
-  /** Conteúdo entre os números e as pastas (Etapa 2: "Iniciar treino vazio"). */
-  beforeFolders,
 }: {
   folders: GymFolder[];
   routines: GymRoutine[];
   exercises: GymExercise[];
-  renderStart?: (routine: GymRoutine) => ReactNode;
-  extraActions?: ReactNode;
-  beforeFolders?: ReactNode;
 }) {
   const router = useRouter();
+  const params = useSearchParams();
+  const [choosing, setChoosing] = useState(false);
+
+  // ação rápida "Iniciar treino" (/academia?iniciar=1) abre "Escolher ficha"
+  useEffect(() => {
+    if (params.get("iniciar") === "1") {
+      setChoosing(true);
+      router.replace("/academia");
+    }
+  }, [params, router]);
   const confirm = useConfirm();
   const [folders, setFolders] = useState(initialFolders);
   const [routines, setRoutines] = useState(initialRoutines);
@@ -180,7 +183,9 @@ export function GymHome({
         }
         actions={
           <>
-            {extraActions}
+            <HeroAction icon={History} href="/academia/historico">
+              Histórico
+            </HeroAction>
             <HeroAction icon={FolderPlus} onClick={() => setFolderSheet({ editing: null })}>
               Nova pasta
             </HeroAction>
@@ -200,7 +205,12 @@ export function GymHome({
         </StatStrip>
       </Reveal>
 
-      {beforeFolders}
+      <Link
+        href="/academia/treino?livre=1"
+        className="imm-glass flex h-12 w-full items-center justify-center gap-2 rounded-full text-sm font-semibold text-white transition-colors hover:bg-white/15"
+      >
+        <Play className="h-4 w-4" /> Iniciar treino vazio
+      </Link>
 
       {routines.length === 0 && folders.length === 0 ? (
         <GlassCard title="Fichas" body="none">
@@ -249,7 +259,14 @@ export function GymHome({
                               count={r.exercises.length}
                               onOpen={() => router.push(`/academia/fichas/${r.id}`)}
                               onMenu={() => setMenu({ kind: "routine", routine: r })}
-                              footer={renderStart?.(r)}
+                              footer={
+                                <Link
+                                  href={`/academia/treino?ficha=${r.id}`}
+                                  className="flex h-10 w-full items-center justify-center gap-2 rounded-full bg-white text-sm font-semibold text-[#0B1220] transition-colors hover:bg-white/90"
+                                >
+                                  <Play className="h-4 w-4" /> Começar
+                                </Link>
+                              }
                             />
                           ))}
                         </SortableContext>
@@ -271,6 +288,7 @@ export function GymHome({
         />
       )}
       {folderSheet && <FolderSheet editing={folderSheet.editing} onClose={() => setFolderSheet(null)} />}
+      {choosing && <ChooseRoutineSheet routines={routines} folders={folders} onClose={() => setChoosing(false)} />}
       {moving && <MoveRoutineSheet routine={moving} folders={folders} onClose={() => setMoving(null)} />}
     </div>
   );
