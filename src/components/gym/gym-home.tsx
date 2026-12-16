@@ -3,12 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Link } from "next-view-transitions";
-import { Copy, Dumbbell, Edit3, FolderInput, FolderPlus, History, Library, Play, Plus, Trash2 } from "lucide-react";
+import { Copy, Dumbbell, Edit3, FolderInput, FolderPlus, History, Library, Play, Plus, Trash2, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
 import { DndContext, closestCenter, PointerSensor, TouchSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { PageHero, HeroAction, GlassCard, GlassEmpty, useConfirm } from "@/components/immersive";
-import { BackgroundButton } from "@/components/appearance/background-button";
 import { deleteFolder, deleteRoutine, duplicateRoutineAction, reorderFolders, reorderRoutines } from "@/lib/actions/gym";
 import { groupRoutines, routineSummary } from "@/lib/gym/routine";
 import type { GymExercise, GymFolder, GymRoutine } from "@/types/gym";
@@ -181,6 +180,9 @@ export function GymHome({
         }
         actions={
           <>
+            <HeroAction icon={TrendingUp} href="/academia/evolucao">
+              Evolução
+            </HeroAction>
             <HeroAction icon={History} href="/academia/historico">
               Histórico
             </HeroAction>
@@ -190,7 +192,6 @@ export function GymHome({
             <HeroAction icon={FolderPlus} onClick={() => setFolderSheet({ editing: null })}>
               Nova pasta
             </HeroAction>
-            <BackgroundButton />
             <HeroAction icon={Plus} variant="solid" href="/academia/fichas/nova">
               Nova ficha
             </HeroAction>

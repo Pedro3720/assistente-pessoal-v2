@@ -208,3 +208,12 @@ export async function loadMoreWorkouts(cursor: unknown): Promise<WorkoutPage> {
   const c = workoutCursor.parse(cursor);
   return getWorkoutsPage(c);
 }
+
+/** Meta de treinos por semana da tela Evolução. */
+export async function setWeeklyGoal(goal: number) {
+  const value = z.number().int().min(1).max(14).parse(goal);
+  const { supabase, userId } = await requireUser();
+  const { error } = await supabase.from("gym_settings").upsert({ user_id: userId, weekly_goal: value });
+  fail(error);
+  revalidatePath("/academia/evolucao");
+}

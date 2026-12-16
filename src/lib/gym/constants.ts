@@ -70,3 +70,35 @@ export function formatKg(n: number | null | undefined): string {
   if (n === null || n === undefined) return "";
   return Number.isInteger(n) ? String(n) : String(n).replace(".", ",");
 }
+
+/** Região do corpo de cada músculo: dá a cor do bonequinho e das barras da Evolução. */
+export type Region = "chest" | "back" | "shoulders" | "arms" | "abs" | "legs";
+
+export const MUSCLE_REGION: Record<Muscle, Region> = {
+  chest: "chest",
+  lats: "back",
+  traps: "back",
+  lower_back: "back",
+  shoulders: "shoulders",
+  biceps: "arms",
+  triceps: "arms",
+  forearms: "arms",
+  abs: "abs",
+  quads: "legs",
+  hamstrings: "legs",
+  glutes: "legs",
+  calves: "legs",
+  adductors: "legs",
+  abductors: "legs",
+};
+
+export const REGION_COLOR: Record<Region, string> = {
+  chest: "#F87171",
+  back: "#60A5FA",
+  shoulders: "#FB923C",
+  arms: "#C084FC",
+  abs: "#FACC15",
+  legs: "#4ADE80",
+};
+
+export const muscleColor = (m: Muscle) => REGION_COLOR[MUSCLE_REGION[m]];
