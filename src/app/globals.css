@@ -321,6 +321,11 @@ main h1 + p {
 html[data-keyboard="open"] [data-hide-on-keyboard] {
   display: none;
 }
+/* Barras fixas de baixo encostam no fim da área visível mesmo quando o iOS desalinha a janela de
+   layout (--vv-shift vem do KeyboardWatcher; 0 quando está tudo certo). */
+[data-anchor-bottom] {
+  transform: translate3d(0, var(--vv-shift, 0px), 0);
+}
 html[data-keyboard="open"] [data-keyboard-pad] {
   padding-bottom: 0.75rem;
 }

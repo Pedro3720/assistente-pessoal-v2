@@ -74,6 +74,7 @@ function PendingSync({ userId, hidden, label, startedAt, now }: { userId: string
     <Link
       href="/academia/treino"
       data-hide-on-keyboard=""
+      data-anchor-bottom=""
       className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-40 flex items-center gap-3 rounded-full border border-white/15 bg-emerald-600/80 px-4 py-2.5 text-white shadow-xl backdrop-blur-xl md:hidden"
     >
       <Dumbbell className="h-4 w-4 shrink-0" />

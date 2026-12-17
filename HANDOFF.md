@@ -29,6 +29,7 @@
   GSAP + Three.js · lucide-react · sonner · @dnd-kit · sharp (gerar assets) · IBM Plex Mono (números).
 
 ## 2. Estado atual (2026-12-16)
+- **Ajustes da tela de treino (branch `academia-treino-ajustes`) mesclados na main e enviados em 16/12/2026**, depois de o dono testar no iPhone numa versão de teste. Sem migração. Testes 166/166 e build ok. Ver 3.50.
 - **Onda 39 (teclado no celular) mesclada na main em 16/12/2026** (merge 7c5d042), depois de o dono testar no iPhone numa versão de teste (preview da Vercel). Sem migração. Testes 165/165 e build ok. Ver 3.49.
 - **Melhorias da Academia (branch `academia-melhorias`) mescladas na main e enviadas em 16/12/2026** (merge b569561, publicado na Vercel). Migração `0031` rodada no banco. Testes 139/139 e build ok. Ver 3.46.
 - **Ondas 35 a 37 (Academia, inspirada no Hevy, sem limite de fichas) mescladas na main e enviadas em 16/12/2026** (merge 5b45e02, publicado na Vercel). Migrações `0027`, `0028` e `0029` rodadas em 15/12/2026. Testes 125/125 e build ok. Ver 3.45.
@@ -1495,6 +1496,14 @@ visível ao usuário.
 - **Android e altura:** `viewport.interactiveWidget = "resizes-content"`; `min-h-screen` virou `min-h-dvh` no layout do app e nas telas de login, cadastro e senha.
 - **Conferido no navegador (390x844, conta real, nada salvo):** iPhone simulado (teclado de 336 px, com e sem deslocamento de 120 px) e Android simulado (tela de 480 px) em Novo evento, Nova tarefa e Novo lançamento: a gaveta encosta no teclado, o Salvar fica visível, a barra some e volta, e o teclado não abre sozinho. No computador o Título continua recebendo foco.
 - **Testado pelo dono no iPhone** numa versão de teste (preview da Vercel, 16/12/2026): funcionou. Falta conferir num Android quando houver um à mão.
+
+### 3.50 Ajustes da tela de treino (branch `academia-treino-ajustes`, mesclada e enviada em 16/12/2026)
+- **Por quê:** primeiro treino real do dono no iPhone (prints de 16/12): teclado numérico, faixa de descanso e barra de baixo ficavam no meio da tela e não acompanhavam a rolagem; queria descartar com facilidade, concluir sem subir a tela e separação entre séries marcadas. Spec `docs/superpowers/specs/2026-12-16-treino-ajustes-design.md`.
+- **Barras presas ao fim da tela:** `fixedShift` em `src/lib/keyboard.ts` (testado em `scripts/teclado.test.mjs`); o `KeyboardWatcher` grava `--vv-shift` e, quando o teclado do sistema fecha, rola para a mesma posição para o iOS realinhar. Barras com `data-anchor-bottom` (regra em `globals.css`): barra de baixo, faixa verde do treino e base de descanso e teclado do treino.
+- **Sobra no fim do treino:** depois que o teclado numérico abre, a sobra de baixo fica (não encolhe 300 px de uma vez, o que desalinhava as barras no iPhone).
+- **Concluir e descartar:** botão verde "Concluir treino" e "Descartar treino" no fim da lista; "Descartar" também na janela "Salvar treino". Descartar só apaga o treino do aparelho (nada vai ao banco nem ao histórico).
+- **Séries:** 4 px de espaço entre as linhas, inclusive as marcadas em verde.
+- **Teste:** 166 testes e build ok; conferido pelo dono no iPhone na versão de teste da Vercel.
 
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 

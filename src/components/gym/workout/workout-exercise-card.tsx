@@ -139,40 +139,42 @@ export function WorkoutExerciseCard({
         </span>
       </div>
 
-      {ex.sets.map((s, i) => (
-        <div
-          key={i}
-          className={cn("group grid items-center gap-1.5 rounded-xl px-1 py-1 transition-colors", cols, s.done ? "bg-emerald-500/25" : i % 2 === 1 && "bg-white/[0.04]")}
-        >
-          <button
-            type="button"
-            onClick={() => onRemoveSet(i)}
-            title="Remover série"
-            aria-label={`Remover série ${i + 1}`}
-            className="relative grid h-8 place-items-center rounded-lg text-sm font-bold text-white/85 hover:bg-white/10"
+      <div className="space-y-1">
+        {ex.sets.map((s, i) => (
+          <div
+            key={i}
+            className={cn("group grid items-center gap-1.5 rounded-xl px-1 py-1 transition-colors", cols, s.done ? "bg-emerald-500/25" : i % 2 === 1 && "bg-white/[0.04]")}
           >
-            <span className="group-hover:hidden">
-              {s.pr ? <Trophy className="h-4 w-4 text-amber-300" aria-label="Recorde" /> : i + 1}
-            </span>
-            <X className="hidden h-4 w-4 text-white/60 group-hover:block" />
-          </button>
-          <span className="truncate text-xs tabular-nums text-white/50">{previousLabel(workout, ex, i)}</span>
-          {withWeight && cell(i, "weight")}
-          {cell(i, "reps")}
-          <button
-            type="button"
-            onClick={() => onToggle(i)}
-            aria-label={s.done ? `Desmarcar série ${i + 1}` : `Marcar série ${i + 1}`}
-            aria-pressed={s.done}
-            className={cn(
-              "grid h-9 w-full place-items-center rounded-lg transition-colors",
-              s.done ? "bg-emerald-500 text-white" : "bg-white/10 text-white/60 hover:bg-white/20"
-            )}
-          >
-            <Check className="h-4 w-4" />
-          </button>
-        </div>
-      ))}
+            <button
+              type="button"
+              onClick={() => onRemoveSet(i)}
+              title="Remover série"
+              aria-label={`Remover série ${i + 1}`}
+              className="relative grid h-8 place-items-center rounded-lg text-sm font-bold text-white/85 hover:bg-white/10"
+            >
+              <span className="group-hover:hidden">
+                {s.pr ? <Trophy className="h-4 w-4 text-amber-300" aria-label="Recorde" /> : i + 1}
+              </span>
+              <X className="hidden h-4 w-4 text-white/60 group-hover:block" />
+            </button>
+            <span className="truncate text-xs tabular-nums text-white/50">{previousLabel(workout, ex, i)}</span>
+            {withWeight && cell(i, "weight")}
+            {cell(i, "reps")}
+            <button
+              type="button"
+              onClick={() => onToggle(i)}
+              aria-label={s.done ? `Desmarcar série ${i + 1}` : `Marcar série ${i + 1}`}
+              aria-pressed={s.done}
+              className={cn(
+                "grid h-9 w-full place-items-center rounded-lg transition-colors",
+                s.done ? "bg-emerald-500 text-white" : "bg-white/10 text-white/60 hover:bg-white/20"
+              )}
+            >
+              <Check className="h-4 w-4" />
+            </button>
+          </div>
+        ))}
+      </div>
 
       <button
         type="button"

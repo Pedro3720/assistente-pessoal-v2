@@ -31,3 +31,15 @@ export function isEditableTarget(el: { tagName: string; type?: string; isContent
   if (tag === "INPUT") return !NOT_TEXT.has((el.type ?? "").toLowerCase());
   return false;
 }
+
+/**
+ * Quanto as barras fixas de baixo precisam descer (positivo) ou subir (negativo) para encostar no fim
+ * da área visível. No iOS a janela de layout às vezes sai de sincronia com a área visível (depois do
+ * teclado do sistema ou de a página encolher de repente) e as barras ficam no meio da tela. Com o
+ * teclado do sistema aberto não compensa: as barras somem e as janelas usam --kb.
+ */
+export function fixedShift(v: { innerHeight: number; vvHeight: number; vvOffsetTop: number; keyboardOpen: boolean }): number {
+  if (v.keyboardOpen) return 0;
+  const gap = Math.round(v.innerHeight - v.vvHeight - v.vvOffsetTop);
+  return Math.abs(gap) <= 1 ? 0 : -gap;
+}
