@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, Trash2 } from "lucide-react";
 import { GlassSheet, SheetFooter, GLASS_FIELD } from "@/components/immersive";
 import { formatClock } from "@/lib/gym/rest-timer";
 import { recordCount, summary, undoneCount } from "@/lib/gym/workout-state";
@@ -21,11 +21,14 @@ export function FinishSheet({
   workout,
   saving,
   onSave,
+  onDiscard,
   onClose,
 }: {
   workout: ActiveWorkout;
   saving: boolean;
   onSave: (f: { title: string; notes: string; started_at: string; ended_at: string }) => void;
+  /** descarta o treino: nada é enviado e ele não vai para o histórico */
+  onDiscard: () => void;
   onClose: () => void;
 }) {
   const [title, setTitle] = useState(workout.title);
@@ -49,7 +52,8 @@ export function FinishSheet({
       onClose={onClose}
       footer={
         <SheetFooter
-          secondary={{ label: "Voltar ao treino" }}
+          danger={{ label: "Descartar", icon: Trash2, onClick: onDiscard }}
+          secondary={{ label: "Voltar" }}
           primary={{
             label: saving ? "Salvando..." : "Salvar",
             disabled: saving || sum.sets === 0 || !title.trim() || startInFuture,

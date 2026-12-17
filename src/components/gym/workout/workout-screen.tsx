@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowDown, ArrowUp, ChevronDown, Dumbbell, Plus, Repeat, Timer, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, ChevronDown, Dumbbell, Plus, Repeat, Timer, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { GlassCard, GlassEmpty, GlassSheet, GLASS_FIELD, HeroAction, SheetFooter, useConfirm } from "@/components/immersive";
 import { useIsMobile } from "@/hooks/use-is-mobile";
@@ -134,7 +134,7 @@ export function WorkoutScreen({
       context={context}
       isMobile={isMobile}
       onDiscard={async () => {
-        if (!(await confirm({ title: "Descartar este treino?", message: "As séries marcadas vão ser perdidas.", confirmLabel: "Descartar", tone: "danger" }))) return;
+        if (!(await confirm({ title: "Descartar este treino?", message: "Nada deste treino é salvo e ele não entra no histórico.", confirmLabel: "Descartar", tone: "danger" }))) return;
         setFinishing(true);
         clearActive(userId);
         router.push("/academia");
@@ -301,9 +301,15 @@ function ActiveWorkoutView({
   const menuIndex = w.exercises.findIndex((e) => e.key === menuFor);
   const keypadOpen = isMobile && field !== null && activeEx !== undefined;
   const restRunning = w.rest_end !== null && remaining > 0;
+  // Sobra no fim para o teclado numérico não cobrir a última série. Depois que o teclado abre ela fica:
+  // encolher 300 px de uma vez, com a tela rolada até o fim, desalinha as barras fixas no iPhone.
+  const [roomForKeypad, setRoomForKeypad] = useState(false);
+  useEffect(() => {
+    if (keypadOpen) setRoomForKeypad(true);
+  }, [keypadOpen]);
 
   return (
-    <div className={cn("mx-auto w-full max-w-3xl space-y-4", keypadOpen ? "pb-80" : restRunning ? "pb-24" : "pb-6")}>
+    <div className={cn("mx-auto w-full max-w-3xl space-y-4", keypadOpen || roomForKeypad ? "pb-80" : "pb-24")}>
       {/* topo fixo */}
       <div className="imm-glass-strong sticky top-2 z-30 flex items-center gap-1.5 rounded-full p-1.5 text-white md:top-4">
         <button
@@ -389,9 +395,23 @@ function ActiveWorkoutView({
       >
         <Plus className="h-4 w-4" /> Adicionar exercício
       </button>
+      {/* fim do treino: concluir sem subir a tela; descartar não salva nada nem vai para o histórico */}
       <button
         type="button"
-        onClick={onDiscard}
+        onClick={() => {
+          setField(null);
+          setFinishOpen(true);
+        }}
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-emerald-500 text-sm font-semibold text-white shadow-lg hover:bg-emerald-400"
+      >
+        <Check className="h-4 w-4" /> Concluir treino
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          setField(null);
+          onDiscard();
+        }}
         className="flex h-11 w-full items-center justify-center gap-2 rounded-full text-sm font-medium text-red-300 hover:bg-red-500/10"
       >
         <Trash2 className="h-4 w-4" /> Descartar treino
@@ -402,6 +422,7 @@ function ActiveWorkoutView({
         <div
           // Onda 39: o descanso some com o teclado do sistema; o teclado numérico próprio não conta.
           data-hide-on-keyboard={keypadOpen ? undefined : ""}
+          data-anchor-bottom=""
           className={cn(
             "fixed inset-x-0 z-50 mx-auto w-full max-w-3xl px-3 md:px-6",
             keypadOpen ? "bottom-0 px-0 md:px-0" : "bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] md:bottom-6"
@@ -502,7 +523,18 @@ function ActiveWorkoutView({
           onClose={() => setRestOpen(false)}
         />
       )}
-      {finishOpen && <FinishSheet workout={w} saving={saving} onSave={save} onClose={() => setFinishOpen(false)} />}
+      {finishOpen && (
+        <FinishSheet
+          workout={w}
+          saving={saving}
+          onSave={save}
+          onDiscard={() => {
+            setFinishOpen(false);
+            onDiscard();
+          }}
+          onClose={() => setFinishOpen(false)}
+        />
+      )}
       {asRoutine && <SaveAsRoutineSheet workout={w} onDone={() => onFinished(`/academia/treino/concluido?id=${asRoutine.id}`)} />}
     </div>
   );

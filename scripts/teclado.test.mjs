@@ -45,3 +45,16 @@ test("isEditableTarget: campos de texto contam, botões e caixas não", () => {
   assert.equal(isEditableTarget({ tagName: "BUTTON" }), false);
   assert.equal(isEditableTarget(null), false);
 });
+
+test("barras fixas: sem diferença não mexe; janela curta desce; com teclado não mexe", async () => {
+  const { fixedShift } = await import("../src/lib/keyboard.ts");
+  assert.equal(fixedShift({ innerHeight: 844, vvHeight: 844, vvOffsetTop: 0, keyboardOpen: false }), 0);
+  assert.equal(fixedShift({ innerHeight: 844, vvHeight: 844.6, vvOffsetTop: 0, keyboardOpen: false }), 0); // arredondamento
+  // janela de layout acaba 300 px acima do fim da área visível: barras descem 300
+  assert.equal(fixedShift({ innerHeight: 544, vvHeight: 844, vvOffsetTop: 0, keyboardOpen: false }), 300);
+  // área visível deslocada para baixo dentro da janela: barras descem junto
+  assert.equal(fixedShift({ innerHeight: 844, vvHeight: 844, vvOffsetTop: 120, keyboardOpen: false }), 120);
+  // área visível acaba antes do fim da janela: barras sobem
+  assert.equal(fixedShift({ innerHeight: 844, vvHeight: 744, vvOffsetTop: 0, keyboardOpen: false }), -100);
+  assert.equal(fixedShift({ innerHeight: 844, vvHeight: 508, vvOffsetTop: 0, keyboardOpen: true }), 0);
+});
