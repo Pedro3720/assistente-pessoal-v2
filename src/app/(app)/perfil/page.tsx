@@ -1,15 +1,17 @@
 import { getAuthUser } from "@/lib/auth/user";
 import { getProfile } from "@/lib/data/profile";
+import { getPanelKey } from "@/lib/data/panel";
 import { ProfileForm } from "@/components/profile/profile-form";
 import { AppearancePicker } from "@/components/appearance/appearance-picker";
 import { Reveal } from "@/components/effects/reveal";
 import { NewPasswordForm } from "@/components/auth/new-password-form";
 import { NotificationsSetup } from "@/components/notifications/notifications-setup";
+import { PanelKey } from "@/components/profile/panel-key";
 import { GoogleIdentity } from "@/components/profile/google-identity";
 import { PageHero, GlassCard } from "@/components/immersive";
 
 export default async function PerfilPage() {
-  const [user, profile] = await Promise.all([getAuthUser(), getProfile()]);
+  const [user, profile, panelKey] = await Promise.all([getAuthUser(), getProfile(), getPanelKey()]);
   const name = profile?.display_name || user?.email?.split("@")[0] || "";
 
   return (
@@ -52,6 +54,14 @@ export default async function PerfilPage() {
             Receba lembretes de eventos e tarefas neste dispositivo, mesmo com o app fechado.
           </p>
           <NotificationsSetup />
+        </GlassCard>
+      </Reveal>
+      <Reveal>
+        <GlassCard title="Painel do celular">
+          <p className="mb-4 text-sm text-white/65">
+            Mostre os compromissos de hoje e as tarefas pendentes no celular ao lado do PC, pelo TelaDois. Só leitura.
+          </p>
+          <PanelKey info={panelKey} />
         </GlassCard>
       </Reveal>
     </div>
