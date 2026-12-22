@@ -29,7 +29,7 @@
   GSAP + Three.js · lucide-react · sonner · @dnd-kit · sharp (gerar assets) · IBM Plex Mono (números).
 
 ## 2. Estado atual (2026-12-22)
-- **Painel do celular (branch `painel-celular`) pronto, AINDA NÃO mesclado nem publicado.** Falta rodar a migração `0032` com o OK do dono, antes de mesclar. Testes 176/176 e build ok. Ver 3.51.
+- **Painel do celular (branch `painel-celular`) mesclado na main e enviado em 22/12/2026.** Migração `0032` rodada no banco. Testes 176/176 e build ok. Ver 3.51.
 - **Ajustes da tela de treino (branch `academia-treino-ajustes`) mesclados na main e enviados em 16/12/2026**, depois de o dono testar no iPhone numa versão de teste. Sem migração. Testes 166/166 e build ok. Ver 3.50.
 - **Onda 39 (teclado no celular) mesclada na main em 16/12/2026** (merge 7c5d042), depois de o dono testar no iPhone numa versão de teste (preview da Vercel). Sem migração. Testes 165/165 e build ok. Ver 3.49.
 - **Melhorias da Academia (branch `academia-melhorias`) mescladas na main e enviadas em 16/12/2026** (merge b569561, publicado na Vercel). Migração `0031` rodada no banco. Testes 139/139 e build ok. Ver 3.46.
@@ -1506,7 +1506,7 @@ visível ao usuário.
 - **Séries:** 4 px de espaço entre as linhas, inclusive as marcadas em verde.
 - **Teste:** 166 testes e build ok; conferido pelo dono no iPhone na versão de teste da Vercel.
 
-### 3.51 Painel do celular (branch `painel-celular`, 22/12/2026, ainda não publicado)
+### 3.51 Painel do celular (branch `painel-celular`, mesclada e enviada em 22/12/2026)
 - **Por quê:** o TelaDois (celular ao lado do PC) mostra os compromissos de hoje e as tarefas pendentes, só leitura. Plano `docs/superpowers/plans/2026-12-22-painel-do-celular.md`.
 - **Código:** cartão "Painel do celular" no Perfil gera um código `https://<endereço>/api/painel#<chave>`. Uma chave por conta; o banco guarda só o SHA-256 (`panel_keys`, migração `0032`, com RLS). Trocar ou cancelar vale na hora.
 - **Rota:** `GET /api/painel` com `Authorization: Bearer`, limite de 60 por minuto por IP e `no-store`. 401 = chave errada ou cancelada; 503 ou 429 = tentar depois. Lê com service role, sempre filtrando por `user_id`. Está em `PUBLIC_PREFIXES`.
