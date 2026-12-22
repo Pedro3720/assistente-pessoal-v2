@@ -6,11 +6,12 @@ type CookieToSet = { name: string; value: string; options: CookieOptions };
 const AUTH_PAGES = ["/login", "/cadastro", "/recuperar-senha"];
 // /api/cron: chamado pelo pg_cron (sem cookie de sessão); protege-se com CRON_SECRET,
 // então NÃO pode cair no redirect de /login do middleware.
-const PUBLIC_PREFIXES = [...AUTH_PAGES, "/api/auth", "/api/cron"];
+// /api/painel: chamado pelo TelaDois no PC; protege-se com a chave criada no Perfil.
+const PUBLIC_PREFIXES = [...AUTH_PAGES, "/api/auth", "/api/cron", "/api/painel"];
 
 /**
  * Renova a sessão a cada request e protege as rotas.
- * Sem sessão numa rota não-pública → /login (públicas: páginas de auth + /api/auth + /api/cron).
+ * Sem sessão numa rota não-pública → /login (públicas: páginas de auth + /api/auth + /api/cron + /api/painel).
  * Com sessão numa página de auth (/login, /cadastro, /recuperar-senha) → vai para o painel.
  * /redefinir-senha é protegido (exige sessão — a de recuperação serve).
  */

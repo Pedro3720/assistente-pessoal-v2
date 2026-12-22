@@ -31,7 +31,8 @@ export type LimitName =
   | "financeWrite" // escritas de financas (por usuario)
   | "upload" // envio de imagem (por usuario)
   | "pluggyConnect" // emissao de connect token (por usuario)
-  | "pluggySync"; // sync manual de um item (por usuario)
+  | "pluggySync" // sync manual de um item (por usuario)
+  | "panelRead"; // leitura do painel do celular (por IP)
 
 const CONFIG: Record<LimitName, { tokens: number; window: Duration }> = {
   auth: { tokens: 10, window: "60 s" },
@@ -42,6 +43,7 @@ const CONFIG: Record<LimitName, { tokens: number; window: Duration }> = {
   // conectar banco é ação rara: teto baixo limita abuso da emissão de token
   pluggyConnect: { tokens: 10, window: "300 s" },
   pluggySync: { tokens: 12, window: "300 s" },
+  panelRead: { tokens: 60, window: "60 s" },
 };
 
 const cache = new Map<LimitName, Ratelimit>();
