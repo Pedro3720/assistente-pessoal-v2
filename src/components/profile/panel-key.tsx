@@ -18,19 +18,21 @@ export function PanelKey({ info }: { info: PanelKeyInfo | null }) {
   const [code, setCode] = useState<string | null>(null);
   const [busy, start] = useTransition();
 
-  const create = () =>
+  // A confirmação fica fora do start: dentro da transição, a janela só apareceria depois da resposta dela.
+  const create = async () => {
+    if ((info || code) && !(await confirm({ title: "Trocar o código?", message: "O código atual para de funcionar na hora.", confirmLabel: "Trocar" }))) return;
     start(async () => {
-      if (info && !(await confirm({ title: "Trocar o código?", message: "O código atual para de funcionar na hora.", confirmLabel: "Trocar" }))) return;
       try {
         setCode(`${window.location.origin}/api/painel#${await createPanelKey()}`);
       } catch {
         toast.error("Não deu para criar o código. Tente de novo.");
       }
     });
+  };
 
-  const revoke = () =>
+  const revoke = async () => {
+    if (!(await confirm({ title: "Cancelar o código?", message: "O celular deixa de mostrar seus compromissos e tarefas.", confirmLabel: "Cancelar código", tone: "danger" }))) return;
     start(async () => {
-      if (!(await confirm({ title: "Cancelar o código?", message: "O celular deixa de mostrar seus compromissos e tarefas.", confirmLabel: "Cancelar código", tone: "danger" }))) return;
       try {
         await revokePanelKey();
         setCode(null);
@@ -39,6 +41,7 @@ export function PanelKey({ info }: { info: PanelKeyInfo | null }) {
         toast.error("Não deu para cancelar. Tente de novo.");
       }
     });
+  };
 
   const copy = async () => {
     try {

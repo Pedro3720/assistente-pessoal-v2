@@ -14,4 +14,9 @@ drop policy if exists "own_rows" on public.panel_keys;
 create policy "own_rows" on public.panel_keys for all to authenticated
   using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
+-- Tabela nova pode nascer sem acesso pela API; estas são as permissões de que o Perfil e a rota precisam.
+revoke all on public.panel_keys from anon;
+grant select, insert, update, delete on public.panel_keys to authenticated;
+grant select, update on public.panel_keys to service_role;
+
 notify pgrst, 'reload schema';

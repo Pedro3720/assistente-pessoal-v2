@@ -1,7 +1,7 @@
 # ROTEIRO DE CONTINUIDADE — Zênite Assistente Pessoal (v2)
 
 > **Para o próximo chat:** leia este arquivo inteiro antes de agir. Ele diz onde o projeto está, o que já
-> foi feito, o que falta, e como continuar. **Atualizado: 16/12/2026.**
+> foi feito, o que falta, e como continuar. **Atualizado: 22/12/2026.**
 
 ---
 
@@ -28,7 +28,8 @@
 - Stack: Next 16.2.9 (App Router) · React 19 · TS strict · Tailwind v4 · @supabase/ssr + supabase-js · Zod ·
   GSAP + Three.js · lucide-react · sonner · @dnd-kit · sharp (gerar assets) · IBM Plex Mono (números).
 
-## 2. Estado atual (2026-12-16)
+## 2. Estado atual (2026-12-22)
+- **Painel do celular (branch `painel-celular`) pronto, AINDA NÃO mesclado nem publicado.** Falta rodar a migração `0032` com o OK do dono, antes de mesclar. Testes 176/176 e build ok. Ver 3.51.
 - **Ajustes da tela de treino (branch `academia-treino-ajustes`) mesclados na main e enviados em 16/12/2026**, depois de o dono testar no iPhone numa versão de teste. Sem migração. Testes 166/166 e build ok. Ver 3.50.
 - **Onda 39 (teclado no celular) mesclada na main em 16/12/2026** (merge 7c5d042), depois de o dono testar no iPhone numa versão de teste (preview da Vercel). Sem migração. Testes 165/165 e build ok. Ver 3.49.
 - **Melhorias da Academia (branch `academia-melhorias`) mescladas na main e enviadas em 16/12/2026** (merge b569561, publicado na Vercel). Migração `0031` rodada no banco. Testes 139/139 e build ok. Ver 3.46.
@@ -1504,6 +1505,13 @@ visível ao usuário.
 - **Concluir e descartar:** botão verde "Concluir treino" e "Descartar treino" no fim da lista; "Descartar" também na janela "Salvar treino". Descartar só apaga o treino do aparelho (nada vai ao banco nem ao histórico).
 - **Séries:** 4 px de espaço entre as linhas, inclusive as marcadas em verde.
 - **Teste:** 166 testes e build ok; conferido pelo dono no iPhone na versão de teste da Vercel.
+
+### 3.51 Painel do celular (branch `painel-celular`, 22/12/2026, ainda não publicado)
+- **Por quê:** o TelaDois (celular ao lado do PC) mostra os compromissos de hoje e as tarefas pendentes, só leitura. Plano `docs/superpowers/plans/2026-12-22-painel-do-celular.md`.
+- **Código:** cartão "Painel do celular" no Perfil gera um código `https://<endereço>/api/painel#<chave>`. Uma chave por conta; o banco guarda só o SHA-256 (`panel_keys`, migração `0032`, com RLS). Trocar ou cancelar vale na hora.
+- **Rota:** `GET /api/painel` com `Authorization: Bearer`, limite de 60 por minuto por IP e `no-store`. 401 = chave errada ou cancelada; 503 ou 429 = tentar depois. Lê com service role, sempre filtrando por `user_id`. Está em `PUBLIC_PREFIXES`.
+- **Regra do dia:** `src/lib/panel/day.ts`. A repetição de eventos saiu de `push/reminders.ts` para `src/lib/calendar/occurs.ts`, sem mudar os lembretes. Limite conhecido: evento que passa da meia-noite só conta no dia em que começa, como no calendário.
+- **Cuidado aprendido na revisão:** `await confirm()` nunca vai dentro do `start` do `useTransition`: a janela não abre e os botões travam.
 
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 
