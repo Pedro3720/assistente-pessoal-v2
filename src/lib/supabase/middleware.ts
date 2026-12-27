@@ -7,6 +7,7 @@ import { DB_TIMEOUT_MS, timeoutFetch } from "@/lib/timeout-fetch";
 
 type CookieToSet = { name: string; value: string; options: CookieOptions };
 
+const SESSION_DEADLINE_MS = 8_000;
 const AUTH_PAGES = ["/login", "/cadastro", "/recuperar-senha"];
 // Chamadas de máquina, sem cookie de sessão; cada uma confere o próprio segredo e NÃO pode cair no /login:
 // /api/cron (pg_cron, CRON_SECRET), /api/painel (TelaDois, chave criada no Perfil), /api/webhooks (Pluggy, segredo próprio).
@@ -59,10 +60,14 @@ export async function updateSession(request: NextRequest) {
   );
 
   // IMPORTANTE: não coloque lógica entre createServerClient e getUser().
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
+  // O auth-js repete a renovação por uns 25 s quando o login está fora do ar; a pessoa não espera tanto.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const session = await Promise.race([
+    supabase.auth.getUser(),
+    new Promise<null>((ok) => { timer = setTimeout(() => ok(null), SESSION_DEADLINE_MS); }),
+  ]);
+  clearTimeout(timer);
+  const user = session?.data.user ?? null;
 
   const path = request.nextUrl.pathname;
   // Leva junto os cookies que o getUser() renovou ou limpou, senão o navegador fica com a sessão velha.
@@ -79,7 +84,7 @@ export async function updateSession(request: NextRequest) {
   };
 
   if (!user && !under(path, PUBLIC_PREFIXES)) {
-    const down = isAuthDown(error);
+    const down = session === null || isAuthDown(session.error);
     const headers = { "Cache-Control": "no-store", ...(down ? { "Retry-After": "10" } : {}) };
     // Uma gravação não segue redirecionamento: a tela recebe o motivo em texto puro e fica onde está, com o que foi escrito.
     if (request.method === "POST" && request.headers.has("next-action")) {

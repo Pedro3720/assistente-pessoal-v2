@@ -45,7 +45,7 @@
 ## Tarefas
 
 1. **Segurança.** Migração 33 (`rate_limits` + `rate_hit`, políticas com posse das referências e `(select auth.uid())`, índices, índice repetido, funções, `transactions.client_key`, `reorder_tasks`); `lib/ratelimit.ts` no banco; login por conta e rede; CSP com nonce no middleware; imagem conferida por conteúdo; push só nos servidores conhecidos; webhook público; comparação de segredo em tempo constante; limites de tamanho; senha nova de 8.
-2. **UX.** Mensagens que chegam (`UserError` + `errorText`); sessão vencida e login fora do ar separados; rascunhos (tarefa, evento, lançamento, conta, sugestão, ficha, cadastro); chave contra lançamento repetido; Sair limpa rascunhos e avisos do aparelho; atualizar ao voltar; telas de erro.
+2. **UX.** Mensagens que chegam (`UserError` + `errorText`); sessão vencida e login fora do ar separados; rascunhos (tarefa, evento, lançamento, conta, sugestão, ficha; o cadastro só devolve os campos quando dá erro); chave contra lançamento repetido; Sair limpa rascunhos e avisos do aparelho; atualizar ao voltar; telas de erro.
 3. **Performance.** `loading.tsx`, timeouts, páginas de 1000, lembretes em paralelo, busca adiada, importar extrato sob demanda, sair `gsap`, `three`, Upstash e Lottie.
-4. **Design sem mudança visual.** Área de toque de 44 px, ícone nas telas vazias no lugar do player quebrado. O resto vira proposta para o Pedro.
+4. **Design sem mudança visual.** Área de toque de 44 px, player quebrado das telas vazias removido (fica o texto, como já aparecia). O resto vira proposta para o Pedro.
 5. **Conferência.** Testes, tipos, build, ataques e interrupções no app local, `revisor-final`, correções, HANDOFF, relatório item a item. Publicar só com OK.

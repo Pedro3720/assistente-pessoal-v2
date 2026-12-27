@@ -1,7 +1,7 @@
 # ROTEIRO DE CONTINUIDADE — Zênite Assistente Pessoal (v2)
 
 > **Para o próximo chat:** leia este arquivo inteiro antes de agir. Ele diz onde o projeto está, o que já
-> foi feito, o que falta, e como continuar. **Atualizado: 22/12/2026.**
+> foi feito, o que falta, e como continuar. **Atualizado: 27/12/2026.**
 
 ---
 
@@ -26,9 +26,10 @@
   `supabase db push --remote` **com o OK do dono** (antes, conferir com `supabase migration list --remote`). Colar no
   **SQL Editor** continua valendo como alternativa. **Vercel CLI** também logada (`.vercel/` na pasta principal).
 - Stack: Next 16.2.9 (App Router) · React 19 · TS strict · Tailwind v4 · @supabase/ssr + supabase-js · Zod ·
-  GSAP + Three.js · lucide-react · sonner · @dnd-kit · sharp (gerar assets) · IBM Plex Mono (números).
+  lucide-react · sonner · @dnd-kit · sharp (gerar assets) · IBM Plex Mono (números).
 
-## 2. Estado atual (2026-12-22)
+## 2. Estado atual (2026-12-27)
+- **Revisão pela lista do cofre (branch `revisao-app`) pronta e testada no PC, aguardando OK.** Migração `0033` ainda não rodada; vai antes do código. Ver 3.52.
 - **Painel do celular (branch `painel-celular`) mesclado na main e enviado em 22/12/2026.** Migração `0032` rodada no banco. Testes 176/176 e build ok. Ver 3.51.
 - **Ajustes da tela de treino (branch `academia-treino-ajustes`) mesclados na main e enviados em 16/12/2026**, depois de o dono testar no iPhone numa versão de teste. Sem migração. Testes 166/166 e build ok. Ver 3.50.
 - **Onda 39 (teclado no celular) mesclada na main em 16/12/2026** (merge 7c5d042), depois de o dono testar no iPhone numa versão de teste (preview da Vercel). Sem migração. Testes 165/165 e build ok. Ver 3.49.
@@ -1512,6 +1513,21 @@ visível ao usuário.
 - **Rota:** `GET /api/painel` com `Authorization: Bearer`, limite de 60 por minuto por IP e `no-store`. 401 = chave errada ou cancelada; 503 ou 429 = tentar depois. Lê com service role, sempre filtrando por `user_id`. Está em `PUBLIC_PREFIXES`.
 - **Regra do dia:** `src/lib/panel/day.ts`. A repetição de eventos saiu de `push/reminders.ts` para `src/lib/calendar/occurs.ts`, sem mudar os lembretes. Limite conhecido: evento que passa da meia-noite só conta no dia em que começa, como no calendário.
 - **Cuidado aprendido na revisão:** `await confirm()` nunca vai dentro do `start` do `useTransition`: a janela não abre e os botões travam.
+
+### 3.52 Revisão pela lista do cofre (branch `revisao-app`, 27/12/2026, AGUARDANDO OK para publicar)
+- **Por quê:** aplicar no Zênite a nota `Dev/revisao-de-app.md` do cofre. Plano com a auditoria: `docs/superpowers/plans/2026-12-27-revisao-checklist.md`.
+- **Migração `0033` (rodar ANTES do código):** contador de tentativas (`rate_limits` + `rate_hit`), políticas que conferem o dono de conta, cartão e categoria citados, índices que faltavam, `client_key` (lançamentos, contas, tarefas, eventos) e `reorder_tasks`. O código novo depende dela para salvar lançamento, conta, evento e tarefa.
+- **Limite de tentativas** agora no próprio banco, sem Upstash: senha 8 por conta e rede e 40 por rede a cada 15 minutos. Falha do contador libera (fail-open).
+- **CSP por resposta** (`src/lib/csp.ts`, posta pelo `src/lib/supabase/middleware.ts`): script só com o código da resposta. Script inline novo precisa do `x-nonce`. Toda página é dinâmica por causa disso.
+- **Mensagens de erro:** texto para a pessoa vai em `UserError` (`src/lib/errors.ts`) e a tela lê com `errorText`. Um `throw new Error("...")` comum chega em inglês na produção. Validação com `parseInput`.
+- **Rascunhos:** `useDraft` (`src/hooks/use-draft.ts`) em tarefa, evento, lançamento, conta, sugestão e ficha. Sete dias, por conta, somem ao salvar, cancelar ou sair. O Cofre fica de fora.
+- **Registro reenviado não duplica:** `useDraft` dá a `retryKey()` e o banco tem `client_key` em lançamentos (inclusive pagar fatura), contas, tarefas e eventos. Depois de uma tentativa o rascunho guarda tudo, até a data automática.
+- **Sair** só limpa o aparelho depois que o servidor confirma. Sem internet, avisa e mantém a conta aberta.
+- **`revisor-final`:** todos os achados conferidos e os confirmados corrigidos (pagar fatura em dobro, Sair sem internet, espera de 25 s com o login fora do ar, virada de data, índice do Pluggy, CSP em caminhos de imagem, tarefa/evento/conta sem chave). O que resta depende do painel do Supabase, ver abaixo.
+- **Depende do dono:** no painel do Supabase (Authentication), senha mínima 8, proteção contra senha vazada e limites de login. A API de login do Supabase é pública e não passa pelo contador do app. Falta testar no iPhone e num Android de verdade.
+- **Fora de propósito:** rascunho no cadastro; propostas visuais (arte nas telas vazias, e-mail como botão no login, menu que encolhe ao rolar, microinterações).
+- **Consultas que somam tudo** usam `fetchAll`: a API corta em 1000 linhas sem avisar.
+- **Testar build local** com `npm run build`: `npx next build` pula a cópia do leitor de PDF.
 
 ## 4. PENDÊNCIAS que dependem de você (fora do código)
 

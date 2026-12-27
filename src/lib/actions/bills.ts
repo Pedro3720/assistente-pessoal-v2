@@ -9,6 +9,7 @@ import { isPaymentCandidate, monthStart, type TxForMatch } from "@/lib/finance/b
 import { shiftMonth } from "@/lib/dates";
 import type { Bill, Transaction } from "@/types/finance";
 import { parseInput } from "@/lib/validation/parse";
+import { alreadySaved, parseClientKey } from "@/lib/client-key";
 import { UserError } from "@/lib/errors";
 
 function revalidate() {
@@ -23,12 +24,13 @@ function normalizeBill<T extends { card_id: number | null; bank_id: number | nul
   return base.card_id ? { ...base, bank_id: null } : base;
 }
 
-export async function createBill(raw: unknown) {
+export async function createBill(raw: unknown, clientKey?: string) {
+  const client_key = parseClientKey(clientKey);
   const input = normalizeBill(parseInput(billInput, raw));
   const { supabase, userId } = await requireUser();
   await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");
-  const { error } = await supabase.from("bills").insert({ ...input, user_id: userId });
-  if (error) throw new Error(error.message);
+  const { error } = await supabase.from("bills").insert({ ...input, client_key, user_id: userId });
+  if (error && !alreadySaved(error)) throw new Error(error.message);
   revalidate();
 }
 

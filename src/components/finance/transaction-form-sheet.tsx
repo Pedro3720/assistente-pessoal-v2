@@ -15,16 +15,12 @@ import { MoneyInput } from "./money-input";
 import { CategorySelect } from "./category-select";
 import type { BankWithBalance, CardWithInvoice, Category } from "@/types/finance";
 import { useDraft } from "@/hooks/use-draft";
-import { uuid } from "@/lib/uuid";
 import { useDesktopAutofocus } from "@/hooks/use-desktop-autofocus";
 import { errorText } from "@/lib/errors";
 
 type Tipo = "expense" | "income" | "transfer" | "card";
 
 const DRAFT = "lancamento:novo";
-
-/** Uma tentativa de salvar: o mesmo conteúdo reenviado usa a mesma chave, e o banco não grava duas vezes. */
-type Attempt = { key: string; content: string };
 
 const LABEL = "text-sm font-medium text-white/85";
 
@@ -75,11 +71,10 @@ function Form({ banks, cards, categories, defaultDate }: { banks: BankWithBalanc
   const [estorno, setEstorno] = useState(false);
   const [saving, setSaving] = useState(false);
   const busy = useRef(false);
-  const [attempt, setAttempt] = useState<Attempt | null>(null);
   const draft = useDraft(
     DRAFT,
     "",
-    { tipo, description, amount, date, categoryId, bankId, toBankId, cardId, parcelas, estorno, attempt },
+    { tipo, description, amount, date, categoryId, bankId, toBankId, cardId, parcelas, estorno },
     (d) => {
       if (d.tipo) setTipo(d.tipo);
       if (d.description !== undefined) setDescription(d.description);
@@ -91,18 +86,8 @@ function Form({ banks, cards, categories, defaultDate }: { banks: BankWithBalanc
       if (d.cardId !== undefined) setCardId(d.cardId);
       if (d.parcelas !== undefined) setParcelas(d.parcelas);
       if (d.estorno !== undefined) setEstorno(d.estorno);
-      if (d.attempt !== undefined) setAttempt(d.attempt);
     }
   );
-
-  /** A resposta pode se perder no caminho (sinal ruim) com o lançamento já gravado: tentar de novo não pode duplicar. */
-  function attemptKey(): string {
-    const content = JSON.stringify([tipo, description.trim(), value, date, categoryId, bankId, toBankId, cardId, parcelas, estorno]);
-    if (attempt?.content === content) return attempt.key;
-    const next = { key: uuid(), content };
-    setAttempt(next);
-    return next.key;
-  }
 
   const kind = tipo === "income" ? "income" : "expense";
   const card = cards.find((c) => String(c.id) === cardId);
@@ -118,7 +103,7 @@ function Form({ banks, cards, categories, defaultDate }: { banks: BankWithBalanc
     busy.current = true;
     setSaving(true);
     try {
-      const key = attemptKey();
+      const key = draft.retryKey();
       if (tipo === "transfer") {
         if (!bankId || !toBankId) throw new Error("Escolha a conta de origem e a de destino.");
         await createTransfer({ description: description.trim(), amount: value, from_bank_id: Number(bankId), to_bank_id: Number(toBankId), occurred_on: date }, key);

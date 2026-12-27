@@ -38,6 +38,11 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       {
+        // Caminhos com cara de imagem não passam pelo middleware: se algum devolver HTML (404), nada nele roda.
+        source: "/:path*.(svg|png|jpg|jpeg|gif|webp)",
+        headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" }],
+      },
+      {
         source: "/offline.html",
         headers: [{ key: "Content-Security-Policy", value: offlineCsp }],
       },

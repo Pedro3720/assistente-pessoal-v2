@@ -18,6 +18,7 @@ import {
 import { DEFAULT_CATEGORIES } from "@/lib/finance/defaults";
 import { autoLinkBills } from "@/lib/finance/bill-link";
 import { parseInput } from "@/lib/validation/parse";
+import { alreadySaved, parseClientKey } from "@/lib/client-key";
 import { UserError } from "@/lib/errors";
 
 function revalidate() {
@@ -148,15 +149,8 @@ export async function deleteCard(id: number) {
 }
 
 // ─── Transações ───────────────────────────────────────────
-/** Chave da tentativa vinda do formulário (ver a migração 33): reenviar o mesmo lançamento não grava duas vezes. */
-const clientKeyParam = uuidParam.optional();
-
-/** O banco recusou porque esta tentativa já tinha sido gravada: para a pessoa, está salvo. */
-const alreadySaved = (error: { code?: string; message: string }) =>
-  error.code === "23505" && error.message.includes("transactions_client_key_uidx");
-
 export async function createTransaction(raw: unknown, clientKey?: string): Promise<{ id: number }> {
-  const client_key = parseInput(clientKeyParam, clientKey) ?? null;
+  const client_key = parseClientKey(clientKey);
   const input = normalizeTx(parseInput(transactionInput, raw));
   const { supabase, userId } = await requireUser();
   await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");
@@ -228,7 +222,7 @@ export async function deleteTransaction(id: number) {
 }
 
 export async function createInstallmentPurchase(raw: unknown, clientKey?: string) {
-  const client_key = parseInput(clientKeyParam, clientKey) ?? null;
+  const client_key = parseClientKey(clientKey);
   const parsed = parseInput(installmentInput, raw);
   const { installments, ...core } = parsed;
   const base = normalizeTx(core);
@@ -335,7 +329,7 @@ export async function deleteTransactionGroup(group: string) {
 }
 
 export async function createTransfer(raw: unknown, clientKey?: string) {
-  const client_key = parseInput(clientKeyParam, clientKey) ?? null;
+  const client_key = parseClientKey(clientKey);
   const input = parseInput(transferInput, raw);
   const { supabase, userId } = await requireUser();
   await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");

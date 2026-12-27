@@ -82,7 +82,7 @@ export function EventModal({
     };
     try {
       if (editing) await updateEvent(editing.id, payload);
-      else await createEvent(payload);
+      else await createEvent(payload, draft.retryKey());
       draft.done();
       onClose();
     } catch (e) {

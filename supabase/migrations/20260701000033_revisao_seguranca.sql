@@ -50,10 +50,16 @@ alter table public.push_subscriptions add constraint push_endpoint_known check (
 -- Só o servidor marca lembrete como enviado. Pela API, uma pessoa podia marcar o de outra e calar o aviso dela.
 revoke insert, update, delete on public.notified_reminders from anon, authenticated;
 
--- ---------- Lançamento repetido ----------
+-- ---------- Registro repetido ----------
 -- Chave criada na tela: se a resposta se perdeu e a pessoa tocou em Salvar de novo, o segundo pedido é o mesmo.
-alter table public.transactions add column client_key uuid;
-create unique index transactions_client_key_uidx on public.transactions (user_id, client_key) where client_key is not null;
+do $$
+declare t text;
+begin
+  foreach t in array array['transactions', 'bills', 'tasks', 'events'] loop
+    execute format('alter table public.%I add column client_key uuid', t);
+    execute format('create unique index %I on public.%I (user_id, client_key) where client_key is not null', t || '_client_key_uidx', t);
+  end loop;
+end $$;
 
 -- ---------- Reordenar tarefas numa gravação só ----------
 create function public.reorder_tasks(p_ids bigint[])
@@ -131,7 +137,18 @@ create index if not exists gym_workouts_routine_idx on public.gym_workouts (rout
 create index if not exists gym_workout_exercises_exercise_idx on public.gym_workout_exercises (exercise_id);
 create index if not exists gym_workout_sets_user_idx on public.gym_workout_sets (user_id);
 
--- Índice repetido (a restrição unique da tabela já cria um igual).
-drop index if exists public.pluggy_items_user_item_uidx;
+-- Índice repetido. Só sai se a restrição unique (user_id, item_id) existir mesmo: a tabela real nasceu diferente da
+-- migração 15 (ver a 16), e o upsert de conectar banco precisa de um dos dois.
+do $$
+begin
+  if exists (
+    select 1 from pg_constraint c
+    where c.conrelid = 'public.pluggy_items'::regclass and c.contype = 'u'
+      and (select array_agg(a.attname::text order by a.attname) from unnest(c.conkey) k join pg_attribute a on a.attrelid = c.conrelid and a.attnum = k)
+          = array['item_id', 'user_id']
+  ) then
+    drop index if exists public.pluggy_items_user_item_uidx;
+  end if;
+end $$;
 
 notify pgrst, 'reload schema';

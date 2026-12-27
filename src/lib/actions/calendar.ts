@@ -11,6 +11,7 @@ import {
   type GoogleEventItem,
 } from "@/lib/google/calendar";
 import type { CalendarEvent } from "@/types/calendar";
+import { alreadySaved, parseClientKey } from "@/lib/client-key";
 import { parseInput } from "@/lib/validation/parse";
 
 function revalidate() {
@@ -18,14 +19,17 @@ function revalidate() {
   revalidatePath("/");
 }
 
-export async function createEvent(raw: unknown) {
+export async function createEvent(raw: unknown, clientKey?: string) {
+  const client_key = parseClientKey(clientKey);
   const input = parseInput(eventInput, raw);
   const { supabase, userId } = await requireUser();
   const { data, error } = await supabase
     .from("events")
-    .insert({ ...input, user_id: userId })
+    .insert({ ...input, client_key, user_id: userId })
     .select()
     .single();
+  // já gravado na primeira tentativa, que também cuidou do Google
+  if (alreadySaved(error)) return revalidate();
   if (error) throw new Error(error.message);
 
   // Push automático para o Google (best-effort — nunca quebra a criação).

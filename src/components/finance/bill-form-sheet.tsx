@@ -117,7 +117,7 @@ function Form({ bill, draft, defaultDate, categories, banks, cards }: { bill?: B
         repeat, due_date: dueDate, active,
       };
       if (bill) await updateBill(bill.id, input);
-      else await createBill(input);
+      else await createBill(input, saved.retryKey());
       saved.done();
       toast.success("Conta salva.");
       close();

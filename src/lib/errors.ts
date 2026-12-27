@@ -17,7 +17,7 @@ export class UserError extends Error {
 /** Respostas do middleware a uma gravação que não pode seguir; o Next entrega o texto ao `catch` da tela. */
 export const SESSION_ENDED = "Sua sessão acabou. Recarregue a página e entre de novo: o que você escreveu fica guardado.";
 export const AUTH_DOWN = "O servidor não respondeu agora. Nada foi perdido: tente de novo em instantes.";
-export const OFFLINE = "Sem conexão agora. O que você escreveu continua aqui: tente de novo quando a internet voltar.";
+export const OFFLINE = "Sem conexão agora. Nada foi perdido: tente de novo quando a internet voltar.";
 
 /** A gravação não chegou ao servidor (sem internet ou servidor fora do ar): dá para tentar de novo igual. */
 export function isConnectionError(e: unknown): boolean {

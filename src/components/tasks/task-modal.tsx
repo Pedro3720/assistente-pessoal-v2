@@ -77,7 +77,7 @@ export function TaskModal({
     };
     try {
       if (editing) await updateTask(editing.id, payload);
-      else await createTask(payload);
+      else await createTask(payload, draft.retryKey());
       draft.done();
       onClose();
     } catch (e) {

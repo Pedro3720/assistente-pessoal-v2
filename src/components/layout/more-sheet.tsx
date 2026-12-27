@@ -5,7 +5,6 @@ import { useTransitionRouter } from "next-view-transitions";
 import { leaveAccount } from "@/lib/leave";
 import { ListChecks, Shield, Lightbulb, Cog, User, LogOut, X, ImageIcon, Dumbbell } from "lucide-react";
 import { Drawer } from "vaul";
-import { logout } from "@/lib/actions/auth";
 import { useAppearance } from "@/components/appearance/appearance-provider";
 import { useDrawerClose } from "@/hooks/use-drawer-close";
 
@@ -97,7 +96,7 @@ export function MoreSheet({ isAdmin, onClose }: { isAdmin: boolean; onClose: () 
             Fundo
           </button>
 
-          <form action={logout} onSubmit={leaveAccount}>
+          <form onSubmit={leaveAccount}>
             <button
               type="submit"
               className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium text-red-300 hover:bg-white/10"

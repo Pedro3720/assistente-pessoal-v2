@@ -8,7 +8,10 @@ const DAY_MS = 86_400_000;
 export const DRAFT_DAYS = 7;
 
 /** `base`: como estava o que veio do servidor. Se mudou de lá para cá, o rascunho é velho e não volta por cima. */
-type Draft<T> = { at: number; base: string; values: Partial<T> };
+type Draft<T> = { at: number; base: string; values: Partial<T>; attempt?: Attempt | null };
+
+/** Uma tentativa de salvar: o mesmo conteúdo reenviado usa a mesma chave, e o banco não grava duas vezes. */
+export type Attempt = { key: string; content: string };
 
 const expired = (at: number, now: number) => now - at > DRAFT_DAYS * DAY_MS;
 
@@ -19,12 +22,15 @@ export function changedFields<T extends object>(initial: T, values: T): Partial<
   return out;
 }
 
-export function parseDraft<T>(raw: string | null, base: string, now: number): Partial<T> | null {
+export type SavedDraft<T> = { values: Partial<T>; attempt: Attempt | null };
+
+export function parseDraft<T>(raw: string | null, base: string, now: number): SavedDraft<T> | null {
   if (!raw) return null;
   try {
     const d = JSON.parse(raw) as Partial<Draft<T>>;
     if (typeof d.at !== "number" || typeof d.values !== "object" || d.values === null || expired(d.at, now) || d.base !== base) return null;
-    return Object.keys(d.values).length > 0 ? d.values : null;
+    const attempt = typeof d.attempt?.key === "string" && typeof d.attempt.content === "string" ? d.attempt : null;
+    return Object.keys(d.values).length > 0 ? { values: d.values, attempt } : null;
   } catch {
     return null;
   }
@@ -35,19 +41,19 @@ export function draftKey(name: string): string {
   return `${PREFIX}${document.querySelector("[data-conta]")?.getAttribute("data-conta") ?? ""}:${name}`;
 }
 
-export function loadDraft<T>(key: string, base: string): Partial<T> | null {
+export function loadDraft<T>(key: string, base: string): SavedDraft<T> | null {
   try {
-    const values = parseDraft<T>(localStorage.getItem(key), base, Date.now());
-    if (values === null) localStorage.removeItem(key);
-    return values;
+    const saved = parseDraft<T>(localStorage.getItem(key), base, Date.now());
+    if (saved === null) localStorage.removeItem(key);
+    return saved;
   } catch {
     return null; // navegação privada ou armazenamento bloqueado: segue sem rascunho
   }
 }
 
-export function saveDraft<T>(key: string, base: string, values: Partial<T>): void {
+export function saveDraft<T>(key: string, base: string, values: Partial<T>, attempt: Attempt | null = null): void {
   try {
-    localStorage.setItem(key, JSON.stringify({ at: Date.now(), base, values } satisfies Draft<T>));
+    localStorage.setItem(key, JSON.stringify({ at: Date.now(), base, values, attempt } satisfies Draft<T>));
   } catch {
     /* sem espaço ou bloqueado */
   }

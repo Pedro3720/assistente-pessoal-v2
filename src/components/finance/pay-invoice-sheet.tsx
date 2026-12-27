@@ -11,6 +11,7 @@ import { todayISO } from "@/lib/dates";
 import { parseBRL } from "@/lib/money";
 import { MoneyInput, toMoneyInput } from "./money-input";
 import type { BankWithBalance, CardWithInvoice } from "@/types/finance";
+import { useDraft } from "@/hooks/use-draft";
 import { errorText } from "@/lib/errors";
 
 const LABEL = "text-sm font-medium text-white/85";
@@ -28,7 +29,7 @@ export function PayInvoiceSheet({
   onClose: () => void;
 }) {
   return (
-    <GlassSheet title={`Pagar fatura ${card.name}`} onClose={onClose} footer={<SheetFooter secondary={{ label: "Cancelar" }} primary={{ label: "Pagar", icon: Check, type: "submit", form: "pay-invoice" }} />}>
+    <GlassSheet title={`Pagar fatura ${card.name}`} onClose={onClose} footer={<SheetFooter secondary={{ label: "Cancelar", draft: `fatura:${card.id}` }} primary={{ label: "Pagar", icon: Check, type: "submit", form: "pay-invoice" }} />}>
       <Form card={card} banks={banks} defaultAmount={defaultAmount} />
     </GlassSheet>
   );
@@ -41,6 +42,11 @@ function Form({ card, banks, defaultAmount }: { card: CardWithInvoice; banks: Ba
   const [date, setDate] = useState(todayISO());
   const [saving, setSaving] = useState(false);
   const busy = useRef(false);
+  const draft = useDraft(`fatura:${card.id}`, "", { amount, bankId, date }, (d) => {
+    if (d.amount !== undefined) setAmount(d.amount);
+    if (d.bankId !== undefined) setBankId(d.bankId);
+    if (d.date) setDate(d.date);
+  });
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -54,7 +60,8 @@ function Form({ card, banks, defaultAmount }: { card: CardWithInvoice; banks: Ba
       await createTransaction({
         description: `Pagamento fatura ${card.name}`, amount: value, type: "expense", category_id: null,
         bank_id: Number(bankId), card_id: card.id, is_card_payment: true, occurred_on: date,
-      });
+      }, draft.retryKey());
+      draft.done();
       toast.success("Fatura paga.");
       close();
     } catch (err) {

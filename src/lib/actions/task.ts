@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/auth/session";
 import { idParam } from "@/lib/validation/common";
 import { taskInput, statusSchema, reorderInput, taskCategoryInput } from "@/lib/validation/task";
 import type { PostgrestError } from "@supabase/supabase-js";
+import { alreadySaved, parseClientKey } from "@/lib/client-key";
 import { parseInput } from "@/lib/validation/parse";
 
 /** Colunas opcionais que podem não existir se a migração ainda não foi rodada. */
@@ -42,7 +43,8 @@ function revalidate() {
   revalidatePath("/");
 }
 
-export async function createTask(raw: unknown) {
+export async function createTask(raw: unknown, clientKey?: string) {
+  const client_key = parseClientKey(clientKey);
   const input = parseInput(taskInput, raw);
   const { supabase, userId } = await requireUser();
   const { data: top } = await supabase
@@ -52,9 +54,9 @@ export async function createTask(raw: unknown) {
     .limit(1)
     .maybeSingle();
   const position = (top?.position ?? 0) - 1;
-  const row = { ...input, position, user_id: userId };
+  const row = { ...input, position, client_key, user_id: userId };
   await writeTolerant(
-    (payload) => supabase.from("tasks").insert(payload).then((r) => ({ error: r.error })),
+    (payload) => supabase.from("tasks").insert(payload).then((r) => ({ error: alreadySaved(r.error) ? null : r.error })),
     row
   );
   revalidate();

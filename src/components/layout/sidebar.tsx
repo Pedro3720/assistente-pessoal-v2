@@ -20,7 +20,6 @@ import {
   Dumbbell,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { logout } from "@/lib/actions/auth";
 import { useAppearance } from "@/components/appearance/appearance-provider";
 import { WorkoutBanner } from "@/components/gym/workout/workout-banner";
 
@@ -181,7 +180,7 @@ export function Sidebar({
             <span className="block truncate text-xs text-sidebar-foreground/40">{userEmail}</span>
           </span>
         </Link>
-        <form action={logout} onSubmit={leaveAccount}>
+        <form onSubmit={leaveAccount}>
           <button
             type="submit"
             title="Sair"

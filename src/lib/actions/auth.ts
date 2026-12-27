@@ -8,6 +8,7 @@ import { signupInput } from "@/lib/validation/profile";
 import { uploadAvatarFile } from "@/lib/storage/avatar";
 import { headers } from "next/headers";
 import { resetRequestInput, passwordInput } from "@/lib/validation/auth";
+import { UserError } from "@/lib/errors";
 import { clearRate, clientNetwork, rateLimitOk } from "@/lib/ratelimit";
 
 const TOO_MANY = "Muitas tentativas. Aguarde alguns minutos e tente de novo.";
@@ -115,11 +116,11 @@ export async function signupWithProfile(_prev: AuthState, formData: FormData): P
   );
 }
 
-export async function logout() {
+/** Encerra a sessão. A tela limpa o aparelho e vai para o login só depois que isto confirmar. */
+export async function logout(): Promise<void> {
   const supabase = await createClient();
-  await supabase.auth.signOut();
-  revalidatePath("/", "layout");
-  redirect("/login");
+  const { error } = await supabase.auth.signOut();
+  if (error) throw new UserError("Não foi possível sair agora. Tente de novo em instantes.");
 }
 
 export async function requestPasswordReset(formData: FormData): Promise<void> {
