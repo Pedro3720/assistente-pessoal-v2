@@ -116,7 +116,7 @@ export default async function Dashboard() {
         {/* próximos eventos */}
         <GlassCard title="Próximos eventos" headerRight={<CardLink href="/calendario">Ver todos</CardLink>} body="list" className="lg:col-span-3">
           {data.upcoming.length === 0 ? (
-            <GlassEmpty lottie="/lottie/empty-events.lottie" text="Nenhum evento próximo." />
+            <GlassEmpty text="Nenhum evento próximo." />
           ) : (
             data.upcoming.map((o) => (
               <ListRow
@@ -175,7 +175,7 @@ export default async function Dashboard() {
       <Reveal>
         <GlassCard title="Tarefas pendentes" headerRight={<CardLink href="/tarefas">Ver todas</CardLink>} body="list">
             {data.topTasks.length === 0 ? (
-              <GlassEmpty lottie="/lottie/empty-tasks.lottie" text="Nada pendente por aqui." />
+              <GlassEmpty text="Nada pendente por aqui." />
             ) : (
               data.topTasks.map((t) => {
                 const overdue = t.due_on && t.due_on < data.today;

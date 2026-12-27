@@ -124,7 +124,7 @@ export function UpcomingView({
         body="list"
       >
         {occurrences.length === 0 ? (
-          <GlassEmpty lottie="/lottie/empty-finance.lottie" text="Nada para pagar ou receber neste mês." />
+          <GlassEmpty text="Nada para pagar ou receber neste mês." />
         ) : (
           occurrences.map((o) => {
             const cat = categories.find((c) => c.id === o.category_id);
@@ -163,7 +163,7 @@ export function UpcomingView({
                   <div className="flex items-center gap-2">
                     {paid ? (
                       o.kind === "bill" && (
-                        <button type="button" aria-label="Desfazer" onClick={(e) => { e.stopPropagation(); undo(o); }} className="grid h-8 w-8 place-items-center rounded-full text-white/60 hover:bg-white/10 hover:text-white">
+                        <button type="button" aria-label="Desfazer" onClick={(e) => { e.stopPropagation(); undo(o); }} className="tap-44 grid h-8 w-8 place-items-center rounded-full text-white/60 hover:bg-white/10 hover:text-white">
                           <Undo2 className="h-4 w-4" />
                         </button>
                       )

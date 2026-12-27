@@ -3,7 +3,7 @@ import { Link } from "next-view-transitions";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const BASE = "inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm transition-colors disabled:opacity-60";
+const BASE = "tap-44 inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm transition-colors disabled:opacity-60";
 export const HERO_GLASS = cn(BASE, "border border-white/20 bg-white/10 font-medium text-white backdrop-blur-md hover:bg-white/20");
 export const HERO_SOLID = cn(BASE, "bg-white font-semibold text-[#0B1220] hover:bg-white/90");
 

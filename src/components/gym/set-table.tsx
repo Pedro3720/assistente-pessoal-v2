@@ -94,7 +94,7 @@ export function SetTable({
                 type="button"
                 onClick={() => onChange?.(sets.filter((_, j) => j !== i))}
                 aria-label={`Remover série ${i + 1}`}
-                className="grid h-8 w-8 place-items-center rounded-lg text-white/50 hover:bg-white/10 hover:text-white"
+                className="tap-44 grid h-8 w-8 place-items-center rounded-lg text-white/50 hover:bg-white/10 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>

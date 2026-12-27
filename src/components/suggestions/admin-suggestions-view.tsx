@@ -55,7 +55,7 @@ export function AdminSuggestionsView({ suggestions }: { suggestions: SuggestionW
 
       <GlassCard title="Enviadas pelos usuários" body="list">
         {shown.length === 0 ? (
-          <GlassEmpty lottie="/lottie/empty-suggestions.lottie" text="Nenhuma sugestão." />
+          <GlassEmpty text="Nenhuma sugestão." />
         ) : (
           shown.map((s) => {
             const imgs = imagesOf(s);

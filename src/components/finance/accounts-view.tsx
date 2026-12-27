@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
@@ -19,10 +20,12 @@ import { CardInstallments } from "./card-installments";
 import { CardForecast } from "./card-forecast";
 import { ConnectBank } from "./connect-bank";
 import { PluggyConnections } from "./pluggy-connections";
-import { ImportModal } from "./import-modal";
 import type { InstallmentGroup } from "@/lib/finance/installments";
 import type { ForecastRow } from "@/lib/finance/forecast";
 import type { BankWithBalance, CardWithInvoice, Category, PluggyItem, Transaction } from "@/types/finance";
+
+// Leitor de PDF, OFX e planilha: só baixa quando a pessoa abre a importação.
+const ImportModal = dynamic(() => import("./import-modal").then((m) => m.ImportModal), { ssr: false });
 
 type Open =
   | { kind: "bank"; bank: BankWithBalance }
@@ -69,7 +72,7 @@ export function AccountsView({
         body="list"
       >
         {banks.length === 0 ? (
-          <GlassEmpty lottie="/lottie/empty-finance.lottie" text="Nenhuma conta ainda." />
+          <GlassEmpty text="Nenhuma conta ainda." />
         ) : (
           banks.map((b) => (
             <ListRow
@@ -91,7 +94,7 @@ export function AccountsView({
 
       <GlassCard title="Cartões" body="list">
         {cards.length === 0 ? (
-          <GlassEmpty lottie="/lottie/empty-finance.lottie" text="Nenhum cartão ainda." />
+          <GlassEmpty text="Nenhum cartão ainda." />
         ) : (
           cards.map((c) => {
             const st = status(c);

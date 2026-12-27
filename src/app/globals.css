@@ -329,3 +329,21 @@ html[data-keyboard="open"] [data-hide-on-keyboard] {
 html[data-keyboard="open"] [data-keyboard-pad] {
   padding-bottom: 0.75rem;
 }
+
+/* Área de toque de 44 px em botões menores, sem mudar o desenho (só em tela de toque). */
+@layer components {
+  @media (pointer: coarse) {
+    .tap-44 {
+      position: relative;
+    }
+    .tap-44::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
+  }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import {
   Plus, Globe, Eye, EyeOff, Copy, Edit3, Trash2, ExternalLink, KeyRound, User,
   Fingerprint, ShieldCheck,
@@ -27,6 +27,7 @@ import { errorText } from "@/lib/errors";
 export function PasswordsView({ passwords }: { passwords: PasswordItem[] }) {
   const confirm = useConfirm();
   const [search, setSearch] = useState("");
+  const query = useDeferredValue(search); // digitar vem antes de filtrar
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<PasswordItem | null>(null);
   const [revealed, setRevealed] = useState<Record<number, string>>({});
@@ -69,15 +70,15 @@ export function PasswordsView({ passwords }: { passwords: PasswordItem[] }) {
   const statusLine = n === 0 ? "Nenhuma senha salva" : n === 1 ? "1 senha salva" : `${n} senhas salvas`;
 
   const shown = useMemo(() => {
-    if (!search.trim()) return passwords;
-    const q = search.toLowerCase();
+    if (!query.trim()) return passwords;
+    const q = query.toLowerCase();
     return passwords.filter(
       (p) =>
         p.title.toLowerCase().includes(q) ||
         (p.username ?? "").toLowerCase().includes(q) ||
         (p.url ?? "").toLowerCase().includes(q)
     );
-  }, [passwords, search]);
+  }, [passwords, query]);
 
   async function reveal(id: number) {
     if (revealed[id] !== undefined) {
@@ -178,7 +179,7 @@ export function PasswordsView({ passwords }: { passwords: PasswordItem[] }) {
 
           <GlassCard body="list">
             {shown.length === 0 ? (
-              <GlassEmpty lottie="/lottie/empty-passwords.lottie" text={search ? "Nenhuma senha encontrada." : "Nenhuma senha salva ainda."} />
+              <GlassEmpty text={search ? "Nenhuma senha encontrada." : "Nenhuma senha salva ainda."} />
             ) : (
               shown.map((p) => {
                 const value = revealed[p.id];

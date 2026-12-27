@@ -88,7 +88,7 @@ export function CategoriesRulesSheet({ categories, rules, onClose }: { categorie
 
         {tab === "rules" ? (
           rules.length === 0 ? (
-            <GlassEmpty lottie="/lottie/empty-finance.lottie" text={'Nenhuma regra ainda. Ao revisar um lançamento, marque "Sempre usar esta categoria".'} />
+            <GlassEmpty text={'Nenhuma regra ainda. Ao revisar um lançamento, marque "Sempre usar esta categoria".'} />
           ) : (
             <div>
               {rules.map((r) => {
@@ -100,7 +100,7 @@ export function CategoriesRulesSheet({ categories, rules, onClose }: { categorie
                     title={`Descrição com "${r.pattern}"`}
                     meta={`vira ${c?.name ?? "categoria apagada"}`}
                     trailingInteractive
-                    trailing={<button type="button" aria-label="Excluir regra" onClick={() => removeRule(r)} className="grid h-8 w-8 place-items-center rounded-full text-white/60 hover:bg-red-500/15 hover:text-red-300"><Trash2 className="h-4 w-4" /></button>}
+                    trailing={<button type="button" aria-label="Excluir regra" onClick={() => removeRule(r)} className="tap-44 grid h-8 w-8 place-items-center rounded-full text-white/60 hover:bg-red-500/15 hover:text-red-300"><Trash2 className="h-4 w-4" /></button>}
                   />
                 );
               })}
@@ -121,8 +121,8 @@ export function CategoriesRulesSheet({ categories, rules, onClose }: { categorie
                     trailingInteractive
                     trailing={
                       <div className="flex gap-1">
-                        <button type="button" aria-label="Editar" onClick={() => setEditing({ id: c.id, name: c.name, icon: c.icon })} className="grid h-8 w-8 place-items-center rounded-full text-white/60 hover:bg-white/10 hover:text-white"><Pencil className="h-4 w-4" /></button>
-                        <button type="button" aria-label="Excluir" onClick={() => removeCategory(c)} className="grid h-8 w-8 place-items-center rounded-full text-white/60 hover:bg-red-500/15 hover:text-red-300"><Trash2 className="h-4 w-4" /></button>
+                        <button type="button" aria-label="Editar" onClick={() => setEditing({ id: c.id, name: c.name, icon: c.icon })} className="tap-44 grid h-8 w-8 place-items-center rounded-full text-white/60 hover:bg-white/10 hover:text-white"><Pencil className="h-4 w-4" /></button>
+                        <button type="button" aria-label="Excluir" onClick={() => removeCategory(c)} className="tap-44 grid h-8 w-8 place-items-center rounded-full text-white/60 hover:bg-red-500/15 hover:text-red-300"><Trash2 className="h-4 w-4" /></button>
                       </div>
                     }
                   />

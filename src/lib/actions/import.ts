@@ -11,6 +11,7 @@ import { autoLinkBills } from "@/lib/finance/bill-link";
 import { invoiceWindowFor } from "@/lib/finance/reconcile";
 import { categoryKindOf } from "@/lib/finance/card-credit";
 import { addDaysISO, todayISO } from "@/lib/dates";
+import { fetchAll } from "@/lib/supabase/fetch-all";
 import { parseInput } from "@/lib/validation/parse";
 import { UserError } from "@/lib/errors";
 
@@ -117,14 +118,15 @@ export async function loadReconcile(raw: unknown): Promise<number | null> {
     // compra soma, crédito (estorno) abate
     return sum(data ?? [], (type) => (type === "income" ? -1 : 1));
   }
-  const [bankRes, txRes] = await Promise.all([
+  const [bankRes, tx] = await Promise.all([
     supabase.from("banks").select("opening_balance").eq("id", input.bankId).single(),
-    supabase.from("transactions").select("amount,type").eq("bank_id", input.bankId).lte("occurred_on", input.date),
+    fetchAll<{ amount: unknown; type: unknown }>((a, b) =>
+      supabase.from("transactions").select("amount,type").eq("bank_id", input.bankId).lte("occurred_on", input.date).order("id").range(a, b)
+    ),
   ]);
   if (bankRes.error || !bankRes.data) throw new UserError("Conta não encontrada.");
-  if (txRes.error) throw new Error(txRes.error.message);
   const opening = Number(bankRes.data.opening_balance) || 0;
-  return Math.round((opening + sum(txRes.data ?? [], (type) => (type === "income" ? 1 : -1))) * 100) / 100;
+  return Math.round((opening + sum(tx, (type) => (type === "income" ? 1 : -1))) * 100) / 100;
 }
 
 export type ImportResult = { imported: number; pending: number; transfers: number; installmentsCreated: number };

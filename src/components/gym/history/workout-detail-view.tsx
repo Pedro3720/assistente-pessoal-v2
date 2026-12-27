@@ -214,7 +214,7 @@ function EditWorkoutSheet({ workout, info, onClose }: { workout: WorkoutDetail; 
                     type="button"
                     aria-label={`Remover série ${i + 1}`}
                     onClick={() => setExercises((list) => list.map((x, xi) => (xi === ei ? { ...x, sets: x.sets.filter((_, yi) => yi !== i) } : x)))}
-                    className="grid h-8 w-8 place-items-center rounded-lg text-white/50 hover:bg-white/10 hover:text-white"
+                    className="tap-44 grid h-8 w-8 place-items-center rounded-lg text-white/50 hover:bg-white/10 hover:text-white"
                   >
                     <X className="h-4 w-4" />
                   </button>

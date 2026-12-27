@@ -17,7 +17,7 @@ export function GoogleConnectButton({ connected, email }: { connected: boolean; 
           <button
             type="submit"
             aria-label="Desconectar Google"
-            className="grid h-8 w-8 place-items-center text-white/60 hover:text-red-300"
+            className="tap-44 grid h-8 w-8 place-items-center text-white/60 hover:text-red-300"
             title="Desconectar"
           >
             <LogOut className="h-3.5 w-3.5" />

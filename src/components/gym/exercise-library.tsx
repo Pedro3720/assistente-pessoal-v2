@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { Check, ChevronDown, Plus } from "lucide-react";
 import { SearchField } from "@/components/immersive";
 import { EQUIPMENT_LABEL, EQUIPMENT_ORDER, MUSCLE_LABEL, MUSCLE_ORDER } from "@/lib/gym/constants";
@@ -28,11 +28,12 @@ export function ExerciseList({
   top?: (visible: GymExercise[], row: (e: GymExercise) => React.ReactNode) => React.ReactNode;
 }) {
   const [text, setText] = useState("");
+  const query = useDeferredValue(text); // digitar vem antes de filtrar
   const [muscles, setMuscles] = useState<Muscle[]>([]);
   const [equipment, setEquipment] = useState<Equipment[]>([]);
   const [filter, setFilter] = useState<"muscle" | "equipment" | null>(null);
 
-  const visible = useMemo(() => filterExercises(exercises, { text, muscles, equipment }), [exercises, text, muscles, equipment]);
+  const visible = useMemo(() => filterExercises(exercises, { text: query, muscles, equipment }), [exercises, query, muscles, equipment]);
   const groups = useMemo(() => groupExercises(visible), [visible]);
   const filtering = text.trim() !== "" || muscles.length > 0 || equipment.length > 0;
 

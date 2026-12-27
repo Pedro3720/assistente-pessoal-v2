@@ -9,7 +9,7 @@ import { FloatingPanel } from "./floating-panel";
 
 const WEEK = ["D", "S", "T", "Q", "Q", "S", "S"];
 const NAV =
-  "grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-white/10 text-white/80 transition-colors hover:bg-white/20 hover:text-white";
+  "tap-44 grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-white/10 text-white/80 transition-colors hover:bg-white/20 hover:text-white";
 const LINK = "rounded-full px-3 py-1.5 text-xs font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white";
 const STEP: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
 

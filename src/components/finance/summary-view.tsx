@@ -118,7 +118,7 @@ export function SummaryView({
         body={categories.length ? "padded" : "none"}
       >
         {categories.length === 0 ? (
-          <GlassEmpty lottie="/lottie/empty-finance.lottie" text="Nenhum gasto neste mês." />
+          <GlassEmpty text="Nenhum gasto neste mês." />
         ) : (
           <>
             <div className="mb-3 mt-1 flex h-3.5 gap-[3px]" aria-hidden>

@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { fetchAll } from "@/lib/supabase/fetch-all";
 import { monthBounds, shiftMonth } from "@/lib/dates";
 import { dueDate } from "@/lib/finance/billing-cycle";
 import { buildCardInvoice } from "@/lib/finance/invoice";
@@ -37,13 +38,13 @@ export async function getFinanceData(year: number, month: number) {
   const cicloFrom = shiftMonth(year, month, -2);
   const { start: cycleFetchStart } = monthBounds(cicloFrom.year, cicloFrom.month);
 
-  const [banksRes, cardsRes, catsRes, allTxRes, monthTxRes, cardTxRes] = await Promise.all([
+  const [banksRes, cardsRes, catsRes, allTx, monthTxRes, cardTxRes] = await Promise.all([
     supabase.from("banks").select("*").order("name"),
     supabase.from("credit_cards").select("*").order("name"),
     supabase.from("categories").select("*").order("name"),
-    supabase
-      .from("transactions")
-      .select("id,amount,type,bank_id,card_id,is_card_payment,occurred_on"),
+    fetchAll<Pick<Transaction, "id" | "amount" | "type" | "bank_id" | "card_id" | "is_card_payment" | "occurred_on">>((a, b) =>
+      supabase.from("transactions").select("id,amount,type,bank_id,card_id,is_card_payment,occurred_on").order("id").range(a, b)
+    ),
     supabase
       .from("transactions")
       .select("*")
@@ -63,7 +64,6 @@ export async function getFinanceData(year: number, month: number) {
     banksRes.error ||
     cardsRes.error ||
     catsRes.error ||
-    allTxRes.error ||
     monthTxRes.error ||
     cardTxRes.error;
   if (err) throw new Error(err.message);
@@ -71,10 +71,6 @@ export async function getFinanceData(year: number, month: number) {
   const banksRaw = (banksRes.data ?? []) as Bank[];
   const cardsRaw = (cardsRes.data ?? []) as CreditCard[];
   const categories = (catsRes.data ?? []) as Category[];
-  const allTx = (allTxRes.data ?? []) as Pick<
-    Transaction,
-    "id" | "amount" | "type" | "bank_id" | "card_id" | "is_card_payment" | "occurred_on"
-  >[];
   const monthTransactions = (monthTxRes.data ?? []) as Transaction[];
   // transações de cartão numa janela larga o bastante para o ciclo inteiro
   const cardTransactions = (cardTxRes.data ?? []) as Transaction[];
@@ -164,13 +160,15 @@ export async function getCardPayments(year: number, month: number): Promise<Tran
  */
 export async function getInstallmentRows(): Promise<InstallmentRow[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("transactions")
-    .select("description,amount,card_id,purchase_group,installments,installment_no,occurred_on")
-    .not("purchase_group", "is", null)
-    .not("card_id", "is", null);
-  if (error) throw new Error(error.message);
-  return (data ?? []) as InstallmentRow[];
+  return fetchAll<InstallmentRow>((a, b) =>
+    supabase
+      .from("transactions")
+      .select("description,amount,card_id,purchase_group,installments,installment_no,occurred_on")
+      .not("purchase_group", "is", null)
+      .not("card_id", "is", null)
+      .order("id")
+      .range(a, b)
+  );
 }
 
 export type StatementEntry = Transaction & { balance: number };
@@ -182,20 +180,21 @@ export type StatementEntry = Transaction & { balance: number };
  */
 export async function getBankStatement(bankId: number, year: number, month: number) {
   const supabase = await createClient();
-  const [bankRes, txRes] = await Promise.all([
+  const [bankRes, tx] = await Promise.all([
     supabase.from("banks").select("*").eq("id", bankId).single(),
-    supabase
-      .from("transactions")
-      .select("*")
-      .eq("bank_id", bankId)
-      .order("occurred_on", { ascending: true })
-      .order("id", { ascending: true }),
+    fetchAll<Transaction>((a, b) =>
+      supabase
+        .from("transactions")
+        .select("*")
+        .eq("bank_id", bankId)
+        .order("occurred_on", { ascending: true })
+        .order("id", { ascending: true })
+        .range(a, b)
+    ),
   ]);
   if (bankRes.error) throw new Error(bankRes.error.message);
-  if (txRes.error) throw new Error(txRes.error.message);
 
   const bank = bankRes.data as Bank;
-  const tx = (txRes.data ?? []) as Transaction[];
   const { start, end } = monthBounds(year, month);
   const delta = (t: Transaction) =>
     t.type === "income" ? num(t.amount) : -num(t.amount);

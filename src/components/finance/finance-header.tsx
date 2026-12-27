@@ -1,15 +1,18 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, Plus, Upload, Tags, MoreHorizontal, Trash2 } from "lucide-react";
 import { PageHero, HeroAction, HERO_GLASS, GlassSheet } from "@/components/immersive";
 import { ensureDefaultCategories } from "@/lib/actions/finance";
 import { CategoriesRulesSheet } from "./categories-rules-sheet";
-import { ImportModal } from "./import-modal";
 import { ResetFinanceSheet } from "./reset-finance-sheet";
 import { TransactionFormSheet } from "./transaction-form-sheet";
 import type { BankWithBalance, CardWithInvoice, Category, CategoryRule } from "@/types/finance";
+
+// Leitor de PDF, OFX e planilha: só baixa quando a pessoa abre a importação.
+const ImportModal = dynamic(() => import("./import-modal").then((m) => m.ImportModal), { ssr: false });
 
 export function FinanceHeader({
   monthLabel,
@@ -61,11 +64,11 @@ export function FinanceHeader({
   // span (não div): o status do PageHero fica dentro de um <p>
   const monthNav = (
     <span className="inline-flex items-center gap-1 align-middle">
-      <button type="button" onClick={() => goMonth(offset - 1)} aria-label="Mês anterior" className="grid h-8 w-8 place-items-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white">
+      <button type="button" onClick={() => goMonth(offset - 1)} aria-label="Mês anterior" className="tap-44 grid h-8 w-8 place-items-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white">
         <ChevronLeft className="h-4 w-4" />
       </button>
       <span className="min-w-[8.5rem] select-none text-center text-sm font-medium text-white/90">{monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1)}</span>
-      <button type="button" onClick={() => goMonth(offset + 1)} aria-label="Próximo mês" className="grid h-8 w-8 place-items-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white">
+      <button type="button" onClick={() => goMonth(offset + 1)} aria-label="Próximo mês" className="tap-44 grid h-8 w-8 place-items-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white">
         <ChevronRight className="h-4 w-4" />
       </button>
       {offset !== 0 && (

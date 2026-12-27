@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeftRight, CreditCard, Check, CheckCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -66,6 +66,7 @@ export function TransactionsView({
     }
   };
   const [search, setSearch] = useState("");
+  const query = useDeferredValue(search); // digitar vem antes de filtrar
   // "?cat=" vem do Resumo (clique numa categoria): o filtro começa nela e acompanha a URL
   const catParam = searchParams.get("cat");
   const [cat, setCat] = useState(catParam ?? "");
@@ -84,7 +85,7 @@ export function TransactionsView({
   const cardId = conta?.startsWith("c") ? Number(conta.slice(1)) : null;
 
   const shown = useMemo(() => {
-    const q = normalizeText(search);
+    const q = normalizeText(query);
     return (pill === "review" ? pending : transactions).filter((t) => {
       if (bankId !== null && t.bank_id !== bankId) return false;
       if (cardId !== null && t.card_id !== cardId) return false;
@@ -95,7 +96,7 @@ export function TransactionsView({
       if (q && !normalizeText(t.description).includes(q)) return false;
       return true;
     });
-  }, [pill, pending, transactions, bankId, cardId, cat, search]);
+  }, [pill, pending, transactions, bankId, cardId, cat, query]);
 
   const days = useMemo(() => {
     const map = new Map<string, Transaction[]>();
@@ -171,7 +172,7 @@ export function TransactionsView({
 
       {days.length === 0 ? (
         <GlassCard body="none">
-          <GlassEmpty lottie="/lottie/empty-finance.lottie" text={pill === "review" ? "Nada para revisar." : "Nenhum lançamento encontrado."} />
+          <GlassEmpty text={pill === "review" ? "Nada para revisar." : "Nenhum lançamento encontrado."} />
         </GlassCard>
       ) : (
         days.map(([date, list]) => {

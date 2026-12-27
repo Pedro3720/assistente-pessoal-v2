@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ChevronLeft, ChevronRight, Plus, Clock, Repeat, Edit3, Trash2,
@@ -49,6 +49,7 @@ export function CalendarView({
   const today = todayISO();
 
   const [search, setSearch] = useState("");
+  const query = useDeferredValue(search); // digitar vem antes de filtrar
   const [catFilter, setCatFilter] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<CalendarEvent | null>(null);
@@ -70,8 +71,8 @@ export function CalendarView({
   const filtered = useMemo(() => {
     let list = occurrences;
     if (catFilter) list = list.filter((o) => o.event.category === catFilter);
-    if (search.trim()) {
-      const q = search.toLowerCase();
+    if (query.trim()) {
+      const q = query.toLowerCase();
       list = list.filter(
         (o) =>
           o.event.title.toLowerCase().includes(q) ||
@@ -79,7 +80,7 @@ export function CalendarView({
       );
     }
     return list;
-  }, [occurrences, catFilter, search]);
+  }, [occurrences, catFilter, query]);
 
   const byDate = useMemo(() => {
     const m = new Map<string, EventOccurrence[]>();
@@ -168,8 +169,8 @@ export function CalendarView({
               {offset !== 0 && (
                 <button onClick={() => goMonth(0)} className="mr-1 text-xs text-white/70 hover:text-white">Mês atual</button>
               )}
-              <button onClick={() => goMonth(offset - 1)} aria-label="Mês anterior" className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ChevronLeft className="h-4 w-4" /></button>
-              <button onClick={() => goMonth(offset + 1)} aria-label="Próximo mês" className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ChevronRight className="h-4 w-4" /></button>
+              <button onClick={() => goMonth(offset - 1)} aria-label="Mês anterior" className="tap-44 flex h-8 w-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ChevronLeft className="h-4 w-4" /></button>
+              <button onClick={() => goMonth(offset + 1)} aria-label="Próximo mês" className="tap-44 flex h-8 w-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"><ChevronRight className="h-4 w-4" /></button>
             </div>
           }
         >
