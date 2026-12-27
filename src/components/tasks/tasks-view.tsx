@@ -31,6 +31,7 @@ import { BackgroundButton } from "@/components/appearance/background-button";
 import { taskSummary, taskStatusLine, isOverdue } from "@/lib/tasks/summary";
 import { cn } from "@/lib/utils";
 import type { Task, TaskCategory, TaskStatus } from "@/types/task";
+import { errorText } from "@/lib/errors";
 
 type Filter = "all" | TaskStatus | "overdue";
 
@@ -101,7 +102,7 @@ export function TasksView({ tasks, categories }: { tasks: Task[]; categories: Ta
     try {
       await setTaskStatus(t.id, next);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao atualizar");
+      toast.error(errorText(e, "Erro ao atualizar"));
       setOrder(tasks); // reverte
     }
   }
@@ -113,7 +114,7 @@ export function TasksView({ tasks, categories }: { tasks: Task[]; categories: Ta
     try {
       await deleteTask(id);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao excluir");
+      toast.error(errorText(e, "Erro ao excluir"));
       setOrder(snapshot); // reverte
     }
   }
@@ -129,7 +130,7 @@ export function TasksView({ tasks, categories }: { tasks: Task[]; categories: Ta
     try {
       await reorderTasks(next.map((t) => t.id));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Erro ao reordenar");
+      toast.error(errorText(err, "Erro ao reordenar"));
       setOrder(tasks); // reverte
     }
   }

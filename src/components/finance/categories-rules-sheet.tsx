@@ -9,6 +9,7 @@ import { EntityIcon } from "@/components/ui/entity-icon";
 import { createCategory, updateCategory, deleteCategory } from "@/lib/actions/finance";
 import { deleteCategoryRule } from "@/lib/actions/review";
 import type { Category, CategoryRule, TxType } from "@/types/finance";
+import { errorText } from "@/lib/errors";
 
 type Tab = TxType | "rules";
 type Editing = { id: number | null; name: string; icon: string } | null;
@@ -35,7 +36,7 @@ export function CategoriesRulesSheet({ categories, rules, onClose }: { categorie
       else await createCategory(input);
       setEditing(null);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao salvar");
+      toast.error(errorText(e, "Erro ao salvar"));
     } finally {
       busy.current = false;
       setSaving(false);
@@ -47,7 +48,7 @@ export function CategoriesRulesSheet({ categories, rules, onClose }: { categorie
     try {
       await deleteCategory(c.id);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao excluir");
+      toast.error(errorText(e, "Erro ao excluir"));
     }
   }
 
@@ -56,7 +57,7 @@ export function CategoriesRulesSheet({ categories, rules, onClose }: { categorie
     try {
       await deleteCategoryRule(r.id);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao excluir");
+      toast.error(errorText(e, "Erro ao excluir"));
     }
   }
 

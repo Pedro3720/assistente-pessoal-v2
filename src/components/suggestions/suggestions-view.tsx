@@ -10,6 +10,7 @@ import { resizeImage } from "@/lib/images";
 import { createSuggestion, setSuggestionStatus, deleteSuggestion } from "@/lib/actions/suggestion";
 import { formatDateBR } from "@/lib/dates";
 import type { Suggestion } from "@/types/suggestion";
+import { errorText } from "@/lib/errors";
 
 /** Imagens de uma sugestão (usa image_urls; cai para image_url em linhas antigas). */
 function imagesOf(s: Suggestion): string[] {
@@ -66,7 +67,7 @@ export function SuggestionsView({ suggestions }: { suggestions: Suggestion[] }) 
       form.reset();
       clearFiles();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Erro ao registrar");
+      toast.error(errorText(err, "Erro ao registrar"));
     } finally {
       setSaving(false);
     }
@@ -76,7 +77,7 @@ export function SuggestionsView({ suggestions }: { suggestions: Suggestion[] }) 
     try {
       await setSuggestionStatus(s.id, s.status === "feito" ? "aberto" : "feito");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro");
+      toast.error(errorText(e, "Erro"));
     }
   }
 
@@ -85,7 +86,7 @@ export function SuggestionsView({ suggestions }: { suggestions: Suggestion[] }) 
     try {
       await deleteSuggestion(id);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro");
+      toast.error(errorText(e, "Erro"));
     }
   }
 

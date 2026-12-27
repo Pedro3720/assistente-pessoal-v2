@@ -1,4 +1,5 @@
 import { NextResponse, after, type NextRequest } from "next/server";
+import { sameBearer, sameSecret } from "@/lib/secret";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { syncItem } from "@/lib/pluggy/sync";
 
@@ -32,11 +33,7 @@ export async function POST(req: NextRequest) {
   }
 
   // aceita o segredo em qualquer um dos dois headers usuais do painel da Pluggy
-  const enviado =
-    req.headers.get("x-webhook-secret") ??
-    req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ??
-    "";
-  if (enviado !== segredo) {
+  if (!sameSecret(req.headers.get("x-webhook-secret"), segredo) && !sameBearer(req.headers.get("authorization"), segredo)) {
     // silencioso de propósito: não conta a quem chamou o que faltou
     return NextResponse.json({ error: "nao autorizado" }, { status: 401 });
   }

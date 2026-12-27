@@ -7,6 +7,7 @@ import { Link2, Lock, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { GlassSheet, SheetFooter, HERO_GLASS } from "@/components/immersive";
 import { savePluggyItem } from "@/lib/actions/pluggy";
+import { errorText } from "@/lib/errors";
 
 // o widget só é baixado quando o usuário decide conectar
 const PluggyConnect = dynamic(
@@ -39,7 +40,7 @@ export function ConnectBank() {
       setToken(dados.connectToken);
       setEtapa("widget");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Não foi possível iniciar a conexão.");
+      toast.error(errorText(e, "Não foi possível iniciar a conexão."));
       setEtapa("fechado");
     } finally {
       setCarregando(false);
@@ -60,7 +61,7 @@ export function ConnectBank() {
       );
       router.refresh();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao salvar a conexão.", { id: aviso });
+      toast.error(errorText(e, "Erro ao salvar a conexão."), { id: aviso });
     }
   }
 

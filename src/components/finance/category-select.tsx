@@ -7,6 +7,7 @@ import { createCategory, updateCategory } from "@/lib/actions/finance";
 import { SelectMenu, type SelectOption } from "@/components/ui/select-menu";
 import { IconPicker } from "@/components/ui/icon-picker";
 import type { Category, TxType } from "@/types/finance";
+import { errorText } from "@/lib/errors";
 
 /**
  * Seletor de categoria da revisão do extrato: além de escolher, permite criar
@@ -53,7 +54,7 @@ export function CategorySelect({
       }
       setForm(null);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao salvar categoria");
+      toast.error(errorText(e, "Erro ao salvar categoria"));
     } finally {
       setSaving(false);
     }

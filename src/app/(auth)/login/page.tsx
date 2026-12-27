@@ -1,10 +1,6 @@
-import { Link } from "next-view-transitions";
 import Image from "next/image";
 import { headers } from "next/headers";
-import { login } from "@/lib/actions/auth";
-import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
-import { GLASS_FIELD, HERO_GLASS, HERO_SOLID } from "@/components/immersive";
+import { LoginForm } from "@/components/auth/login-form";
 import { Reveal } from "@/components/effects/reveal";
 import { GoogleButton } from "@/components/auth/google-button";
 import { isWebViewUA } from "@/lib/auth/webview";
@@ -59,42 +55,7 @@ export default async function LoginPage({
             </div>
           )}
 
-          <form className="mt-6 space-y-4">
-            <div className="space-y-1.5">
-              <label htmlFor="email" className="text-sm font-medium text-white/85">
-                E-mail
-              </label>
-              <Input id="email" name="email" type="email" autoComplete="email" placeholder="voce@exemplo.com" className={GLASS_FIELD} required />
-            </div>
-
-            <div className="space-y-1.5">
-              <label htmlFor="password" className="text-sm font-medium text-white/85">
-                Senha
-              </label>
-              <Input id="password" name="password" type="password" autoComplete="current-password" placeholder="••••••••" className={GLASS_FIELD} required />
-            </div>
-
-            <div className="text-right">
-              <Link href="/recuperar-senha" className="text-xs text-white/70 hover:text-white hover:underline">
-                Esqueceu a senha?
-              </Link>
-            </div>
-
-            <div className="flex gap-2 pt-1">
-              <button
-                formAction={login}
-                className={cn(HERO_SOLID, "flex-1 justify-center")}
-              >
-                Entrar
-              </button>
-              <Link
-                href="/cadastro"
-                className={cn(HERO_GLASS, "flex-1 justify-center")}
-              >
-                Criar conta
-              </Link>
-            </div>
-          </form>
+          <LoginForm />
         </div>
       </Reveal>
     </div>

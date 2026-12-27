@@ -3,8 +3,8 @@ import { z } from "zod";
 export const txTypeSchema = z.enum(["income", "expense"]);
 
 export const transactionInput = z.object({
-  description: z.string().trim().min(1, "Descrição obrigatória"),
-  amount: z.number().positive("O valor deve ser maior que zero"),
+  description: z.string().trim().min(1, "Descrição obrigatória").max(200),
+  amount: z.number().positive("O valor deve ser maior que zero").max(9999999999.99),
   type: txTypeSchema,
   category_id: z.number().int().nullable().default(null),
   bank_id: z.number().int().nullable().default(null),
@@ -15,20 +15,20 @@ export const transactionInput = z.object({
 export type TransactionInput = z.infer<typeof transactionInput>;
 
 export const bankInput = z.object({
-  name: z.string().trim().min(1, "Nome obrigatório"),
-  icon: z.string().trim().min(1).default("landmark"),
-  opening_balance: z.number().default(0),
+  name: z.string().trim().min(1, "Nome obrigatório").max(80),
+  icon: z.string().trim().min(1).max(60).default("landmark"),
+  opening_balance: z.number().min(-9999999999.99).max(9999999999.99).default(0),
 });
 export type BankInput = z.infer<typeof bankInput>;
 
 export const cardInput = z.object({
-  name: z.string().trim().min(1, "Nome obrigatório"),
+  name: z.string().trim().min(1, "Nome obrigatório").max(80),
   bank_id: z.number().int().nullable().default(null),
   credit_limit: z.number().min(0).max(9999999999.99).default(0),
-  opening_invoice: z.number().min(0).default(0),
+  opening_invoice: z.number().min(0).max(9999999999.99).default(0),
   closing_day: z.number().int().min(1).max(31).nullable().default(null),
   due_day: z.number().int().min(1).max(31).nullable().default(null),
-  color: z.string().default("#3b82f6"),
+  color: z.string().max(40).default("#3b82f6"),
   network: z.enum(["visa", "mastercard", "elo", "amex", "hipercard"]).nullable().optional(),
   holder: z.string().trim().max(60).nullable().optional(),
   last4: z.string().regex(/^[0-9]{4}$/, "Informe os quatro últimos dígitos").nullable().optional(),
@@ -37,8 +37,8 @@ export const cardInput = z.object({
 export type CardInput = z.infer<typeof cardInput>;
 
 export const categoryInput = z.object({
-  name: z.string().trim().min(1, "Nome obrigatório"),
-  icon: z.string().trim().min(1).default("tag"),
+  name: z.string().trim().min(1, "Nome obrigatório").max(80),
+  icon: z.string().trim().min(1).max(60).default("tag"),
   kind: txTypeSchema,
 });
 export type CategoryInput = z.infer<typeof categoryInput>;
@@ -50,8 +50,8 @@ export type InstallmentInput = z.infer<typeof installmentInput>;
 
 export const transferInput = z
   .object({
-    description: z.string().trim().min(1, "Descrição obrigatória"),
-    amount: z.number().positive("O valor deve ser maior que zero"),
+    description: z.string().trim().min(1, "Descrição obrigatória").max(200),
+    amount: z.number().positive("O valor deve ser maior que zero").max(9999999999.99),
     from_bank_id: z.number().int(),
     to_bank_id: z.number().int(),
     occurred_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data inválida"),

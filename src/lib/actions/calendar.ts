@@ -11,6 +11,7 @@ import {
   type GoogleEventItem,
 } from "@/lib/google/calendar";
 import type { CalendarEvent } from "@/types/calendar";
+import { parseInput } from "@/lib/validation/parse";
 
 function revalidate() {
   revalidatePath("/calendario");
@@ -18,7 +19,7 @@ function revalidate() {
 }
 
 export async function createEvent(raw: unknown) {
-  const input = eventInput.parse(raw);
+  const input = parseInput(eventInput, raw);
   const { supabase, userId } = await requireUser();
   const { data, error } = await supabase
     .from("events")
@@ -38,8 +39,8 @@ export async function createEvent(raw: unknown) {
 }
 
 export async function updateEvent(id: number, raw: unknown) {
-  const rowId = idParam.parse(id);
-  const input = eventInput.parse(raw);
+  const rowId = parseInput(idParam, id);
+  const input = parseInput(eventInput, raw);
   const { supabase, userId } = await requireUser();
   const { data, error } = await supabase
     .from("events")
@@ -61,7 +62,7 @@ export async function updateEvent(id: number, raw: unknown) {
 }
 
 export async function deleteEvent(id: number) {
-  const rowId = idParam.parse(id);
+  const rowId = parseInput(idParam, id);
   const { supabase, userId } = await requireUser();
   const { data } = await supabase.from("events").select("google_event_id").eq("id", rowId).single();
 
@@ -78,8 +79,8 @@ export async function deleteEvent(id: number) {
 
 /** Pull: importa eventos do Google do mês para o app (só os que ainda não existem). */
 export async function importFromGoogle(year: number, month: number): Promise<number> {
-  const y = yearParam.parse(year);
-  const m = monthParam.parse(month);
+  const y = parseInput(yearParam, year);
+  const m = parseInput(monthParam, month);
   const { supabase, userId } = await requireUser();
   const items = await fetchGoogleEvents(userId, y, m);
 

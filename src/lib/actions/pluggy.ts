@@ -6,6 +6,7 @@ import { enforceRate } from "@/lib/ratelimit";
 import { pluggy } from "@/lib/pluggy/client";
 import { syncItem } from "@/lib/pluggy/sync";
 import { BANKS } from "@/lib/finance/banks";
+import { UserError } from "@/lib/errors";
 
 function revalidate() {
   revalidatePath("/financas");
@@ -112,14 +113,14 @@ export async function savePluggyItem(itemId: string) {
   await enforceRate("pluggyConnect", userId);
 
   if (!itemId || typeof itemId !== "string") {
-    throw new Error("Conexão inválida.");
+    throw new UserError("Conexão inválida.");
   }
 
   const item = await aguardarItemPronto(itemId);
 
   if (item.clientUserId !== userId) {
     // não revela nada sobre o item: só recusa
-    throw new Error("Esta conexão não pertence à sua conta.");
+    throw new UserError("Esta conexão não pertence à sua conta.");
   }
 
   const { error: itemErr } = await supabase.from("pluggy_items").upsert(
@@ -166,7 +167,7 @@ export async function disconnectPluggyItem(itemId: string, apagarTransacoes: boo
     .eq("item_id", itemId)
     .maybeSingle();
   if (erroBusca) throw new Error(erroBusca.message);
-  if (!vinculo) throw new Error("Conexão não encontrada.");
+  if (!vinculo) throw new UserError("Conexão não encontrada.");
 
   // contas do app que vieram desta conexão
   const { data: contas } = await supabase
@@ -229,10 +230,10 @@ export async function syncPluggyItem(itemId: string) {
     .eq("item_id", itemId)
     .maybeSingle();
   if (error) throw new Error(error.message);
-  if (!vinculo) throw new Error("Conexão não encontrada.");
+  if (!vinculo) throw new UserError("Conexão não encontrada.");
 
   const item = await aguardarItemPronto(itemId);
-  if (item.clientUserId !== userId) throw new Error("Esta conexão não pertence à sua conta.");
+  if (item.clientUserId !== userId) throw new UserError("Esta conexão não pertence à sua conta.");
 
   await supabase
     .from("pluggy_items")

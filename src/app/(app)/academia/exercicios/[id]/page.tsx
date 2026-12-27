@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getExercisePage, getGymExercises } from "@/lib/data/gym";
 import { ExercisePageView } from "@/components/gym/history/exercise-page-view";
 import { GymLoadError } from "@/components/gym/gym-load-error";
+import { loadErrorText } from "@/lib/load-error";
 
 export default async function ExercicioPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -12,7 +13,7 @@ export default async function ExercicioPage({ params }: { params: Promise<{ id: 
     const [page, exercises] = await Promise.all([getExercisePage(exerciseId), getGymExercises()]);
     data = { page, exercises };
   } catch (e) {
-    return <GymLoadError title="Exercício" message={e instanceof Error ? e.message : "Erro desconhecido"} />;
+    return <GymLoadError title="Exercício" message={loadErrorText(e)} />;
   }
   const exercise = data.exercises.find((e) => e.id === exerciseId);
   if (!exercise) notFound();

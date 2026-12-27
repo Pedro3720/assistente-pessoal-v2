@@ -2,6 +2,7 @@ import { getTasks, getTaskCategories } from "@/lib/data/task";
 import { GlassError } from "@/components/immersive";
 import { TasksView } from "@/components/tasks/tasks-view";
 import type { Task, TaskCategory } from "@/types/task";
+import { loadErrorText } from "@/lib/load-error";
 
 export default async function TarefasPage() {
   let tasks: Task[];
@@ -9,7 +10,7 @@ export default async function TarefasPage() {
   try {
     [tasks, categories] = await Promise.all([getTasks(), getTaskCategories()]);
   } catch (e) {
-    return <TasksLoadError message={e instanceof Error ? e.message : "Erro desconhecido"} />;
+    return <TasksLoadError message={loadErrorText(e)} />;
   }
 
   return <TasksView tasks={tasks} categories={categories} />;

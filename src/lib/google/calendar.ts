@@ -2,6 +2,7 @@ import { GOOGLE } from "./config";
 import { getValidAccessToken } from "./tokens";
 import { monthBounds, spDateParts } from "@/lib/dates";
 import type { CalendarEvent } from "@/types/calendar";
+import { UserError } from "@/lib/errors";
 
 const TZ = "America/Sao_Paulo";
 
@@ -68,7 +69,7 @@ export interface GoogleEventItem {
 
 export async function fetchGoogleEvents(userId: string, year: number, month: number): Promise<GoogleEventItem[]> {
   const token = await getValidAccessToken(userId);
-  if (!token) throw new Error("Google não conectado");
+  if (!token) throw new UserError("Google não conectado");
 
   const { start, end } = monthBounds(year, month);
   const params = new URLSearchParams({
@@ -81,7 +82,7 @@ export async function fetchGoogleEvents(userId: string, year: number, month: num
   const res = await fetch(`${GOOGLE.calendarApi}/calendars/primary/events?${params.toString()}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
-  if (!res.ok) throw new Error("Falha ao buscar eventos do Google");
+  if (!res.ok) throw new UserError("Falha ao buscar eventos do Google");
   const data = (await res.json()) as { items?: GoogleEventItem[] };
   return data.items ?? [];
 }

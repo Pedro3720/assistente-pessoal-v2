@@ -4,8 +4,10 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { updatePassword } from "@/lib/actions/auth";
+import { MIN_PASSWORD } from "@/lib/validation/auth";
 import { Input } from "@/components/ui/input";
 import { GLASS_FIELD, HERO_SOLID } from "@/components/immersive";
+import { errorText } from "@/lib/errors";
 
 export function NewPasswordForm({ mode }: { mode: "reset" | "change" }) {
   const router = useRouter();
@@ -15,8 +17,8 @@ export function NewPasswordForm({ mode }: { mode: "reset" | "change" }) {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (password.length < 6) {
-      toast.error("A senha precisa de ao menos 6 caracteres.");
+    if (password.length < MIN_PASSWORD) {
+      toast.error(`A senha precisa de ao menos ${MIN_PASSWORD} caracteres.`);
       return;
     }
     if (password !== confirm) {
@@ -40,7 +42,7 @@ export function NewPasswordForm({ mode }: { mode: "reset" | "change" }) {
         setConfirm("");
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Erro ao salvar a senha");
+      toast.error(errorText(err, "Erro ao salvar a senha"));
     } finally {
       setSaving(false);
     }

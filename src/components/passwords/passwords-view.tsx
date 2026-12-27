@@ -22,6 +22,7 @@ import {
   PageHero, HeroAction, StatStrip, StatCard, GlassCard, GlassEmpty, SearchField, ROW, useConfirm,
 } from "@/components/immersive";
 import type { PasswordItem } from "@/types/password";
+import { errorText } from "@/lib/errors";
 
 export function PasswordsView({ passwords }: { passwords: PasswordItem[] }) {
   const confirm = useConfirm();
@@ -56,7 +57,7 @@ export function PasswordsView({ passwords }: { passwords: PasswordItem[] }) {
       setUnlocked(true);
       toast.success("Cofre protegido com Face ID");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Não foi possível ativar a proteção");
+      toast.error(errorText(e, "Não foi possível ativar a proteção"));
     }
   }
 
@@ -92,7 +93,7 @@ export function PasswordsView({ passwords }: { passwords: PasswordItem[] }) {
       const value = await revealPassword(id);
       setRevealed((prev) => ({ ...prev, [id]: value }));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao revelar");
+      toast.error(errorText(e, "Erro ao revelar"));
     } finally {
       setLoadingId(null);
     }
@@ -121,7 +122,7 @@ export function PasswordsView({ passwords }: { passwords: PasswordItem[] }) {
     try {
       await deletePassword(id);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao excluir");
+      toast.error(errorText(e, "Erro ao excluir"));
     }
   }
 

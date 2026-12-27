@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { cardLabel } from "@/lib/finance/card-label";
 import type { InvoiceEstado } from "@/lib/finance/invoice-status";
 import type { CardWithInvoice } from "@/types/finance";
+import { errorText } from "@/lib/errors";
 
 const ESTADO: Record<InvoiceEstado, { label: string; cls: string }> = {
   aberta: { label: "Aberta", cls: "bg-sky-400/15 text-sky-200" },
@@ -79,7 +80,7 @@ function Footer({ card, onEdit }: { card: CardWithInvoice; onEdit: () => void })
       toast.success("Cartão excluído.");
       close();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao excluir");
+      toast.error(errorText(e, "Erro ao excluir"));
     }
   }
   return <SheetFooter danger={{ label: "Excluir", icon: Trash2, onClick: remove }} primary={{ label: "Editar cartão", icon: Pencil, onClick: onEdit }} />;

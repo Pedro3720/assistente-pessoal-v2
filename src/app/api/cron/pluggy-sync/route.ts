@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { sameBearer } from "@/lib/secret";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { syncItem } from "@/lib/pluggy/sync";
 import { pluggyConfigurada } from "@/lib/pluggy/client";
@@ -17,8 +18,7 @@ export const runtime = "nodejs";
  * próprio mapeamento.
  */
 export async function POST(req: NextRequest) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!sameBearer(req.headers.get("authorization"), process.env.CRON_SECRET)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   if (!pluggyConfigurada()) {

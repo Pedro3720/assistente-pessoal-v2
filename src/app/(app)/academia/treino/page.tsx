@@ -5,6 +5,7 @@ import { getRoutines, getWorkoutContext, type WorkoutContext } from "@/lib/data/
 import { WorkoutScreen } from "@/components/gym/workout/workout-screen";
 import { GymLoadError } from "@/components/gym/gym-load-error";
 import type { GymRoutine } from "@/types/gym";
+import { loadErrorText } from "@/lib/load-error";
 
 /**
  * Tela do treino. Carrega o contexto e TODAS as fichas; quem escolhe a ficha (?ficha=ID) ou o treino
@@ -19,7 +20,7 @@ export default async function TreinoPage() {
   try {
     [context, routines] = await Promise.all([getWorkoutContext(), getRoutines()]);
   } catch (e) {
-    return <GymLoadError title="Treino" message={e instanceof Error ? e.message : "Erro desconhecido"} />;
+    return <GymLoadError title="Treino" message={loadErrorText(e)} />;
   }
   return (
     <Suspense fallback={<p className="py-20 text-center text-sm text-white/60">Carregando treino...</p>}>

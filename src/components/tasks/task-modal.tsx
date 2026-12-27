@@ -18,6 +18,7 @@ import {
 } from "@/lib/tasks/constants";
 import type { Task, TaskCategory, TaskStatus, TaskPriority } from "@/types/task";
 import { useDesktopAutofocus } from "@/hooks/use-desktop-autofocus";
+import { errorText } from "@/lib/errors";
 
 export function TaskModal({
   editing,
@@ -61,7 +62,7 @@ export function TaskModal({
       else await createTask(payload);
       onClose();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao salvar");
+      toast.error(errorText(e, "Erro ao salvar"));
     } finally {
       setSaving(false);
     }

@@ -14,6 +14,7 @@ import { cardLabel } from "@/lib/finance/card-label";
 import { CategorySelect } from "./category-select";
 import type { Bill, BillRepeat, BankWithBalance, CardWithInvoice, Category, TxType } from "@/types/finance";
 import { useDesktopAutofocus } from "@/hooks/use-desktop-autofocus";
+import { errorText } from "@/lib/errors";
 
 const LABEL = "text-sm font-medium text-white/85";
 
@@ -55,7 +56,7 @@ function Footer({ bill }: { bill?: Bill }) {
       toast.success("Conta excluída.");
       close();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao excluir");
+      toast.error(errorText(e, "Erro ao excluir"));
     }
   }
   return (
@@ -101,7 +102,7 @@ function Form({ bill, draft, defaultDate, categories, banks, cards }: { bill?: B
       toast.success("Conta salva.");
       close();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Erro ao salvar");
+      toast.error(errorText(err, "Erro ao salvar"));
     } finally {
       busy.current = false;
       setSaving(false);

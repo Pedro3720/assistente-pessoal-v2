@@ -8,6 +8,7 @@ import { EQUIPMENT_LABEL, EQUIPMENT_ORDER, KIND_LABEL, MUSCLE_LABEL, MUSCLE_ORDE
 import type { Equipment, ExerciseKind, GymExercise, Muscle } from "@/types/gym";
 import { Chips } from "./chips";
 import { useDesktopAutofocus } from "@/hooks/use-desktop-autofocus";
+import { errorText } from "@/lib/errors";
 
 /**
  * Criar ou editar exercício do usuário. `editing` com id de exercício próprio = editar;
@@ -57,7 +58,7 @@ export function ExerciseForm({
       onSaved?.(id);
       onClose();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao salvar o exercício");
+      toast.error(errorText(e, "Erro ao salvar o exercício"));
       setSaving(false);
     }
   }

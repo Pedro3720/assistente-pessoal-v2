@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { GlassSheet, GLASS_FIELD, HERO_GLASS, useSheetClose } from "@/components/immersive";
 import { getFinanceResetCounts, resetFinance, type FinanceResetCounts } from "@/lib/actions/finance-reset";
 import { cn } from "@/lib/utils";
+import { errorText } from "@/lib/errors";
 
 const WORD = "ZERAR";
 
@@ -82,7 +83,7 @@ function Body({
     try {
       result = await resetFinance(text);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Erro ao zerar");
+      toast.error(errorText(err, "Erro ao zerar"));
       busy.current = false;
       setSaving(false);
       return;

@@ -1,13 +1,7 @@
 import { CadastroForm } from "@/components/auth/cadastro-form";
 import { Reveal } from "@/components/effects/reveal";
 
-export default async function CadastroPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ error?: string }>;
-}) {
-  const { error } = await searchParams;
-
+export default function CadastroPage() {
   return (
     <div className="flex min-h-dvh items-center justify-center px-4 py-10">
       <Reveal className="w-full max-w-sm">
@@ -16,7 +10,7 @@ export default async function CadastroPage({
             Criar conta
           </h1>
           <p className="mt-1 text-sm text-white/70">Configure como o assistente vai te tratar.</p>
-          <CadastroForm error={error} />
+          <CadastroForm />
         </div>
       </Reveal>
     </div>

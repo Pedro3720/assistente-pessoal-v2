@@ -11,6 +11,7 @@ import { todayISO } from "@/lib/dates";
 import { parseBRL } from "@/lib/money";
 import { MoneyInput, toMoneyInput } from "./money-input";
 import type { BankWithBalance, CardWithInvoice } from "@/types/finance";
+import { errorText } from "@/lib/errors";
 
 const LABEL = "text-sm font-medium text-white/85";
 
@@ -57,7 +58,7 @@ function Form({ card, banks, defaultAmount }: { card: CardWithInvoice; banks: Ba
       toast.success("Fatura paga.");
       close();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Erro ao pagar");
+      toast.error(errorText(err, "Erro ao pagar"));
     } finally {
       busy.current = false;
       setSaving(false);

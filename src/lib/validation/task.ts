@@ -5,8 +5,8 @@ export const prioritySchema = z.enum(["low", "medium", "high"]);
 
 export const taskInput = z
   .object({
-    title: z.string().trim().min(1, "Título obrigatório"),
-    description: z.string().trim().nullable().default(null),
+    title: z.string().trim().min(1, "Título obrigatório").max(300),
+    description: z.string().trim().max(8000).nullable().default(null),
     status: statusSchema.default("pending"),
     priority: prioritySchema.default("medium"),
     due_on: z
@@ -31,9 +31,9 @@ export const taskInput = z
 export type TaskInput = z.infer<typeof taskInput>;
 
 export const taskCategoryInput = z.object({
-  name: z.string().trim().min(1, "Nome obrigatório"),
-  color: z.string().trim().min(1).default("#3b82f6"),
+  name: z.string().trim().min(1, "Nome obrigatório").max(80),
+  color: z.string().trim().min(1).max(40).default("#3b82f6"),
 });
 export type TaskCategoryInput = z.infer<typeof taskCategoryInput>;
 
-export const reorderInput = z.array(z.number().int()).min(1);
+export const reorderInput = z.array(z.number().int().positive()).min(1).max(2000);

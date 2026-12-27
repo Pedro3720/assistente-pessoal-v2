@@ -15,6 +15,7 @@ import { financeHref } from "./finance-tabs";
 import { PayBillSheet } from "./pay-bill-sheet";
 import { PayInvoiceSheet } from "./pay-invoice-sheet";
 import type { Bill, BillOccurrence, BankWithBalance, CardWithInvoice, Category, OccurrenceStatus, RecurringCandidate } from "@/types/finance";
+import { errorText } from "@/lib/errors";
 
 const STATUS: Record<OccurrenceStatus, { label: string; cls: string }> = {
   paid: { label: "Pago", cls: "bg-emerald-400/15 text-emerald-200" },
@@ -75,7 +76,7 @@ export function UpcomingView({
     try {
       await unpayBill(o.bill_id, o.date);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao desfazer");
+      toast.error(errorText(e, "Erro ao desfazer"));
     }
   }
 
@@ -91,7 +92,7 @@ export function UpcomingView({
       });
       toast.success(`"${c.name}" virou conta mensal.`);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao adicionar");
+      toast.error(errorText(e, "Erro ao adicionar"));
     } finally {
       setBusyKeys((s) => {
         const n = new Set(s);

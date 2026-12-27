@@ -7,6 +7,7 @@ import { GlassSheet, GLASS_FIELD, HERO_SOLID, useConfirm } from "@/components/im
 import { createTaskCategory, updateTaskCategory, deleteTaskCategory } from "@/lib/actions/task";
 import { TASK_CATEGORY_COLORS } from "@/lib/tasks/constants";
 import type { TaskCategory } from "@/types/task";
+import { errorText } from "@/lib/errors";
 
 function ColorPicker({ value, onChange }: { value: string; onChange: (c: string) => void }) {
   return (
@@ -48,7 +49,7 @@ export function TaskCategoryManager({
       setName("");
       setColor(TASK_CATEGORY_COLORS[0]);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao criar");
+      toast.error(errorText(e, "Erro ao criar"));
     }
   }
 
@@ -58,7 +59,7 @@ export function TaskCategoryManager({
       await updateTaskCategory(id, { name: editName.trim(), color: editColor });
       setEditingId(null);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao salvar");
+      toast.error(errorText(e, "Erro ao salvar"));
     }
   }
 
@@ -67,7 +68,7 @@ export function TaskCategoryManager({
     try {
       await deleteTaskCategory(id);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao excluir");
+      toast.error(errorText(e, "Erro ao excluir"));
     }
   }
 

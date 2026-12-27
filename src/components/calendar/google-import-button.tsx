@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { importFromGoogle } from "@/lib/actions/calendar";
 import { HERO_GLASS } from "@/components/immersive";
 import { cn } from "@/lib/utils";
+import { errorText } from "@/lib/errors";
 
 export function GoogleImportButton({ year, month }: { year: number; month: number }) {
   const router = useRouter();
@@ -19,7 +20,7 @@ export function GoogleImportButton({ year, month }: { year: number; month: numbe
       toast.success(n > 0 ? `${n} evento(s) importado(s) do Google` : "Nada novo para importar");
       router.refresh();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao importar do Google");
+      toast.error(errorText(e, "Erro ao importar do Google"));
     } finally {
       setLoading(false);
     }

@@ -18,6 +18,7 @@ import { cardLabel } from "@/lib/finance/card-label";
 import { isCardCredit } from "@/lib/finance/card-credit";
 import type { BankStatement } from "@/lib/data/finance";
 import type { BankWithBalance, CardWithInvoice, Category, Transaction } from "@/types/finance";
+import { errorText } from "@/lib/errors";
 
 type Pill = "all" | "review";
 
@@ -124,7 +125,7 @@ export function TransactionsView({
       await markReviewed(ids);
       toast.success(ids.length > 1 ? `${ids.length} lançamentos revisados.` : "Revisado.");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao revisar");
+      toast.error(errorText(e, "Erro ao revisar"));
     }
   }
 

@@ -8,6 +8,8 @@ import { billInput, periodParam } from "@/lib/validation/finance";
 import { isPaymentCandidate, monthStart, type TxForMatch } from "@/lib/finance/bills";
 import { shiftMonth } from "@/lib/dates";
 import type { Bill, Transaction } from "@/types/finance";
+import { parseInput } from "@/lib/validation/parse";
+import { UserError } from "@/lib/errors";
 
 function revalidate() {
   revalidatePath("/financas");
@@ -22,7 +24,7 @@ function normalizeBill<T extends { card_id: number | null; bank_id: number | nul
 }
 
 export async function createBill(raw: unknown) {
-  const input = normalizeBill(billInput.parse(raw));
+  const input = normalizeBill(parseInput(billInput, raw));
   const { supabase, userId } = await requireUser();
   await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");
   const { error } = await supabase.from("bills").insert({ ...input, user_id: userId });
@@ -31,8 +33,8 @@ export async function createBill(raw: unknown) {
 }
 
 export async function updateBill(id: number, raw: unknown) {
-  const rowId = idParam.parse(id);
-  const input = normalizeBill(billInput.parse(raw));
+  const rowId = parseInput(idParam, id);
+  const input = normalizeBill(parseInput(billInput, raw));
   const { supabase, userId } = await requireUser();
   await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");
   const { error } = await supabase.from("bills").update(input).eq("id", rowId);
@@ -42,7 +44,7 @@ export async function updateBill(id: number, raw: unknown) {
 
 /** Exclui a conta e os pagamentos dela (cascade). Os lançamentos ficam. */
 export async function deleteBill(id: number) {
-  const rowId = idParam.parse(id);
+  const rowId = parseInput(idParam, id);
   const { supabase, userId } = await requireUser();
   await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");
   const { error } = await supabase.from("bills").delete().eq("id", rowId);
@@ -62,8 +64,8 @@ async function readBill(billId: number): Promise<Bill> {
  * automático) e que ainda não estão ligados a outra conta.
  */
 export async function findBillCandidates(billId: number, period: string): Promise<Transaction[]> {
-  const id = idParam.parse(billId);
-  const date = periodParam.parse(period);
+  const id = parseInput(idParam, billId);
+  const date = parseInput(periodParam, period);
   const bill = await readBill(id);
   const { supabase } = await requireUser();
   const [y, m] = date.split("-").map(Number);
@@ -91,8 +93,8 @@ export type PayMode = { kind: "link"; transactionId: number } | { kind: "create"
  * lançamento com os dados da conta, na data da ocorrência) ou só marca sem lançamento.
  */
 export async function payBill(billId: number, period: string, mode: PayMode) {
-  const id = idParam.parse(billId);
-  const date = periodParam.parse(period);
+  const id = parseInput(idParam, billId);
+  const date = parseInput(periodParam, period);
   const { supabase, userId } = await requireUser();
   await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");
   const periodKey = monthStart(date);
@@ -109,24 +111,24 @@ export async function payBill(billId: number, period: string, mode: PayMode) {
     .eq("period", periodKey)
     .maybeSingle();
   if (existingError) throw new Error(existingError.message);
-  if (existing) throw new Error("Esta conta já está marcada como paga neste mês.");
+  if (existing) throw new UserError("Esta conta já está marcada como paga neste mês.");
 
   if (mode.kind === "link") {
-    const txId = idParam.parse(mode.transactionId);
+    const txId = parseInput(idParam, mode.transactionId);
     const { data: tx, error: txError } = await supabase
       .from("transactions")
       .select("id")
       .eq("id", txId)
       .maybeSingle();
     if (txError) throw new Error(txError.message);
-    if (!tx) throw new Error("Lançamento não encontrado.");
+    if (!tx) throw new UserError("Lançamento não encontrado.");
     const { data: used, error: usedError } = await supabase
       .from("bill_payments")
       .select("id")
       .eq("transaction_id", txId)
       .limit(1);
     if (usedError) throw new Error(usedError.message);
-    if (used && used.length > 0) throw new Error("Esse lançamento já está ligado a outra conta.");
+    if (used && used.length > 0) throw new UserError("Esse lançamento já está ligado a outra conta.");
     transactionId = txId;
   } else if (mode.kind === "create") {
     const { data, error } = await supabase
@@ -164,8 +166,8 @@ export async function payBill(billId: number, period: string, mode: PayMode) {
 
 /** Desfaz o pago desta ocorrência. O lançamento ligado continua existindo. */
 export async function unpayBill(billId: number, period: string) {
-  const id = idParam.parse(billId);
-  const date = periodParam.parse(period);
+  const id = parseInput(idParam, billId);
+  const date = parseInput(periodParam, period);
   const { supabase, userId } = await requireUser();
   await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");
   const { error } = await supabase.from("bill_payments").delete().eq("bill_id", id).eq("period", monthStart(date));

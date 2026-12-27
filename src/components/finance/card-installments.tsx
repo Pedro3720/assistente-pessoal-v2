@@ -7,6 +7,7 @@ import { ROW, GLASS_FIELD } from "@/components/immersive";
 import { formatBRL } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { InstallmentGroup } from "@/lib/finance/installments";
+import { errorText } from "@/lib/errors";
 
 /**
  * Parcelamentos em aberto do cartão aberto na carteira (Onda 19, Task 10):
@@ -40,7 +41,7 @@ export function CardInstallments({ groups }: { groups: InstallmentGroup[] }) {
     try {
       await renameInstallmentGroup(g.purchaseGroup, novoTitulo);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao renomear parcelamento");
+      toast.error(errorText(e, "Erro ao renomear parcelamento"));
     } finally {
       setSavingGroup(null);
     }

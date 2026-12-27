@@ -9,6 +9,7 @@ import { GlassCard, GlassEmpty, PillTabs, ROW, useConfirm } from "@/components/i
 import { cn } from "@/lib/utils";
 import { formatDateBR } from "@/lib/dates";
 import type { SuggestionWithAuthor } from "@/types/suggestion";
+import { errorText } from "@/lib/errors";
 
 /** Imagens de uma sugestão (usa image_urls; cai para image_url em linhas antigas). */
 function imagesOf(s: SuggestionWithAuthor): string[] {
@@ -26,7 +27,7 @@ export function AdminSuggestionsView({ suggestions }: { suggestions: SuggestionW
     try {
       await adminSetSuggestionStatus(s.id, s.status === "feito" ? "aberto" : "feito");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro");
+      toast.error(errorText(e, "Erro"));
     }
   }
 
@@ -35,7 +36,7 @@ export function AdminSuggestionsView({ suggestions }: { suggestions: SuggestionW
     try {
       await adminDeleteSuggestion(id);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro");
+      toast.error(errorText(e, "Erro"));
     }
   }
 

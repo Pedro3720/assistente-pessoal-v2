@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth/session";
 import { profileInput } from "@/lib/validation/profile";
 import { uploadAvatarFile } from "@/lib/storage/avatar";
+import { parseInput } from "@/lib/validation/parse";
 
 export async function updateProfile(formData: FormData): Promise<void> {
   const { supabase, user } = await requireUser();
@@ -14,7 +15,7 @@ export async function updateProfile(formData: FormData): Promise<void> {
     avatar_url = await uploadAvatarFile(supabase, user.id, file);
   }
 
-  const input = profileInput.parse({
+  const input = parseInput(profileInput, {
     display_name: formData.get("display_name"),
     phone: (formData.get("phone") as string) || null,
     avatar_url,

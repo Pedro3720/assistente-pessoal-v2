@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Inter } from "next/font/google";
+import { headers } from "next/headers";
 import { ViewTransitions } from "next-view-transitions";
 import "./globals.css";
 import { ThemeProvider } from "@/components/providers/theme-provider";
@@ -52,11 +53,14 @@ export const viewport: Viewport = {
   interactiveWidget: "resizes-content",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // Código desta resposta (middleware): sem ele o navegador bloqueia o script do tema. Também deixa toda página dinâmica,
+  // porque uma página pronta de antemão sairia sem o código.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <ViewTransitions>
     <html lang="pt-BR" suppressHydrationWarning>
@@ -64,6 +68,7 @@ export default function RootLayout({
         <AppleSplash />
         <ThemeProvider
           attribute="class"
+          nonce={nonce}
           defaultTheme="dark"
           forcedTheme="dark"
           enableSystem={false}

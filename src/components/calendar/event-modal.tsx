@@ -12,6 +12,7 @@ import { composeSP, spDateParts, todayISO } from "@/lib/dates";
 import { EVENT_CATEGORIES, REPEAT_OPTIONS, REMINDER_OPTIONS } from "@/lib/calendar/constants";
 import type { CalendarEvent, EventRepeat } from "@/types/calendar";
 import { useDesktopAutofocus } from "@/hooks/use-desktop-autofocus";
+import { errorText } from "@/lib/errors";
 
 export function EventModal({
   editing,
@@ -64,7 +65,7 @@ export function EventModal({
       else await createEvent(payload);
       onClose();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao salvar");
+      toast.error(errorText(e, "Erro ao salvar"));
     } finally {
       setSaving(false);
     }

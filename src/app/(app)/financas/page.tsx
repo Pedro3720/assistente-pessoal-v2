@@ -18,6 +18,7 @@ import { SummaryView } from "@/components/finance/summary-view";
 import { TransactionsView } from "@/components/finance/transactions-view";
 import { AccountsView } from "@/components/finance/accounts-view";
 import { UpcomingView } from "@/components/finance/upcoming-view";
+import { loadErrorText } from "@/lib/load-error";
 
 const ABAS: readonly Aba[] = ["resumo", "lancamentos", "contas", "proximos"];
 /** Endereços antigos (Onda 19 a 24) continuam funcionando. */
@@ -58,7 +59,7 @@ export default async function FinancasPage({
     // Tenho, Devo e Sobra são sempre de hoje, mesmo olhando outro mês
     now = offset === 0 ? data : await getFinanceData(cy, cm);
   } catch (e) {
-    return <GlassError title="Finanças" heading="Não foi possível carregar Finanças" message={e instanceof Error ? e.message : "Erro desconhecido"} />;
+    return <GlassError title="Finanças" heading="Não foi possível carregar Finanças" message={loadErrorText(e)} />;
   }
 
   const [pending, rules, todayCardPayments] = await Promise.all([

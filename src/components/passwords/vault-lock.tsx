@@ -5,6 +5,7 @@ import { Fingerprint } from "lucide-react";
 import { toast } from "sonner";
 import { HERO_SOLID } from "@/components/immersive";
 import { unlockWithBiometric, disableVaultProtection } from "@/lib/passwords/biometric";
+import { errorText } from "@/lib/errors";
 
 export function VaultLock({
   onUnlock,
@@ -22,7 +23,7 @@ export function VaultLock({
       await unlockWithBiometric();
       onUnlock();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Não foi possível desbloquear");
+      toast.error(errorText(e, "Não foi possível desbloquear"));
       setShowHelp(true);
     } finally {
       setBusy(false);

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getGymExercises, getGymFolders, getRoutine } from "@/lib/data/gym";
 import { RoutineScreen } from "@/components/gym/routine-screen";
 import { GymLoadError } from "@/components/gym/gym-load-error";
+import { loadErrorText } from "@/lib/load-error";
 
 export default async function FichaPage({
   params,
@@ -18,7 +19,7 @@ export default async function FichaPage({
     const [routine, folders, exercises] = await Promise.all([getRoutine(routineId), getGymFolders(), getGymExercises()]);
     data = { routine, folders, exercises };
   } catch (e) {
-    return <GymLoadError title="Ficha" message={e instanceof Error ? e.message : "Erro desconhecido"} />;
+    return <GymLoadError title="Ficha" message={loadErrorText(e)} />;
   }
   if (!data.routine) notFound();
   return (

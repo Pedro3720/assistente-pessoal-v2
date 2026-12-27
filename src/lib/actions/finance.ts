@@ -17,6 +17,8 @@ import {
 } from "@/lib/validation/finance";
 import { DEFAULT_CATEGORIES } from "@/lib/finance/defaults";
 import { autoLinkBills } from "@/lib/finance/bill-link";
+import { parseInput } from "@/lib/validation/parse";
+import { UserError } from "@/lib/errors";
 
 function revalidate() {
   revalidatePath("/financas");
@@ -33,7 +35,7 @@ function normalizeTx(input: TransactionInput): TransactionInput {
 
 // ─── Categorias ───────────────────────────────────────────
 function categoryError(error: { code?: string; message: string }): Error {
-  return new Error(error.code === "23505" ? "Já existe uma categoria com esse nome." : error.message);
+  return error.code === "23505" ? new UserError("Já existe uma categoria com esse nome.") : new Error(error.message);
 }
 
 export async function ensureDefaultCategories() {
@@ -53,7 +55,7 @@ export async function ensureDefaultCategories() {
 }
 
 export async function createCategory(raw: unknown) {
-  const input = categoryInput.parse(raw);
+  const input = parseInput(categoryInput, raw);
   const { supabase, userId } = await requireUser();
   const { data, error } = await supabase
     .from("categories")
@@ -66,8 +68,8 @@ export async function createCategory(raw: unknown) {
 }
 
 export async function updateCategory(id: number, raw: unknown) {
-  const rowId = idParam.parse(id);
-  const input = categoryInput.partial().parse(raw);
+  const rowId = parseInput(idParam, id);
+  const input = parseInput(categoryInput.partial(), raw);
   const { supabase } = await requireUser();
   const { error } = await supabase.from("categories").update(input).eq("id", rowId);
   if (error) throw categoryError(error);
@@ -75,7 +77,7 @@ export async function updateCategory(id: number, raw: unknown) {
 }
 
 export async function deleteCategory(id: number) {
-  const rowId = idParam.parse(id);
+  const rowId = parseInput(idParam, id);
   const { supabase } = await requireUser();
   await supabase.from("transactions").update({ category_id: null }).eq("category_id", rowId);
   const { error } = await supabase.from("categories").delete().eq("id", rowId);
@@ -85,7 +87,7 @@ export async function deleteCategory(id: number) {
 
 // ─── Contas (banks) ───────────────────────────────────────
 export async function createBank(raw: unknown) {
-  const input = bankInput.parse(raw);
+  const input = parseInput(bankInput, raw);
   const { supabase, userId } = await requireUser();
   const { data, error } = await supabase
     .from("banks")
@@ -98,8 +100,8 @@ export async function createBank(raw: unknown) {
 }
 
 export async function updateBank(id: number, raw: unknown) {
-  const rowId = idParam.parse(id);
-  const input = bankInput.partial().parse(raw);
+  const rowId = parseInput(idParam, id);
+  const input = parseInput(bankInput.partial(), raw);
   const { supabase } = await requireUser();
   const { error } = await supabase.from("banks").update(input).eq("id", rowId);
   if (error) throw new Error(error.message);
@@ -107,7 +109,7 @@ export async function updateBank(id: number, raw: unknown) {
 }
 
 export async function deleteBank(id: number) {
-  const rowId = idParam.parse(id);
+  const rowId = parseInput(idParam, id);
   const { supabase } = await requireUser();
   const { error } = await supabase.from("banks").delete().eq("id", rowId);
   if (error) throw new Error(error.message);
@@ -116,7 +118,7 @@ export async function deleteBank(id: number) {
 
 // ─── Cartões ──────────────────────────────────────────────
 export async function createCard(raw: unknown) {
-  const input = cardInput.parse(raw);
+  const input = parseInput(cardInput, raw);
   const { supabase, userId } = await requireUser();
   const { data, error } = await supabase
     .from("credit_cards")
@@ -129,8 +131,8 @@ export async function createCard(raw: unknown) {
 }
 
 export async function updateCard(id: number, raw: unknown) {
-  const rowId = idParam.parse(id);
-  const input = cardInput.partial().parse(raw);
+  const rowId = parseInput(idParam, id);
+  const input = parseInput(cardInput.partial(), raw);
   const { supabase } = await requireUser();
   const { error } = await supabase.from("credit_cards").update(input).eq("id", rowId);
   if (error) throw new Error(error.message);
@@ -138,7 +140,7 @@ export async function updateCard(id: number, raw: unknown) {
 }
 
 export async function deleteCard(id: number) {
-  const rowId = idParam.parse(id);
+  const rowId = parseInput(idParam, id);
   const { supabase } = await requireUser();
   const { error } = await supabase.from("credit_cards").delete().eq("id", rowId);
   if (error) throw new Error(error.message);
@@ -147,7 +149,7 @@ export async function deleteCard(id: number) {
 
 // ─── Transações ───────────────────────────────────────────
 export async function createTransaction(raw: unknown): Promise<{ id: number }> {
-  const input = normalizeTx(transactionInput.parse(raw));
+  const input = normalizeTx(parseInput(transactionInput, raw));
   const { supabase, userId } = await requireUser();
   await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");
   const { data, error } = await supabase
@@ -163,8 +165,8 @@ export async function createTransaction(raw: unknown): Promise<{ id: number }> {
 }
 
 export async function updateTransaction(id: number, raw: unknown) {
-  const rowId = idParam.parse(id);
-  const input = normalizeTx(transactionInput.parse(raw));
+  const rowId = parseInput(idParam, id);
+  const input = normalizeTx(parseInput(transactionInput, raw));
   const { supabase } = await requireUser();
   const { error } = await supabase.from("transactions").update(input).eq("id", rowId);
   if (error) throw new Error(error.message);
@@ -178,8 +180,8 @@ export async function updateTransaction(id: number, raw: unknown) {
  * action evita isso tocando apenas a coluna `category_id`.
  */
 export async function updateTransactionCategory(id: number, categoryId: number | null) {
-  const rowId = idParam.parse(id);
-  const catId = categoryIdParam.parse(categoryId);
+  const rowId = parseInput(idParam, id);
+  const catId = parseInput(categoryIdParam, categoryId);
   const { supabase } = await requireUser();
   const { error } = await supabase
     .from("transactions")
@@ -203,7 +205,7 @@ async function unlinkAutoBillPayments(
 }
 
 export async function deleteTransaction(id: number) {
-  const rowId = idParam.parse(id);
+  const rowId = parseInput(idParam, id);
   const { supabase } = await requireUser();
   await unlinkAutoBillPayments(supabase, [rowId]);
   const { error } = await supabase.from("transactions").delete().eq("id", rowId);
@@ -212,7 +214,7 @@ export async function deleteTransaction(id: number) {
 }
 
 export async function createInstallmentPurchase(raw: unknown) {
-  const parsed = installmentInput.parse(raw);
+  const parsed = parseInput(installmentInput, raw);
   const { installments, ...core } = parsed;
   const base = normalizeTx(core);
   const { supabase, userId } = await requireUser();
@@ -273,15 +275,14 @@ export async function createInstallmentPurchase(raw: unknown) {
  * conveniência de UI. Por isso a action lê as linhas antes de escrever.
  */
 export async function renameInstallmentGroup(purchaseGroup: string, titulo: string) {
-  const group = uuidParam.parse(purchaseGroup);
+  const group = parseInput(uuidParam, purchaseGroup);
   // o título que chega da UI já vem sem o sufixo (buildInstallmentGroups o
   // remove para exibir); tirar de novo protege de quem digitar o sufixo à mão
   // e acabar com "Monitor (3/10) (3/10)".
-  const desc = descriptionParam
-    .parse(titulo)
+  const desc = parseInput(descriptionParam, titulo)
     .replace(/\s*\(\s*\d{1,2}\s*\/\s*\d{1,2}\s*\)\s*$/, "")
     .trim();
-  if (!desc) throw new Error("Título obrigatório");
+  if (!desc) throw new UserError("Título obrigatório");
 
   const { supabase } = await requireUser();
 
@@ -307,7 +308,7 @@ export async function renameInstallmentGroup(purchaseGroup: string, titulo: stri
 }
 
 export async function deleteTransactionGroup(group: string) {
-  const g = uuidParam.parse(group);
+  const g = parseInput(uuidParam, group);
   const { supabase } = await requireUser();
   const { data: grp } = await supabase.from("transactions").select("id").eq("purchase_group", g);
   await unlinkAutoBillPayments(supabase, (grp ?? []).map((r) => r.id as number));
@@ -317,7 +318,7 @@ export async function deleteTransactionGroup(group: string) {
 }
 
 export async function createTransfer(raw: unknown) {
-  const input = transferInput.parse(raw);
+  const input = parseInput(transferInput, raw);
   const { supabase, userId } = await requireUser();
   await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");
   const group = randomUUID();
@@ -342,7 +343,7 @@ export async function createTransfer(raw: unknown) {
 }
 
 export async function deleteTransferGroup(group: string) {
-  const g = uuidParam.parse(group);
+  const g = parseInput(uuidParam, group);
   const { supabase } = await requireUser();
   const { error } = await supabase.from("transactions").delete().eq("transfer_group", g);
   if (error) throw new Error(error.message);

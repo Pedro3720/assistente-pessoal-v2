@@ -52,7 +52,7 @@ export const routineInput = z.object({
 });
 export type RoutineInput = z.infer<typeof routineInput>;
 
-export const orderInput = z.array(z.number().int().positive()).min(1);
+export const orderInput = z.array(z.number().int().positive()).min(1).max(300);
 export const nullableFolderId = z.number().int().positive().nullable();
 
 export const workoutInput = z.object({

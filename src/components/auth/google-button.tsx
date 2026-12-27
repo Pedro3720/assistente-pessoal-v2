@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { HERO_GLASS } from "@/components/immersive";
 import { createClient } from "@/lib/supabase/client";
+import { errorText } from "@/lib/errors";
 
 /**
  * "Entrar com Google" (Supabase Auth, provider Google).
@@ -36,7 +37,7 @@ export function GoogleButton() {
       }
       // Sucesso: o navegador sai da página. Não mexe no estado.
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Não foi possível abrir o login do Google");
+      toast.error(errorText(e, "Não foi possível abrir o login do Google"));
       setBusy(false);
     }
   }

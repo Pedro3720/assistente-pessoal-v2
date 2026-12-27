@@ -2,13 +2,14 @@ import { getPasswords } from "@/lib/data/password";
 import { PasswordsView } from "@/components/passwords/passwords-view";
 import { GlassError } from "@/components/immersive";
 import type { PasswordItem } from "@/types/password";
+import { loadErrorText } from "@/lib/load-error";
 
 export default async function SenhasPage() {
   let passwords: PasswordItem[];
   try {
     passwords = await getPasswords();
   } catch (e) {
-    return <PasswordsLoadError message={e instanceof Error ? e.message : "Erro desconhecido"} />;
+    return <PasswordsLoadError message={loadErrorText(e)} />;
   }
 
   return <PasswordsView passwords={passwords} />;

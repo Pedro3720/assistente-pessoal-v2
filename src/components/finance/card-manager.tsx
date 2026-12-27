@@ -12,6 +12,7 @@ import { SelectMenu, type SelectOption } from "@/components/ui/select-menu";
 import { cn } from "@/lib/utils";
 import type { BankWithBalance, CardWithInvoice } from "@/types/finance";
 import { useDesktopAutofocus } from "@/hooks/use-desktop-autofocus";
+import { errorText } from "@/lib/errors";
 
 const LABEL = "text-sm font-medium text-white/85";
 
@@ -96,7 +97,7 @@ function Form({ banks, card }: { banks: BankWithBalance[]; card?: CardWithInvoic
       toast.success("Cartão salvo.");
       close();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Erro ao salvar cartão");
+      toast.error(errorText(err, "Erro ao salvar cartão"));
     } finally {
       busy.current = false;
       setSaving(false);

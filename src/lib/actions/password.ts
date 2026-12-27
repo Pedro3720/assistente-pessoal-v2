@@ -5,13 +5,14 @@ import { requireUser } from "@/lib/auth/session";
 import { idParam } from "@/lib/validation/common";
 import { passwordInput } from "@/lib/validation/password";
 import { encryptSecret, decryptSecret } from "@/lib/crypto";
+import { parseInput } from "@/lib/validation/parse";
 
 function revalidate() {
   revalidatePath("/senhas");
 }
 
 export async function createPassword(raw: unknown) {
-  const input = passwordInput.parse(raw);
+  const input = parseInput(passwordInput, raw);
   const { supabase, userId } = await requireUser();
   const { error } = await supabase.from("passwords").insert({
     user_id: userId,
@@ -26,8 +27,8 @@ export async function createPassword(raw: unknown) {
 }
 
 export async function updatePassword(id: number, raw: unknown) {
-  const rowId = idParam.parse(id);
-  const input = passwordInput.parse(raw);
+  const rowId = parseInput(idParam, id);
+  const input = parseInput(passwordInput, raw);
   const { supabase } = await requireUser();
   const patch: Record<string, string | null> = {
     title: input.title,
@@ -44,7 +45,7 @@ export async function updatePassword(id: number, raw: unknown) {
 }
 
 export async function deletePassword(id: number) {
-  const rowId = idParam.parse(id);
+  const rowId = parseInput(idParam, id);
   const { supabase } = await requireUser();
   const { error } = await supabase.from("passwords").delete().eq("id", rowId);
   if (error) throw new Error(error.message);
@@ -53,7 +54,7 @@ export async function deletePassword(id: number) {
 
 /** Decifra e devolve a senha de UM item, sob demanda. */
 export async function revealPassword(id: number): Promise<string> {
-  const rowId = idParam.parse(id);
+  const rowId = parseInput(idParam, id);
   const { supabase } = await requireUser();
   const { data, error } = await supabase.from("passwords").select("secret").eq("id", rowId).single();
   if (error) throw new Error(error.message);

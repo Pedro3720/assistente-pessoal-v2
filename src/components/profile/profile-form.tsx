@@ -7,6 +7,7 @@ import { GLASS_FIELD, HERO_SOLID } from "@/components/immersive";
 import { AvatarPicker } from "./avatar-picker";
 import { updateProfile } from "@/lib/actions/profile";
 import type { Profile } from "@/types/profile";
+import { errorText } from "@/lib/errors";
 
 export function ProfileForm({ profile }: { profile: Profile | null }) {
   const [saving, setSaving] = useState(false);
@@ -17,7 +18,7 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
       await updateProfile(formData);
       toast.success("Perfil atualizado");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao salvar");
+      toast.error(errorText(e, "Erro ao salvar"));
     } finally {
       setSaving(false);
     }

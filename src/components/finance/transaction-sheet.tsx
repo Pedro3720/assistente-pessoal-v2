@@ -19,6 +19,7 @@ import { formatDateBR } from "@/lib/dates";
 import { MoneyInput, toMoneyInput } from "./money-input";
 import { CategorySelect } from "./category-select";
 import type { BankWithBalance, CardWithInvoice, Category, Transaction } from "@/types/finance";
+import { errorText } from "@/lib/errors";
 
 const LABEL = "text-sm font-medium text-white/85";
 const SOURCE: Record<Transaction["source"], string> = { manual: "Lançado à mão", ofx: "Importado de extrato", pluggy: "Chegou pelo Open Finance" };
@@ -71,7 +72,7 @@ function Footer({ tx, label }: { tx: Transaction; label: string }) {
       toast.success("Lançamento excluído.");
       close();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao excluir");
+      toast.error(errorText(e, "Erro ao excluir"));
     }
   }
   async function markDone() {
@@ -80,7 +81,7 @@ function Footer({ tx, label }: { tx: Transaction; label: string }) {
       toast.success("Revisado.");
       close();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao revisar");
+      toast.error(errorText(e, "Erro ao revisar"));
     }
   }
   if (tx.is_transfer) {
@@ -154,7 +155,7 @@ function Body({ tx, all, categories, banks, cards }: { tx: Transaction; all: Tra
       } else toast.success("Lançamento salvo.");
       close();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Erro ao salvar");
+      toast.error(errorText(err, "Erro ao salvar"));
     } finally {
       busy.current = false;
       setSaving(false);
@@ -168,7 +169,7 @@ function Body({ tx, all, categories, banks, cards }: { tx: Transaction; all: Tra
       await renameInstallmentGroup(tx.purchase_group, newName.trim());
       close();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao renomear");
+      toast.error(errorText(e, "Erro ao renomear"));
     }
   }
 

@@ -8,6 +8,7 @@ import { GlassSheet, SheetFooter } from "@/components/immersive";
 import { syncPluggyItem, disconnectPluggyItem } from "@/lib/actions/pluggy";
 import { formatDateBR } from "@/lib/dates";
 import type { PluggyItem } from "@/types/finance";
+import { errorText } from "@/lib/errors";
 
 /**
  * Conexões de Open Finance dentro do card de contas.
@@ -36,7 +37,7 @@ export function PluggyConnections({ items }: { items: PluggyItem[] }) {
       );
       router.refresh();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao desconectar.");
+      toast.error(errorText(e, "Erro ao desconectar."));
     } finally {
       setApagando(false);
     }
@@ -62,7 +63,7 @@ export function PluggyConnections({ items }: { items: PluggyItem[] }) {
       }
       router.refresh();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao sincronizar.", { id: aviso });
+      toast.error(errorText(e, "Erro ao sincronizar."), { id: aviso });
     } finally {
       setSincronizando(null);
     }

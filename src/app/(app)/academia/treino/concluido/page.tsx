@@ -1,6 +1,7 @@
 import { getWorkoutSummary } from "@/lib/data/gym";
 import { WorkoutDone } from "@/components/gym/workout/workout-done";
 import { GymLoadError } from "@/components/gym/gym-load-error";
+import { loadErrorText } from "@/lib/load-error";
 
 export default async function TreinoConcluidoPage({ searchParams }: { searchParams: Promise<{ id?: string; pendente?: string }> }) {
   const sp = await searchParams;
@@ -11,7 +12,7 @@ export default async function TreinoConcluidoPage({ searchParams }: { searchPara
     try {
       summary = await getWorkoutSummary(id);
     } catch (e) {
-      return <GymLoadError title="Treino concluído" message={e instanceof Error ? e.message : "Erro desconhecido"} />;
+      return <GymLoadError title="Treino concluído" message={loadErrorText(e)} />;
     }
   }
   return <WorkoutDone summary={summary} />;

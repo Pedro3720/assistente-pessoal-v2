@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { HERO_SOLID } from "@/components/immersive";
 import type { UserIdentity } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
+import { errorText } from "@/lib/errors";
 
 /**
  * Vincular a conta Google à conta ATUAL (não é login, é linkIdentity).
@@ -56,7 +57,7 @@ export function GoogleIdentity() {
       }
       // Sucesso: sai da página para o Google.
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Não foi possível abrir o Google");
+      toast.error(errorText(e, "Não foi possível abrir o Google"));
       setBusy(false);
     }
   }
@@ -79,7 +80,7 @@ export function GoogleIdentity() {
       toast.success("Conta Google desvinculada.");
       await carregar();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Não foi possível desvincular");
+      toast.error(errorText(e, "Não foi possível desvincular"));
     } finally {
       setBusy(false);
     }

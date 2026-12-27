@@ -6,6 +6,7 @@ import { GlassSheet, SheetFooter, GLASS_FIELD } from "@/components/immersive";
 import { createFolder, renameFolder } from "@/lib/actions/gym";
 import type { GymFolder } from "@/types/gym";
 import { useDesktopAutofocus } from "@/hooks/use-desktop-autofocus";
+import { errorText } from "@/lib/errors";
 
 /** Criar pasta (editing null) ou renomear. */
 export function FolderSheet({ editing, onClose }: { editing: GymFolder | null; onClose: () => void }) {
@@ -21,7 +22,7 @@ export function FolderSheet({ editing, onClose }: { editing: GymFolder | null; o
       else await createFolder({ name });
       onClose();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao salvar a pasta");
+      toast.error(errorText(e, "Erro ao salvar a pasta"));
       setSaving(false);
     }
   }

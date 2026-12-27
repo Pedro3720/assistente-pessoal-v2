@@ -7,6 +7,8 @@ import { exerciseInput, folderInput, nullableFolderId, orderInput, restSecondsIn
 import { z } from "zod";
 import { getRoutine, getWorkoutsPage, type WorkoutPage } from "@/lib/data/gym";
 import { duplicateRoutine } from "@/lib/gym/routine";
+import { parseInput } from "@/lib/validation/parse";
+import { UserError } from "@/lib/errors";
 
 function revalidate() {
   revalidatePath("/academia", "layout");
@@ -19,7 +21,7 @@ function fail(error: { message: string } | null) {
 // ── Pastas ─────────────────────────────────────────────────
 
 export async function createFolder(raw: unknown): Promise<number> {
-  const input = folderInput.parse(raw);
+  const input = parseInput(folderInput, raw);
   const { supabase, userId } = await requireUser();
   const { data: last } = await supabase
     .from("gym_folders")
@@ -38,8 +40,8 @@ export async function createFolder(raw: unknown): Promise<number> {
 }
 
 export async function renameFolder(id: number, raw: unknown) {
-  const rowId = idParam.parse(id);
-  const input = folderInput.parse(raw);
+  const rowId = parseInput(idParam, id);
+  const input = parseInput(folderInput, raw);
   const { supabase } = await requireUser();
   const { error } = await supabase.from("gym_folders").update({ name: input.name }).eq("id", rowId);
   fail(error);
@@ -48,7 +50,7 @@ export async function renameFolder(id: number, raw: unknown) {
 
 /** Exclui a pasta; as fichas dela vão para "Sem pasta" (FK com on delete set null). */
 export async function deleteFolder(id: number) {
-  const rowId = idParam.parse(id);
+  const rowId = parseInput(idParam, id);
   const { supabase } = await requireUser();
   const { error } = await supabase.from("gym_folders").delete().eq("id", rowId);
   fail(error);
@@ -56,7 +58,7 @@ export async function deleteFolder(id: number) {
 }
 
 export async function reorderFolders(ids: unknown) {
-  const order = orderInput.parse(ids);
+  const order = parseInput(orderInput, ids);
   const { supabase } = await requireUser();
   const results = await Promise.all(order.map((id, i) => supabase.from("gym_folders").update({ position: i }).eq("id", id)));
   fail(results.find((r) => r.error)?.error ?? null);
@@ -67,7 +69,7 @@ export async function reorderFolders(ids: unknown) {
 
 /** Cria (sem id) ou atualiza (com id) a ficha inteira numa transação. Devolve o id. */
 export async function saveRoutine(raw: unknown): Promise<number> {
-  const input = routineInput.parse(raw);
+  const input = parseInput(routineInput, raw);
   const { supabase } = await requireUser();
   const { data, error } = await supabase.rpc("gym_save_routine", { p: input });
   fail(error);
@@ -76,14 +78,14 @@ export async function saveRoutine(raw: unknown): Promise<number> {
 }
 
 export async function duplicateRoutineAction(id: number): Promise<number> {
-  const rowId = idParam.parse(id);
+  const rowId = parseInput(idParam, id);
   const routine = await getRoutine(rowId);
-  if (!routine) throw new Error("Ficha não encontrada");
+  if (!routine) throw new UserError("Ficha não encontrada");
   return saveRoutine(duplicateRoutine(routine));
 }
 
 export async function deleteRoutine(id: number) {
-  const rowId = idParam.parse(id);
+  const rowId = parseInput(idParam, id);
   const { supabase } = await requireUser();
   const { error } = await supabase.from("gym_routines").delete().eq("id", rowId);
   fail(error);
@@ -91,8 +93,8 @@ export async function deleteRoutine(id: number) {
 }
 
 export async function moveRoutine(id: number, folderId: number | null) {
-  const rowId = idParam.parse(id);
-  const folder = nullableFolderId.parse(folderId);
+  const rowId = parseInput(idParam, id);
+  const folder = parseInput(nullableFolderId, folderId);
   const { supabase } = await requireUser();
   const { error } = await supabase.from("gym_routines").update({ folder_id: folder }).eq("id", rowId);
   fail(error);
@@ -100,7 +102,7 @@ export async function moveRoutine(id: number, folderId: number | null) {
 }
 
 export async function reorderRoutines(ids: unknown) {
-  const order = orderInput.parse(ids);
+  const order = parseInput(orderInput, ids);
   const { supabase } = await requireUser();
   const results = await Promise.all(order.map((id, i) => supabase.from("gym_routines").update({ position: i }).eq("id", id)));
   fail(results.find((r) => r.error)?.error ?? null);
@@ -110,7 +112,7 @@ export async function reorderRoutines(ids: unknown) {
 // ── Exercícios do usuário ──────────────────────────────────
 
 export async function createExercise(raw: unknown): Promise<number> {
-  const input = exerciseInput.parse(raw);
+  const input = parseInput(exerciseInput, raw);
   const { supabase, userId } = await requireUser();
   const { data, error } = await supabase
     .from("gym_exercises")
@@ -123,8 +125,8 @@ export async function createExercise(raw: unknown): Promise<number> {
 }
 
 export async function updateExercise(id: number, raw: unknown) {
-  const rowId = idParam.parse(id);
-  const input = exerciseInput.parse(raw);
+  const rowId = parseInput(idParam, id);
+  const input = parseInput(exerciseInput, raw);
   const { supabase, userId } = await requireUser();
   const { error } = await supabase.from("gym_exercises").update(input).eq("id", rowId).eq("user_id", userId);
   fail(error);
@@ -136,7 +138,7 @@ const EXERCISE_REFS = ["gym_routine_exercises", "gym_workout_exercises"] as cons
 
 /** Apaga o exercício; se ele estiver em uso numa ficha ou treino, só arquiva (o nome continua onde já está). */
 export async function deleteExercise(id: number): Promise<"deleted" | "archived"> {
-  const rowId = idParam.parse(id);
+  const rowId = parseInput(idParam, id);
   const { supabase, userId } = await requireUser();
   let inUse = false;
   for (const table of EXERCISE_REFS) {
@@ -166,7 +168,7 @@ export async function deleteExercise(id: number): Promise<"deleted" | "archived"
 
 /** Salva o treino concluído (idempotente pelo client_id). Devolve o id. */
 export async function saveWorkout(raw: unknown): Promise<number> {
-  const input = workoutInput.parse(raw);
+  const input = parseInput(workoutInput, raw);
   const { supabase } = await requireUser();
   const { data, error } = await supabase.rpc("gym_save_workout", { p: input });
   fail(error);
@@ -175,7 +177,7 @@ export async function saveWorkout(raw: unknown): Promise<number> {
 }
 
 export async function setRestSeconds(seconds: number) {
-  const value = restSecondsInput.parse(seconds);
+  const value = parseInput(restSecondsInput, seconds);
   const { supabase, userId } = await requireUser();
   const { error } = await supabase.from("gym_settings").upsert({ user_id: userId, rest_seconds: value });
   fail(error);
@@ -184,7 +186,7 @@ export async function setRestSeconds(seconds: number) {
 // ── Etapa 3: editar e excluir treinos ──────────────────────
 
 export async function updateWorkout(raw: unknown): Promise<number> {
-  const input = workoutEditInput.parse(raw);
+  const input = parseInput(workoutEditInput, raw);
   const { supabase } = await requireUser();
   const { data, error } = await supabase.rpc("gym_update_workout", { p: input });
   fail(error);
@@ -193,7 +195,7 @@ export async function updateWorkout(raw: unknown): Promise<number> {
 }
 
 export async function deleteWorkout(id: number) {
-  const rowId = idParam.parse(id);
+  const rowId = parseInput(idParam, id);
   const { supabase } = await requireUser();
   const { error } = await supabase.from("gym_workouts").delete().eq("id", rowId);
   fail(error);
@@ -205,7 +207,7 @@ const workoutCursor = z.object({ started_at: z.string().datetime({ offset: true 
 /** "Carregar mais" do Histórico: o próximo pedaço depois do cursor. */
 export async function loadMoreWorkouts(cursor: unknown): Promise<WorkoutPage> {
   await requireUser();
-  const c = workoutCursor.parse(cursor);
+  const c = parseInput(workoutCursor, cursor);
   return getWorkoutsPage(c);
 }
 

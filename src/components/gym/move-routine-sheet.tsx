@@ -6,6 +6,7 @@ import { GlassSheet } from "@/components/immersive";
 import { moveRoutine } from "@/lib/actions/gym";
 import { cn } from "@/lib/utils";
 import type { GymFolder, GymRoutine } from "@/types/gym";
+import { errorText } from "@/lib/errors";
 
 export function MoveRoutineSheet({
   routine,
@@ -22,7 +23,7 @@ export function MoveRoutineSheet({
     try {
       await moveRoutine(routine.id, folderId);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao mover a ficha");
+      toast.error(errorText(e, "Erro ao mover a ficha"));
     }
   }
 

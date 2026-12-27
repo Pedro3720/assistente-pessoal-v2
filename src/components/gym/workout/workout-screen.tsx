@@ -38,6 +38,7 @@ import { Keypad } from "./keypad";
 import { RestSettingsSheet } from "./rest-settings-sheet";
 import { useActiveWorkout, useBeep, useNow, useWakeLock } from "./use-workout";
 import { WorkoutExerciseCard, type FieldRef } from "./workout-exercise-card";
+import { errorText } from "@/lib/errors";
 
 function uuid(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
@@ -268,7 +269,7 @@ function ActiveWorkoutView({
         toast.message("Sem internet: o treino fica guardado e vai ser enviado quando a conexão voltar.");
         onFinished("/academia/treino/concluido?pendente=1");
       } else {
-        toast.error(e instanceof Error ? e.message : "Erro ao salvar o treino");
+        toast.error(errorText(e, "Erro ao salvar o treino"));
       }
       return;
     }
@@ -285,7 +286,7 @@ function ActiveWorkoutView({
           await saveRoutine(routineFromWorkout(w, w.routine.name));
           toast.success("Ficha atualizada");
         } catch (e) {
-          toast.error(e instanceof Error ? e.message : "Não deu para atualizar a ficha");
+          toast.error(errorText(e, "Não deu para atualizar a ficha"));
         }
       }
       onFinished(`/academia/treino/concluido?id=${id}`);
@@ -550,7 +551,7 @@ function SaveAsRoutineSheet({ workout, onDone }: { workout: ActiveWorkout; onDon
       await saveRoutine(routineFromWorkout(workout, name));
       toast.success("Ficha criada");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Não deu para criar a ficha");
+      toast.error(errorText(e, "Não deu para criar a ficha"));
     }
     onDone();
   }

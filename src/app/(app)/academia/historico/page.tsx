@@ -3,6 +3,7 @@ import { addDaysISO, composeSP, currentYearMonth, monthBounds } from "@/lib/date
 import { workoutTotals } from "@/lib/gym/history";
 import { HistoryView } from "@/components/gym/history/history-view";
 import { GymLoadError } from "@/components/gym/gym-load-error";
+import { loadErrorText } from "@/lib/load-error";
 
 export default async function HistoricoPage() {
   const { year, month } = currentYearMonth();
@@ -16,7 +17,7 @@ export default async function HistoricoPage() {
     ]);
     data = { page, monthData, exercises };
   } catch (e) {
-    return <GymLoadError title="Histórico" message={e instanceof Error ? e.message : "Erro desconhecido"} />;
+    return <GymLoadError title="Histórico" message={loadErrorText(e)} />;
   }
   const names = Object.fromEntries(data.exercises.map((e) => [e.id, e.name]));
   const summary = {

@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthUser } from "@/lib/auth/user";
+import { SESSION_ENDED, UserError } from "@/lib/errors";
 
 /**
  * Guard de sessão único e reutilizável para Server Actions que mutam dados.
@@ -13,6 +14,6 @@ import { getAuthUser } from "@/lib/auth/user";
  */
 export async function requireUser() {
   const [supabase, user] = await Promise.all([createClient(), getAuthUser()]);
-  if (!user) throw new Error("Não autenticado");
+  if (!user) throw new UserError(SESSION_ENDED);
   return { supabase, user, userId: user.id };
 }

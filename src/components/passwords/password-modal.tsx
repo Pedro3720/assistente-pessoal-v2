@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { createPassword, updatePassword } from "@/lib/actions/password";
 import type { PasswordItem } from "@/types/password";
 import { useDesktopAutofocus } from "@/hooks/use-desktop-autofocus";
+import { errorText } from "@/lib/errors";
 
 function generatePassword(len = 16): string {
   const charset = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%&*?";
@@ -46,7 +47,7 @@ export function PasswordModal({ editing, onClose }: { editing: PasswordItem | nu
       else await createPassword(payload);
       onClose();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao salvar");
+      toast.error(errorText(e, "Erro ao salvar"));
     } finally {
       setSaving(false);
     }

@@ -11,6 +11,8 @@ import { autoLinkBills } from "@/lib/finance/bill-link";
 import { invoiceWindowFor } from "@/lib/finance/reconcile";
 import { categoryKindOf } from "@/lib/finance/card-credit";
 import { addDaysISO, todayISO } from "@/lib/dates";
+import { parseInput } from "@/lib/validation/parse";
+import { UserError } from "@/lib/errors";
 
 function revalidate() {
   revalidatePath("/financas");
@@ -68,8 +70,8 @@ const DUP_LIMIT = 5000;
 const MAX_INSERTS = 2000;
 
 export async function findImportDuplicates(raw: unknown): Promise<ExistingTx[]> {
-  const { bankId, cardId, from, to } = importRangeInput.parse(raw);
-  if ((bankId === null) === (cardId === null)) throw new Error("Escolha a conta ou o cartão de destino.");
+  const { bankId, cardId, from, to } = parseInput(importRangeInput, raw);
+  if ((bankId === null) === (cardId === null)) throw new UserError("Escolha a conta ou o cartão de destino.");
   const { supabase } = await requireUser();
   let q = supabase
     .from("transactions")
@@ -82,7 +84,7 @@ export async function findImportDuplicates(raw: unknown): Promise<ExistingTx[]> 
   const { data, error } = await q;
   if (error) throw new Error(error.message);
   // cortar a lista em silêncio deixaria duplicados passarem
-  if ((data ?? []).length >= DUP_LIMIT) throw new Error("Período grande demais para conferir duplicados. Importe um extrato menor.");
+  if ((data ?? []).length >= DUP_LIMIT) throw new UserError("Período grande demais para conferir duplicados. Importe um extrato menor.");
   return (data ?? []).map((r) => ({
     id: r.id as number,
     amount: Number(r.amount),
@@ -97,7 +99,7 @@ export async function findImportDuplicates(raw: unknown): Promise<ExistingTx[]> 
 
 /** Total da fatura de um vencimento, ou saldo da conta no fim de um dia, como estão gravados no Zênite. */
 export async function loadReconcile(raw: unknown): Promise<number | null> {
-  const input = reconcileInput.parse(raw);
+  const input = parseInput(reconcileInput, raw);
   const { supabase } = await requireUser();
   const sum = (rows: { amount: unknown; type: unknown }[], sign: (type: string) => number) =>
     Math.round(rows.reduce((s, r) => s + sign(String(r.type)) * (Number(r.amount) || 0), 0) * 100) / 100;
@@ -119,7 +121,7 @@ export async function loadReconcile(raw: unknown): Promise<number | null> {
     supabase.from("banks").select("opening_balance").eq("id", input.bankId).single(),
     supabase.from("transactions").select("amount,type").eq("bank_id", input.bankId).lte("occurred_on", input.date),
   ]);
-  if (bankRes.error || !bankRes.data) throw new Error("Conta não encontrada.");
+  if (bankRes.error || !bankRes.data) throw new UserError("Conta não encontrada.");
   if (txRes.error) throw new Error(txRes.error.message);
   const opening = Number(bankRes.data.opening_balance) || 0;
   return Math.round((opening + sum(txRes.data ?? [], (type) => (type === "income" ? 1 : -1))) * 100) / 100;
@@ -140,8 +142,8 @@ export type ImportResult = { imported: number; pending: number; transfers: numbe
  * O que vem de arquivo grava `source = 'ofx'` (a restrição do banco só aceita manual, ofx e pluggy).
  */
 export async function importStatement(raw: unknown): Promise<ImportResult> {
-  const { bankId, cardId, dueDate, rows, cardCycle } = importStatementInput.parse(raw);
-  if ((bankId === null) === (cardId === null)) throw new Error("Escolha a conta ou o cartão de destino.");
+  const { bankId, cardId, dueDate, rows, cardCycle } = parseInput(importStatementInput, raw);
+  if ((bankId === null) === (cardId === null)) throw new UserError("Escolha a conta ou o cartão de destino.");
   const { supabase, userId } = await requireUser();
   await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");
 
@@ -159,22 +161,22 @@ export async function importStatement(raw: unknown): Promise<ImportResult> {
   const catKind = new Map((catRes.data ?? []).map((c) => [c.id as number, c.kind as string]));
   const bankName = (id: number) => {
     const name = banks.get(id);
-    if (name === undefined) throw new Error("Conta não encontrada.");
+    if (name === undefined) throw new UserError("Conta não encontrada.");
     return name;
   };
   const checkCat = (id: number | null, type: string) => {
-    if (id !== null && catKind.get(id) !== type) throw new Error("Categoria não encontrada.");
+    if (id !== null && catKind.get(id) !== type) throw new UserError("Categoria não encontrada.");
   };
   if (bankId !== null) bankName(bankId);
 
   let card: { closing_day: number | null; due_day: number | null } | null = null;
   if (cardId !== null) {
     const { data, error } = await supabase.from("credit_cards").select("closing_day,due_day").eq("id", cardId).single();
-    if (error || !data) throw new Error("Cartão não encontrado.");
+    if (error || !data) throw new UserError("Cartão não encontrado.");
     card = data as { closing_day: number | null; due_day: number | null };
   }
   if (cardCycle) {
-    if (cardId === null) throw new Error("O ciclo só vale para a fatura de um cartão.");
+    if (cardId === null) throw new UserError("O ciclo só vale para a fatura de um cartão.");
     const { error } = await supabase
       .from("credit_cards")
       .update({ closing_day: cardCycle.closingDay, due_day: cardCycle.dueDay })
@@ -208,8 +210,8 @@ export async function importStatement(raw: unknown): Promise<ImportResult> {
       result.imported += 1;
       if (!r.reviewed) result.pending += 1;
     } else if (r.kind === "installment") {
-      if (!card || !dueDate) throw new Error("Parcelas só entram pela fatura do cartão, com vencimento.");
-      if (r.no > r.total) throw new Error("Parcela inválida.");
+      if (!card || !dueDate) throw new UserError("Parcelas só entram pela fatura do cartão, com vencimento.");
+      if (r.no > r.total) throw new UserError("Parcela inválida.");
       checkCat(r.categoryId, "expense");
       const dates = installmentDates(card, dueDate, r.no, r.total);
       const group = randomUUID();
@@ -232,8 +234,8 @@ export async function importStatement(raw: unknown): Promise<ImportResult> {
       if (!r.reviewed) result.pending += 1;
       result.installmentsCreated += dates.length - 1;
     } else if (r.kind === "transfer") {
-      if (bankId === null) throw new Error("Transferência só entra pelo extrato de uma conta.");
-      if (r.otherBankId === bankId) throw new Error("A transferência precisa ir para outra conta.");
+      if (bankId === null) throw new UserError("Transferência só entra pelo extrato de uma conta.");
+      if (r.otherBankId === bankId) throw new UserError("A transferência precisa ir para outra conta.");
       bankName(r.otherBankId);
       const from = r.direction === "out" ? bankId : r.otherBankId;
       const to = r.direction === "out" ? r.otherBankId : bankId;
@@ -251,7 +253,7 @@ export async function importStatement(raw: unknown): Promise<ImportResult> {
       result.transfers += 1;
     } else if (r.kind === "card_expense") {
       // gasto da conta pago com o Pix no crédito: entra na fatura do cartão, não mexe na conta
-      if (!cardIds.has(r.cardId)) throw new Error("Cartão não encontrado.");
+      if (!cardIds.has(r.cardId)) throw new UserError("Cartão não encontrado.");
       checkCat(r.categoryId, "expense");
       inserts.push({ ...blank, description: r.description, amount: r.amount, type: "expense", category_id: r.categoryId, occurred_on: r.date, reviewed: r.reviewed, bank_id: null, card_id: r.cardId });
       result.imported += 1;
@@ -260,23 +262,23 @@ export async function importStatement(raw: unknown): Promise<ImportResult> {
       // Pix no crédito: sai do cartão (entra na fatura) e entra na conta, como transferência (fora de Entrou e Saiu)
       const theCard = cardId ?? r.cardId;
       const theBank = bankId ?? r.bankId;
-      if (theCard === null || theBank === null) throw new Error("Escolha o cartão e a conta do Pix no crédito.");
-      if (!cardIds.has(theCard)) throw new Error("Cartão não encontrado.");
+      if (theCard === null || theBank === null) throw new UserError("Escolha o cartão e a conta do Pix no crédito.");
+      if (!cardIds.has(theCard)) throw new UserError("Cartão não encontrado.");
       bankName(theBank);
       const t = { ...blank, description: "Pix no crédito", amount: r.amount, occurred_on: r.date, is_transfer: true, transfer_group: randomUUID() };
       inserts.push({ ...t, type: "expense", bank_id: null, card_id: theCard }, { ...t, type: "income", bank_id: theBank, card_id: null });
       result.imported += 1;
       result.transfers += 1;
     } else {
-      if (bankId === null) throw new Error("Pagamento de fatura só entra pelo extrato de uma conta.");
-      if (!cardIds.has(r.cardId)) throw new Error("Cartão não encontrado.");
+      if (bankId === null) throw new UserError("Pagamento de fatura só entra pelo extrato de uma conta.");
+      if (!cardIds.has(r.cardId)) throw new UserError("Cartão não encontrado.");
       inserts.push({ ...blank, description: r.description, amount: r.amount, type: "expense", card_id: r.cardId, is_card_payment: true, occurred_on: r.date, reviewed: false });
       result.imported += 1;
       result.pending += 1;
     }
   }
 
-  if (inserts.length > MAX_INSERTS) throw new Error("Importação grande demais. Divida o arquivo.");
+  if (inserts.length > MAX_INSERTS) throw new UserError("Importação grande demais. Divida o arquivo.");
   const { data, error } = await supabase.from("transactions").insert(inserts).select("id");
   if (error) throw new Error(error.message);
   await autoLinkBills(supabase, userId, (data ?? []).map((x) => x.id as number));

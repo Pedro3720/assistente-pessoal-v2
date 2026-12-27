@@ -5,6 +5,7 @@ import { Bell, BellOff } from "lucide-react";
 import { toast } from "sonner";
 import { HERO_SOLID } from "@/components/immersive";
 import { pushSupported, subscribeToPush, unsubscribeFromPush, hasPushSubscription } from "@/lib/push/client";
+import { errorText } from "@/lib/errors";
 
 type UiState = "loading" | "unsupported" | "denied" | "on" | "off";
 
@@ -33,7 +34,7 @@ export function NotificationsSetup({ onChange }: { onChange?: () => void }) {
       }
       onChange?.();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao ativar notificações");
+      toast.error(errorText(e, "Erro ao ativar notificações"));
     } finally {
       setBusy(false);
     }
@@ -47,7 +48,7 @@ export function NotificationsSetup({ onChange }: { onChange?: () => void }) {
       toast.success("Notificações desativadas neste dispositivo.");
       onChange?.();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao desativar");
+      toast.error(errorText(e, "Erro ao desativar"));
     } finally {
       setBusy(false);
     }

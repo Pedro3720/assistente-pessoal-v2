@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth/session";
 import { enforceRate } from "@/lib/ratelimit";
 import { pluggy } from "@/lib/pluggy/client";
+import { UserError } from "@/lib/errors";
 
 export type FinanceResetCounts = {
   transactions: number;
@@ -43,7 +44,7 @@ export async function getFinanceResetCounts(): Promise<FinanceResetCounts> {
 export async function resetFinance(confirmText: string): Promise<{ pluggyFailed: number }> {
   const { supabase, userId } = await requireUser();
   await enforceRate("financeWrite", userId, "Muitas ações em pouco tempo. Aguarde um instante.");
-  if (confirmText.trim().toUpperCase() !== "ZERAR") throw new Error("Digite ZERAR para confirmar.");
+  if (confirmText.trim().toUpperCase() !== "ZERAR") throw new UserError("Digite ZERAR para confirmar.");
 
   const { data, error } = await supabase.rpc("reset_finance");
   if (error) throw new Error(`Não foi possível zerar Finanças: ${error.message}`);

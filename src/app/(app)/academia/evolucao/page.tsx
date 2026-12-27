@@ -3,6 +3,7 @@ import { addDaysISO, composeSP, currentYearMonth, monthBounds, todayISO } from "
 import { muscleSets, parseDateParam, parseMonthParam, weekStartOf, weekStreak } from "@/lib/gym/stats";
 import { EvolutionView } from "@/components/gym/evolution/evolution-view";
 import { GymLoadError } from "@/components/gym/gym-load-error";
+import { loadErrorText } from "@/lib/load-error";
 
 const range = (from: string, toExclusive: string) => [composeSP(from, "00:00"), composeSP(toExclusive, "00:00")] as const;
 
@@ -24,7 +25,7 @@ export default async function EvolucaoPage({ searchParams }: { searchParams: Pro
     ]);
     data = { weekWorkouts, monthWorkouts, counts, exercises };
   } catch (e) {
-    return <GymLoadError title="Evolução" message={e instanceof Error ? e.message : "Erro desconhecido"} />;
+    return <GymLoadError title="Evolução" message={loadErrorText(e)} />;
   }
   const info = new Map(data.exercises.map((e) => [e.id, e]));
   const sets = muscleSets(data.weekWorkouts, info);

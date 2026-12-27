@@ -15,6 +15,7 @@ import { ExerciseAvatar } from "./chips";
 import { ExercisePicker } from "./exercise-picker";
 import { SetTable } from "./set-table";
 import { useDesktopAutofocus } from "@/hooks/use-desktop-autofocus";
+import { errorText } from "@/lib/errors";
 
 type Item = RoutineExercise & { _k: number };
 let nextKey = 1;
@@ -199,7 +200,7 @@ function RoutineEditor({
         onDone();
       } else router.replace(`/academia/fichas/${id}`);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao salvar a ficha");
+      toast.error(errorText(e, "Erro ao salvar a ficha"));
     } finally {
       setSaving(false);
     }

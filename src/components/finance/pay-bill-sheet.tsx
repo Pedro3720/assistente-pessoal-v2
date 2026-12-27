@@ -9,6 +9,7 @@ import { formatBRL } from "@/lib/money";
 import { formatDateBR } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import type { BillOccurrence, Transaction } from "@/types/finance";
+import { errorText } from "@/lib/errors";
 
 type Choice = { kind: "link"; id: number } | { kind: "create" } | { kind: "none" };
 
@@ -59,7 +60,7 @@ function Body({
       toast.success(occ.type === "income" ? "Marcado como recebido." : "Marcado como pago.");
       close();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Erro ao salvar");
+      toast.error(errorText(err, "Erro ao salvar"));
     } finally {
       busy.current = false;
       setSaving(false);

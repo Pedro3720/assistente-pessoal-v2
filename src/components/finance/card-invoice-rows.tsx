@@ -11,6 +11,7 @@ import { formatBRL } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { isCardCredit } from "@/lib/finance/card-credit";
 import type { Category, Transaction } from "@/types/finance";
+import { errorText } from "@/lib/errors";
 
 /** "DD/MM" a partir de um "YYYY-MM-DD". */
 function ddmm(iso: string): string {
@@ -56,7 +57,7 @@ export function CardInvoiceRows({
       await updateTransactionCategory(t.id, novoId);
     } catch (e) {
       setOverrides((o) => ({ ...o, [t.id]: anterior }));
-      toast.error(e instanceof Error ? e.message : "Erro ao salvar categoria");
+      toast.error(errorText(e, "Erro ao salvar categoria"));
     } finally {
       setSavingId(null);
       setEditingId(null);

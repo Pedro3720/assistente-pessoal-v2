@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { MoneyInput, toMoneyInput } from "./money-input";
 import type { BankWithBalance } from "@/types/finance";
 import { useDesktopAutofocus } from "@/hooks/use-desktop-autofocus";
+import { errorText } from "@/lib/errors";
 
 const LABEL = "text-sm font-medium text-white/85";
 
@@ -50,7 +51,7 @@ function AccountFooter({ bank, onEdit }: { bank: BankWithBalance; onEdit: () => 
       toast.success("Conta excluída.");
       close();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao excluir");
+      toast.error(errorText(e, "Erro ao excluir"));
     }
   }
   return <SheetFooter danger={{ label: "Excluir", icon: Trash2, onClick: remove }} primary={{ label: "Editar", icon: Pencil, onClick: onEdit }} />;
@@ -67,7 +68,7 @@ function AccountBody({ bank, onImport, onStatement }: { bank: BankWithBalance; o
       toast.success("Conta sincronizada.");
       router.refresh();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao sincronizar");
+      toast.error(errorText(e, "Erro ao sincronizar"));
     } finally {
       setSyncing(false);
     }
@@ -126,7 +127,7 @@ function BankForm({ bank }: { bank?: BankWithBalance }) {
       toast.success("Conta salva.");
       close();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Erro ao salvar");
+      toast.error(errorText(err, "Erro ao salvar"));
     } finally {
       busy.current = false;
       setSaving(false);

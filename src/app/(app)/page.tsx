@@ -14,6 +14,7 @@ import { HeroAction, StatStrip, StatCard, GlassCard, CardLink, ListRow, DateTile
 import { LiveClock } from "@/components/dashboard/live-clock";
 import { BackgroundButton } from "@/components/appearance/background-button";
 import { SpendDonut } from "@/components/dashboard/spend-donut";
+import { loadErrorText } from "@/lib/load-error";
 
 function nextDay(date: string): string {
   const [y, m, d] = date.split("-").map(Number);
@@ -30,7 +31,7 @@ export default async function Dashboard() {
     getProfile(),
     getDashboardData().then(
       (data) => ({ ok: true as const, data }),
-      (e: unknown) => ({ ok: false as const, message: e instanceof Error ? e.message : "Erro desconhecido" })
+      (e: unknown) => ({ ok: false as const, message: loadErrorText(e) })
     ),
   ]);
   const displayName = profile?.display_name || user?.email?.split("@")[0] || "";

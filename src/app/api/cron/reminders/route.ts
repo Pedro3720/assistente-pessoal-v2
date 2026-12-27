@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import webpush from "web-push";
+import { sameBearer } from "@/lib/secret";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getDueReminders } from "@/lib/push/reminders";
 
@@ -8,8 +9,7 @@ export const runtime = "nodejs";
 type SubRow = { id: number; endpoint: string; p256dh: string; auth: string };
 
 export async function POST(req: NextRequest) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!sameBearer(req.headers.get("authorization"), process.env.CRON_SECRET)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const pub = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;

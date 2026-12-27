@@ -15,6 +15,7 @@ import { MoneyInput } from "./money-input";
 import { CategorySelect } from "./category-select";
 import type { BankWithBalance, CardWithInvoice, Category } from "@/types/finance";
 import { useDesktopAutofocus } from "@/hooks/use-desktop-autofocus";
+import { errorText } from "@/lib/errors";
 
 type Tipo = "expense" | "income" | "transfer" | "card";
 
@@ -97,7 +98,7 @@ function Form({ banks, cards, categories, defaultDate }: { banks: BankWithBalanc
       toast.success("Lançamento salvo.");
       close();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Erro ao salvar");
+      toast.error(errorText(err, "Erro ao salvar"));
     } finally {
       busy.current = false;
       setSaving(false);

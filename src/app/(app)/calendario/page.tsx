@@ -4,6 +4,7 @@ import { currentYearMonth, shiftMonth, todayISO, spDateParts } from "@/lib/dates
 import { calendarSummary, isUpcoming, weekEndISO, type CalendarSummary } from "@/lib/calendar/summary";
 import { CalendarView } from "@/components/calendar/calendar-view";
 import { GlassError } from "@/components/immersive";
+import { loadErrorText } from "@/lib/load-error";
 
 export default async function CalendarioPage({
   searchParams,
@@ -30,7 +31,7 @@ export default async function CalendarioPage({
       crosses || noneLeft ? (offset === 1 ? occurrences : await getEventsForMonth(nm.year, nm.month)) : [];
     summary = calendarSummary(current, following, today, nowTime);
   } catch (e) {
-    return <CalendarLoadError message={e instanceof Error ? e.message : "Erro desconhecido"} />;
+    return <CalendarLoadError message={loadErrorText(e)} />;
   }
 
   const google = await getGoogleConnection();

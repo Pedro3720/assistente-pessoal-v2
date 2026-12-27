@@ -2,6 +2,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireUser } from "@/lib/auth/session";
+import { UserError } from "@/lib/errors";
 import { appearanceInput, parseAppearance, type Appearance } from "@/lib/appearance/schema";
 import { uploadImageFile } from "@/lib/storage/upload";
 import { removeStoredBackground } from "@/lib/storage/background";
@@ -31,7 +32,7 @@ export async function updateAppearance(input: unknown): Promise<AppearanceResult
     await save(supabase, userId, next);
     return { ok: true, appearance: next };
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "Erro ao salvar o fundo." };
+    return { ok: false, error: e instanceof UserError ? e.message : "Erro ao salvar o fundo." };
   }
 }
 
@@ -47,6 +48,6 @@ export async function uploadBackground(formData: FormData): Promise<AppearanceRe
     if (current.customUrl && current.customUrl !== url) await removeStoredBackground(supabase, current.customUrl);
     return { ok: true, appearance: next };
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "Não foi possível enviar a foto." };
+    return { ok: false, error: e instanceof UserError ? e.message : "Não foi possível enviar a foto." };
   }
 }

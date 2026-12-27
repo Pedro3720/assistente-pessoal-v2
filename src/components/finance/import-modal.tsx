@@ -22,6 +22,7 @@ import { cardLabel } from "@/lib/finance/card-label";
 import { financeHref } from "./finance-tabs";
 import { CategorySelect } from "./category-select";
 import type { BankWithBalance, CardWithInvoice, Category } from "@/types/finance";
+import { errorText } from "@/lib/errors";
 
 type Step = "upload" | "categorize" | "done";
 type Filter = "all" | "pending" | "dup";
@@ -211,7 +212,7 @@ export function ImportModal({
         setDoneBlocks([]);
         openBlock(list[0], ctx);
       } catch (e) {
-        setError(e instanceof Error ? e.message : "Erro ao ler o arquivo.");
+        setError(errorText(e, "Erro ao ler o arquivo."));
       } finally {
         setReading(false);
       }
@@ -398,7 +399,7 @@ export function ImportModal({
       setStep("done");
       router.refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Erro ao importar.");
+      setError(errorText(e, "Erro ao importar."));
       // a gravação pode ter dado certo e só a resposta se perdeu: confere os duplicados de novo antes de
       // deixar tentar outra vez
       setDupTick((t) => t + 1);

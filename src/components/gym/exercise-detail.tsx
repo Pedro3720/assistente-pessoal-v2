@@ -8,6 +8,7 @@ import { deleteExercise } from "@/lib/actions/gym";
 import { EQUIPMENT_LABEL, KIND_LABEL, MUSCLE_LABEL } from "@/lib/gym/constants";
 import type { GymExercise } from "@/types/gym";
 import { ExerciseAvatar } from "./chips";
+import { errorText } from "@/lib/errors";
 
 /** Detalhe do exercício: dados, e Editar/Excluir (próprio) ou "Duplicar e editar" (da base). */
 export function ExerciseDetail({
@@ -31,7 +32,7 @@ export function ExerciseDetail({
       toast.success(r === "archived" ? "Exercício arquivado (está em uso)" : "Exercício excluído");
       onClose();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao excluir o exercício");
+      toast.error(errorText(e, "Erro ao excluir o exercício"));
     }
   }
 

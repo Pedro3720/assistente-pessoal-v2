@@ -18,6 +18,7 @@ import { FolderSheet } from "./folder-sheet";
 import { MoveRoutineSheet } from "./move-routine-sheet";
 import { RoutineCard } from "./routine-card";
 import { ChooseRoutineSheet } from "./choose-routine-sheet";
+import { errorText } from "@/lib/errors";
 
 const COLLAPSED_KEY = "gym-folder-collapsed";
 const folderKey = (id: number | null) => (id === null ? "none" : String(id));
@@ -99,7 +100,7 @@ export function GymHome({
     setFolders(ordered.map((f, i) => ({ ...f, position: i })));
     reorderFolders(ordered.map((f) => f.id)).catch((err) => {
       setFolders(prev);
-      toast.error(err instanceof Error ? err.message : "Erro ao reordenar as pastas");
+      toast.error(errorText(err, "Erro ao reordenar as pastas"));
     });
   }
 
@@ -115,7 +116,7 @@ export function GymHome({
     setRoutines(routines.map((r) => (pos.has(r.id) ? { ...r, position: pos.get(r.id)! } : r)));
     reorderRoutines(ordered.map((r) => r.id)).catch((err) => {
       setRoutines(prev);
-      toast.error(err instanceof Error ? err.message : "Erro ao reordenar as fichas");
+      toast.error(errorText(err, "Erro ao reordenar as fichas"));
     });
   }
 
@@ -128,7 +129,7 @@ export function GymHome({
       toast.success("Ficha excluída");
     } catch (err) {
       setRoutines(prev);
-      toast.error(err instanceof Error ? err.message : "Erro ao excluir a ficha");
+      toast.error(errorText(err, "Erro ao excluir a ficha"));
     }
   }
 
@@ -137,7 +138,7 @@ export function GymHome({
       await duplicateRoutineAction(r.id);
       toast.success("Ficha duplicada");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Erro ao duplicar a ficha");
+      toast.error(errorText(err, "Erro ao duplicar a ficha"));
     }
   }
 
@@ -149,7 +150,7 @@ export function GymHome({
       await deleteFolder(f.id);
       toast.success("Pasta excluída");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Erro ao excluir a pasta");
+      toast.error(errorText(err, "Erro ao excluir a pasta"));
     }
   }
 

@@ -8,6 +8,8 @@ import { idParam, categoryIdParam } from "@/lib/validation/common";
 import { rulePatternInput } from "@/lib/validation/finance";
 import { normalizeText } from "@/lib/finance/text";
 import { matchRule } from "@/lib/finance/rules";
+import { parseInput } from "@/lib/validation/parse";
+import { UserError } from "@/lib/errors";
 
 function revalidate() {
   revalidatePath("/financas");
@@ -25,8 +27,8 @@ export async function reviewTransaction(
   categoryId: number | null,
   rulePattern: string | null
 ): Promise<{ applied: number }> {
-  const rowId = idParam.parse(id);
-  const catId = categoryIdParam.parse(categoryId);
+  const rowId = parseInput(idParam, id);
+  const catId = parseInput(categoryIdParam, categoryId);
   const { supabase, userId } = await requireUser();
   await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");
 
@@ -62,8 +64,8 @@ export async function reviewTransaction(
 
   let applied = 0;
   if (rulePattern !== null && catId !== null) {
-    const pattern = normalizeText(rulePatternInput.parse(rulePattern));
-    if (pattern.length < 2) throw new Error("Texto da regra muito curto");
+    const pattern = normalizeText(parseInput(rulePatternInput, rulePattern));
+    if (pattern.length < 2) throw new UserError("Texto da regra muito curto");
     const { error: ruleErr } = await supabase
       .from("category_rules")
       .upsert({ user_id: userId, pattern, category_id: catId }, { onConflict: "user_id,pattern" });
@@ -92,7 +94,7 @@ const idsParam = z.array(idParam).min(1).max(500);
 
 /** Marca como revisados (botão "Revisado" da linha e "Marcar tudo como revisado"). */
 export async function markReviewed(ids: number[]) {
-  const rowIds = idsParam.parse(ids);
+  const rowIds = parseInput(idsParam, ids);
   const { supabase, userId } = await requireUser();
   await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");
 
@@ -102,7 +104,7 @@ export async function markReviewed(ids: number[]) {
 }
 
 export async function deleteCategoryRule(id: number) {
-  const rowId = idParam.parse(id);
+  const rowId = parseInput(idParam, id);
   const { supabase, userId } = await requireUser();
   await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");
 

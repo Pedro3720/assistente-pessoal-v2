@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/auth/session";
 import { idParam } from "@/lib/validation/common";
 import { taskInput, statusSchema, reorderInput, taskCategoryInput } from "@/lib/validation/task";
 import type { PostgrestError } from "@supabase/supabase-js";
+import { parseInput } from "@/lib/validation/parse";
 
 /** Colunas opcionais que podem não existir se a migração ainda não foi rodada. */
 const OPTIONAL_TASK_COLUMNS = ["category_id", "due_time", "reminder_minutes"] as const;
@@ -42,7 +43,7 @@ function revalidate() {
 }
 
 export async function createTask(raw: unknown) {
-  const input = taskInput.parse(raw);
+  const input = parseInput(taskInput, raw);
   const { supabase, userId } = await requireUser();
   const { data: top } = await supabase
     .from("tasks")
@@ -60,21 +61,16 @@ export async function createTask(raw: unknown) {
 }
 
 export async function reorderTasks(ids: unknown) {
-  const order = reorderInput.parse(ids);
+  const order = parseInput(reorderInput, ids);
   const { supabase } = await requireUser();
-  const results = await Promise.all(
-    order.map((id, index) =>
-      supabase.from("tasks").update({ position: index }).eq("id", id)
-    )
-  );
-  const failed = results.find((r) => r.error);
-  if (failed?.error) throw new Error(failed.error.message);
+  const { error } = await supabase.rpc("reorder_tasks", { p_ids: order });
+  if (error) throw new Error(error.message);
   revalidate();
 }
 
 export async function updateTask(id: number, raw: unknown) {
-  const rowId = idParam.parse(id);
-  const input = taskInput.parse(raw);
+  const rowId = parseInput(idParam, id);
+  const input = parseInput(taskInput, raw);
   const { supabase } = await requireUser();
   await writeTolerant(
     (payload) => supabase.from("tasks").update(payload).eq("id", rowId).then((r) => ({ error: r.error })),
@@ -84,8 +80,8 @@ export async function updateTask(id: number, raw: unknown) {
 }
 
 export async function setTaskStatus(id: number, status: unknown) {
-  const rowId = idParam.parse(id);
-  const value = statusSchema.parse(status);
+  const rowId = parseInput(idParam, id);
+  const value = parseInput(statusSchema, status);
   const { supabase } = await requireUser();
   const { error } = await supabase.from("tasks").update({ status: value }).eq("id", rowId);
   if (error) throw new Error(error.message);
@@ -93,7 +89,7 @@ export async function setTaskStatus(id: number, status: unknown) {
 }
 
 export async function deleteTask(id: number) {
-  const rowId = idParam.parse(id);
+  const rowId = parseInput(idParam, id);
   const { supabase } = await requireUser();
   const { error } = await supabase.from("tasks").delete().eq("id", rowId);
   if (error) throw new Error(error.message);
@@ -103,7 +99,7 @@ export async function deleteTask(id: number) {
 // ── Categorias de tarefas (#29) ─────────────────────────────
 
 export async function createTaskCategory(raw: unknown) {
-  const input = taskCategoryInput.parse(raw);
+  const input = parseInput(taskCategoryInput, raw);
   const { supabase, userId } = await requireUser();
   const { error } = await supabase.from("task_categories").insert({ ...input, user_id: userId });
   if (error) throw new Error(error.message);
@@ -111,8 +107,8 @@ export async function createTaskCategory(raw: unknown) {
 }
 
 export async function updateTaskCategory(id: number, raw: unknown) {
-  const rowId = idParam.parse(id);
-  const input = taskCategoryInput.parse(raw);
+  const rowId = parseInput(idParam, id);
+  const input = parseInput(taskCategoryInput, raw);
   const { supabase } = await requireUser();
   const { error } = await supabase.from("task_categories").update(input).eq("id", rowId);
   if (error) throw new Error(error.message);
@@ -120,7 +116,7 @@ export async function updateTaskCategory(id: number, raw: unknown) {
 }
 
 export async function deleteTaskCategory(id: number) {
-  const rowId = idParam.parse(id);
+  const rowId = parseInput(idParam, id);
   const { supabase } = await requireUser();
   const { error } = await supabase.from("task_categories").delete().eq("id", rowId);
   if (error) throw new Error(error.message);

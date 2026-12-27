@@ -23,6 +23,7 @@ import { GoogleConnectButton } from "./google-connect-button";
 import { GoogleImportButton } from "./google-import-button";
 import type { CalendarEvent } from "@/types/calendar";
 import type { EventOccurrence } from "@/lib/data/calendar";
+import { errorText } from "@/lib/errors";
 
 function pad(n: number) {
   return String(n).padStart(2, "0");
@@ -115,7 +116,7 @@ export function CalendarView({
       setViewing(null);
       setDayPopup(null);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao excluir");
+      toast.error(errorText(e, "Erro ao excluir"));
     }
   }
   function clickDay(dateStr: string) {

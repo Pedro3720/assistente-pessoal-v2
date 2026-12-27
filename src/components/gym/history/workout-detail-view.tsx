@@ -17,6 +17,7 @@ import type { Equipment, ExerciseKind, Muscle } from "@/types/gym";
 import { ExerciseAvatar } from "../chips";
 import { NumberCell } from "../set-table";
 import { volumeText } from "./history-view";
+import { errorText } from "@/lib/errors";
 
 const WHEN = new Intl.DateTimeFormat("pt-BR", {
   timeZone: "America/Sao_Paulo",
@@ -50,7 +51,7 @@ export function WorkoutDetailView({
       toast.success("Treino excluído");
       router.push("/academia/historico");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao excluir o treino");
+      toast.error(errorText(e, "Erro ao excluir o treino"));
     }
   }
 
@@ -154,7 +155,7 @@ function EditWorkoutSheet({ workout, info, onClose }: { workout: WorkoutDetail; 
       toast.success("Treino atualizado");
       onClose();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao salvar o treino");
+      toast.error(errorText(e, "Erro ao salvar o treino"));
       setSaving(false);
     }
   }

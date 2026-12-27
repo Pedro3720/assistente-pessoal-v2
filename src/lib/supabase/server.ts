@@ -1,5 +1,6 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { DB_TIMEOUT_MS, timeoutFetch } from "@/lib/timeout-fetch";
 
 type CookieToSet = { name: string; value: string; options: CookieOptions };
 
@@ -15,6 +16,7 @@ export async function createClient() {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
+      global: { fetch: timeoutFetch(DB_TIMEOUT_MS) },
       cookies: {
         getAll() {
           return cookieStore.getAll();
