@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { resizeImage } from "@/lib/images";
 import { createSuggestion, setSuggestionStatus, deleteSuggestion } from "@/lib/actions/suggestion";
 import { formatDateBR } from "@/lib/dates";
+import { useDraft } from "@/hooks/use-draft";
 import type { Suggestion } from "@/types/suggestion";
 import { errorText } from "@/lib/errors";
 
@@ -23,6 +24,13 @@ export function SuggestionsView({ suggestions }: { suggestions: Suggestion[] }) 
   const [saving, setSaving] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  // as fotos não cabem no rascunho; o texto volta
+  useDraft("sugestao:nova", "", { title, description }, (d) => {
+    if (d.title !== undefined) setTitle(d.title);
+    if (d.description !== undefined) setDescription(d.description);
+  }, false);
 
   async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
     const picked = Array.from(e.target.files ?? []);
@@ -54,17 +62,17 @@ export function SuggestionsView({ suggestions }: { suggestions: Suggestion[] }) 
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const form = e.currentTarget;
     const fd = new FormData();
-    fd.set("title", (form.elements.namedItem("title") as HTMLInputElement).value);
-    fd.set("description", (form.elements.namedItem("description") as HTMLTextAreaElement).value);
+    fd.set("title", title);
+    fd.set("description", description);
     for (const f of files) fd.append("image_files", f);
 
     setSaving(true);
     try {
       await createSuggestion(fd);
       toast.success("Sugestão registrada");
-      form.reset();
+      setTitle("");
+      setDescription("");
       clearFiles();
     } catch (err) {
       toast.error(errorText(err, "Erro ao registrar"));
@@ -96,13 +104,16 @@ export function SuggestionsView({ suggestions }: { suggestions: Suggestion[] }) 
         <form id="sugg-form" onSubmit={handleSubmit} className="scroll-mt-24 space-y-4">
           <div className="space-y-1.5">
             <label htmlFor="title" className="text-sm font-medium text-white/85">Título</label>
-            <input id="title" name="title" placeholder="Resumo da melhoria/problema" required className={GLASS_FIELD} />
+            <input id="title" name="title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} placeholder="Resumo da melhoria/problema" required className={GLASS_FIELD} />
           </div>
           <div className="space-y-1.5">
             <label htmlFor="description" className="text-sm font-medium text-white/85">Descrição</label>
             <textarea
               id="description"
               name="description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              maxLength={4000}
               rows={4}
               placeholder="Explique o que gostaria de melhorar…"
               className={`${GLASS_FIELD} resize-none`}
@@ -148,7 +159,7 @@ export function SuggestionsView({ suggestions }: { suggestions: Suggestion[] }) 
 
       <GlassCard title="Registradas" body="list">
         {suggestions.length === 0 ? (
-          <GlassEmpty lottie="/lottie/empty-suggestions.lottie" text="Nenhuma sugestão ainda." />
+          <GlassEmpty text="Nenhuma sugestão ainda." />
         ) : (
           suggestions.map((s) => {
             const imgs = imagesOf(s);

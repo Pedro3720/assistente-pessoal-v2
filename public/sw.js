@@ -48,6 +48,8 @@ self.addEventListener("fetch", (event) => {
               const copy = res.clone();
               caches.open(PAGES).then((c) => c.put(pageKey(url), copy));
             }
+            // servidor fora do ar: o treino continua pela cópia guardada
+            if (res.status >= 500) return caches.match(pageKey(url), { cacheName: PAGES }).then((saved) => saved || res);
             return res;
           })
           .catch(async () => (await caches.match(pageKey(url), { cacheName: PAGES })) || caches.match("/offline.html"))

@@ -3,6 +3,9 @@ import { getValidAccessToken } from "./tokens";
 import { monthBounds, spDateParts } from "@/lib/dates";
 import type { CalendarEvent } from "@/types/calendar";
 import { UserError } from "@/lib/errors";
+import { EXTERNAL_TIMEOUT_MS, timeoutFetch } from "@/lib/timeout-fetch";
+
+const googleFetch = timeoutFetch(EXTERNAL_TIMEOUT_MS);
 
 const TZ = "America/Sao_Paulo";
 
@@ -39,7 +42,7 @@ export async function pushEvent(userId: string, event: CalendarEvent): Promise<s
     ? `${GOOGLE.calendarApi}/calendars/primary/events/${event.google_event_id}`
     : `${GOOGLE.calendarApi}/calendars/primary/events`;
 
-  const res = await fetch(url, {
+  const res = await googleFetch(url, {
     method: isUpdate ? "PATCH" : "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify(buildBody(event)),
@@ -52,7 +55,7 @@ export async function pushEvent(userId: string, event: CalendarEvent): Promise<s
 export async function deleteGoogleEvent(userId: string, googleEventId: string): Promise<void> {
   const token = await getValidAccessToken(userId);
   if (!token) return;
-  await fetch(`${GOOGLE.calendarApi}/calendars/primary/events/${googleEventId}`, {
+  await googleFetch(`${GOOGLE.calendarApi}/calendars/primary/events/${googleEventId}`, {
     method: "DELETE",
     headers: { Authorization: `Bearer ${token}` },
   });
@@ -79,7 +82,7 @@ export async function fetchGoogleEvents(userId: string, year: number, month: num
     orderBy: "startTime",
     maxResults: "250",
   });
-  const res = await fetch(`${GOOGLE.calendarApi}/calendars/primary/events?${params.toString()}`, {
+  const res = await googleFetch(`${GOOGLE.calendarApi}/calendars/primary/events?${params.toString()}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) throw new UserError("Falha ao buscar eventos do Google");

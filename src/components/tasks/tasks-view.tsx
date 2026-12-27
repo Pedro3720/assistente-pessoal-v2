@@ -181,7 +181,6 @@ export function TasksView({ tasks, categories }: { tasks: Task[]; categories: Ta
       {shown.length === 0 ? (
         <GlassCard body="none">
           <GlassEmpty
-            lottie="/lottie/empty-tasks.lottie"
             text="Nenhuma tarefa aqui."
             action={
               <HeroAction icon={Plus} variant="solid" onClick={() => { setEditing(null); setModalOpen(true); }}>

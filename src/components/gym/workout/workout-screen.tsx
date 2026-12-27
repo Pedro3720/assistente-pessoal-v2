@@ -38,18 +38,8 @@ import { Keypad } from "./keypad";
 import { RestSettingsSheet } from "./rest-settings-sheet";
 import { useActiveWorkout, useBeep, useNow, useWakeLock } from "./use-workout";
 import { WorkoutExerciseCard, type FieldRef } from "./workout-exercise-card";
-import { errorText } from "@/lib/errors";
-
-function uuid(): string {
-  if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
-  return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) =>
-    (Number(c) ^ (Math.random() * 16) >> (Number(c) / 4)).toString(16)
-  );
-}
-
-const isNetworkError = (e: unknown) =>
-  (typeof navigator !== "undefined" && !navigator.onLine) ||
-  (e instanceof Error && /fetch|network|failed to|load failed|connection/i.test(e.message));
+import { errorText, isConnectionError } from "@/lib/errors";
+import { uuid } from "@/lib/uuid";
 
 export function WorkoutScreen({
   userId,
@@ -264,7 +254,7 @@ function ActiveWorkoutView({
       id = await saveWorkout(payload);
     } catch (e) {
       setSaving(false);
-      if (isNetworkError(e)) {
+      if (isConnectionError(e)) {
         pushPending(userId, payload);
         toast.message("Sem internet: o treino fica guardado e vai ser enviado quando a conexão voltar.");
         onFinished("/academia/treino/concluido?pendente=1");

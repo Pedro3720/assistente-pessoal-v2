@@ -9,6 +9,7 @@ import { fade, fadeScale } from "@/lib/motion";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useDrawerClose } from "@/hooks/use-drawer-close";
+import { draftKey, dropDraft } from "@/lib/drafts";
 import { cn } from "@/lib/utils";
 import { isEditableTarget } from "@/lib/keyboard";
 import { HERO_GLASS, HERO_SOLID } from "./hero-action";
@@ -222,7 +223,8 @@ export function SheetFooter({
   danger,
 }: {
   primary: FooterAction & { onClick?: () => void; type?: "button" | "submit"; form?: string; disabled?: boolean };
-  secondary?: FooterAction & { onClick?: () => void };
+  /** `draft`: nome do rascunho que o Cancelar joga fora (fechar arrastando o painel guarda). */
+  secondary?: FooterAction & { onClick?: () => void; draft?: string };
   danger?: FooterAction & { onClick: () => void };
 }) {
   const closeSheet = useSheetClose();
@@ -245,7 +247,7 @@ export function SheetFooter({
         {secondary && (
           <button
             type="button"
-            onClick={secondary.onClick ?? closeSheet}
+            onClick={secondary.onClick ?? (() => { if (secondary.draft) dropDraft(draftKey(secondary.draft)); closeSheet(); })}
             className={cn(HERO_GLASS, "flex-1 justify-center gap-1.5 md:flex-none")}
           >
             {SecondaryIcon && <SecondaryIcon className="h-4 w-4" />}

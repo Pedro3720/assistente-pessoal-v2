@@ -1,6 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
 import { encryptSecret, decryptSecret } from "@/lib/crypto";
 import { GOOGLE } from "./config";
+import { EXTERNAL_TIMEOUT_MS, timeoutFetch } from "@/lib/timeout-fetch";
+
+const googleFetch = timeoutFetch(EXTERNAL_TIMEOUT_MS);
 
 export interface GoogleTokenResponse {
   access_token: string;
@@ -44,7 +47,7 @@ export async function getValidAccessToken(userId: string): Promise<string | null
   const refresh = data.refresh_token ? decryptSecret(data.refresh_token as string) : "";
   if (!refresh) return null;
 
-  const res = await fetch(GOOGLE.tokenUrl, {
+  const res = await googleFetch(GOOGLE.tokenUrl, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({

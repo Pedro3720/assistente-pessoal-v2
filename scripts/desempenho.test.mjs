@@ -60,6 +60,7 @@ const REFRESH_PERMITIDO = {
   "src/components/finance/pluggy-connections.tsx": 2, // Pluggy: desconectar e sincronizar
   "src/components/finance/account-sheet.tsx": 1, // Pluggy: sincronizar
   "src/components/calendar/google-import-button.tsx": 1, // Google Agenda
+  "src/components/session-care.tsx": 1, // volta ao app depois de 10 min fora: dados velhos
 };
 
 function refreshCount(prefix) {

@@ -13,6 +13,7 @@ import { MoneyInput, toMoneyInput } from "./money-input";
 import { cardLabel } from "@/lib/finance/card-label";
 import { CategorySelect } from "./category-select";
 import type { Bill, BillRepeat, BankWithBalance, CardWithInvoice, Category, TxType } from "@/types/finance";
+import { useDraft } from "@/hooks/use-draft";
 import { useDesktopAutofocus } from "@/hooks/use-desktop-autofocus";
 import { errorText } from "@/lib/errors";
 
@@ -39,13 +40,16 @@ export function BillFormSheet({
   onClose: () => void;
 }) {
   return (
-    <GlassSheet title={bill ? "Editar conta" : "Nova conta"} onClose={onClose} footer={<Footer bill={bill} />}>
+    <GlassSheet title={bill ? "Editar conta" : "Nova conta"} onClose={onClose} footer={<Footer bill={bill} draftName={billDraftName(bill, draft)} />}>
       <Form bill={bill} draft={draft} defaultDate={defaultDate} categories={categories} banks={banks} cards={cards} />
     </GlassSheet>
   );
 }
 
-function Footer({ bill }: { bill?: Bill }) {
+/** Rascunho no aparelho. As contas sugeridas pelo histórico já vêm preenchidas e não guardam. */
+const billDraftName = (bill?: Bill, draft?: BillDraft) => (bill ? `conta:${bill.id}` : draft ? null : "conta:nova");
+
+function Footer({ bill, draftName }: { bill?: Bill; draftName: string | null }) {
   const confirm = useConfirm();
   const close = useSheetClose();
   async function remove() {
@@ -62,7 +66,7 @@ function Footer({ bill }: { bill?: Bill }) {
   return (
     <SheetFooter
       danger={bill ? { label: "Excluir", icon: Trash2, onClick: remove } : undefined}
-      secondary={{ label: "Cancelar" }}
+      secondary={{ label: "Cancelar", draft: draftName ?? undefined }}
       primary={{ label: "Salvar", icon: Check, type: "submit", form: "bill-form" }}
     />
   );
@@ -82,6 +86,21 @@ function Form({ bill, draft, defaultDate, categories, banks, cards }: { bill?: B
   const [active, setActive] = useState(src.active ?? true);
   const [saving, setSaving] = useState(false);
   const busy = useRef(false);
+  const saved = useDraft(
+    billDraftName(bill, draft),
+    bill ? JSON.stringify(bill) : "",
+    { type, description, amount, dueDate, repeat, categoryId, payWith, active },
+    (d) => {
+      if (d.type) setType(d.type);
+      if (d.description !== undefined) setDescription(d.description);
+      if (d.amount !== undefined) setAmount(d.amount);
+      if (d.dueDate) setDueDate(d.dueDate);
+      if (d.repeat) setRepeat(d.repeat);
+      if (d.categoryId !== undefined) setCategoryId(d.categoryId);
+      if (d.payWith !== undefined) setPayWith(d.payWith);
+      if (d.active !== undefined) setActive(d.active);
+    }
+  );
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -99,6 +118,7 @@ function Form({ bill, draft, defaultDate, categories, banks, cards }: { bill?: B
       };
       if (bill) await updateBill(bill.id, input);
       else await createBill(input);
+      saved.done();
       toast.success("Conta salva.");
       close();
     } catch (err) {

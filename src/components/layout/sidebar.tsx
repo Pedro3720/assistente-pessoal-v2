@@ -1,7 +1,7 @@
 "use client";
 
 import { Link } from "next-view-transitions";
-import { clearPageCache } from "@/lib/pwa/offline";
+import { leaveAccount } from "@/lib/leave";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -181,7 +181,7 @@ export function Sidebar({
             <span className="block truncate text-xs text-sidebar-foreground/40">{userEmail}</span>
           </span>
         </Link>
-        <form action={logout} onSubmit={clearPageCache}>
+        <form action={logout} onSubmit={leaveAccount}>
           <button
             type="submit"
             title="Sair"

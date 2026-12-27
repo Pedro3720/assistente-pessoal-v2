@@ -11,6 +11,7 @@ import { AppearanceProvider } from "@/components/appearance/appearance-provider"
 import { BackgroundLayer } from "@/components/appearance/background-layer";
 import { ConfirmProvider } from "@/components/immersive";
 import { DEFAULT_APPEARANCE } from "@/lib/appearance/schema";
+import { SessionCare } from "@/components/session-care";
 import { WorkoutBanner } from "@/components/gym/workout/workout-banner";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -26,7 +27,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <ConfirmProvider>
       <AppearanceProvider initial={profile?.appearance ?? DEFAULT_APPEARANCE}>
         <BackgroundLayer />
-        <div className="flex min-h-dvh md:h-screen md:overflow-hidden">
+        <SessionCare userId={user.id} />
+        <div data-conta={user.id} className="flex min-h-dvh md:h-screen md:overflow-hidden">
           <Sidebar
             userEmail={user.email ?? ""}
             displayName={profile?.display_name ?? ""}

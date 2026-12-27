@@ -14,6 +14,7 @@ import { ActionSheet } from "./action-sheet";
 import { ExerciseAvatar } from "./chips";
 import { ExercisePicker } from "./exercise-picker";
 import { SetTable } from "./set-table";
+import { useDraft } from "@/hooks/use-draft";
 import { useDesktopAutofocus } from "@/hooks/use-desktop-autofocus";
 import { errorText } from "@/lib/errors";
 
@@ -165,6 +166,18 @@ function RoutineEditor({
 
   const draft: RoutineDraft = { name, notes, folder_id: folderId, exercises: items };
   const dirty = routineChanged(original.current, draft);
+  const draftName = `ficha:${routine?.id ?? "nova"}`;
+  const kept = useDraft(
+    draftName,
+    routine ? JSON.stringify(toDraft(routine)) : "",
+    { name, notes, folderId, exercises: items.map(({ exercise_id, notes: n, sets }) => ({ exercise_id, notes: n, sets })) },
+    (d) => {
+      if (d.name !== undefined) setName(d.name);
+      if (d.notes !== undefined) setNotes(d.notes);
+      if (d.folderId !== undefined) setFolderId(d.folderId);
+      if (d.exercises) setItems(withKeys(d.exercises));
+    }
+  );
 
   // aviso do navegador ao fechar a aba com alterações
   useEffect(() => {
@@ -176,6 +189,7 @@ function RoutineEditor({
 
   async function cancel() {
     if (dirty && !(await confirm({ title: "Descartar alterações?", message: "O que você mudou nesta ficha vai ser perdido.", confirmLabel: "Descartar", tone: "danger" }))) return;
+    kept.done();
     if (routine) onDone();
     else router.push("/academia");
   }
@@ -194,6 +208,7 @@ function RoutineEditor({
         folder_id: folderId,
         exercises: items.map(({ exercise_id, notes: n, sets }) => ({ exercise_id, notes: n || null, sets })),
       });
+      kept.done();
       toast.success(routine ? "Ficha salva" : "Ficha criada");
       if (routine) {
         original.current = draft;

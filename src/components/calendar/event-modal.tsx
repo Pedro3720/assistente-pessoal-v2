@@ -11,6 +11,7 @@ import { createEvent, updateEvent } from "@/lib/actions/calendar";
 import { composeSP, spDateParts, todayISO } from "@/lib/dates";
 import { EVENT_CATEGORIES, REPEAT_OPTIONS, REMINDER_OPTIONS } from "@/lib/calendar/constants";
 import type { CalendarEvent, EventRepeat } from "@/types/calendar";
+import { useDraft } from "@/hooks/use-draft";
 import { useDesktopAutofocus } from "@/hooks/use-desktop-autofocus";
 import { errorText } from "@/lib/errors";
 
@@ -39,6 +40,25 @@ export function EventModal({
   const [description, setDescription] = useState(editing?.description ?? "");
   const [saving, setSaving] = useState(false);
 
+  const draftName = editing ? `evento:${editing.id}` : "evento:novo";
+  const draft = useDraft(
+    draftName,
+    editing ? JSON.stringify(editing) : "",
+    { title, category, color, startDate, startTime, endDate, endTime, repeat, reminder, description },
+    (d) => {
+      if (d.title !== undefined) setTitle(d.title);
+      if (d.category) setCategory(d.category);
+      if (d.color) setColor(d.color);
+      if (d.startDate) setStartDate(d.startDate);
+      if (d.startTime !== undefined) setStartTime(d.startTime);
+      if (d.endDate) setEndDate(d.endDate);
+      if (d.endTime !== undefined) setEndTime(d.endTime);
+      if (d.repeat) setRepeat(d.repeat);
+      if (d.reminder !== undefined) setReminder(d.reminder);
+      if (d.description !== undefined) setDescription(d.description);
+    }
+  );
+
   async function save() {
     if (!title.trim()) {
       toast.error("O título é obrigatório.");
@@ -63,6 +83,7 @@ export function EventModal({
     try {
       if (editing) await updateEvent(editing.id, payload);
       else await createEvent(payload);
+      draft.done();
       onClose();
     } catch (e) {
       toast.error(errorText(e, "Erro ao salvar"));
@@ -78,7 +99,7 @@ export function EventModal({
       size="lg"
       footer={
         <SheetFooter
-          secondary={{ label: "Cancelar" }}
+          secondary={{ label: "Cancelar", draft: draftName }}
           primary={{
             label: saving ? "Salvando..." : editing ? "Atualizar" : "Salvar",
             onClick: save,

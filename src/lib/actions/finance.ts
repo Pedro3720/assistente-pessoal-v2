@@ -148,15 +148,29 @@ export async function deleteCard(id: number) {
 }
 
 // ─── Transações ───────────────────────────────────────────
-export async function createTransaction(raw: unknown): Promise<{ id: number }> {
+/** Chave da tentativa vinda do formulário (ver a migração 33): reenviar o mesmo lançamento não grava duas vezes. */
+const clientKeyParam = uuidParam.optional();
+
+/** O banco recusou porque esta tentativa já tinha sido gravada: para a pessoa, está salvo. */
+const alreadySaved = (error: { code?: string; message: string }) =>
+  error.code === "23505" && error.message.includes("transactions_client_key_uidx");
+
+export async function createTransaction(raw: unknown, clientKey?: string): Promise<{ id: number }> {
+  const client_key = parseInput(clientKeyParam, clientKey) ?? null;
   const input = normalizeTx(parseInput(transactionInput, raw));
   const { supabase, userId } = await requireUser();
   await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");
   const { data, error } = await supabase
     .from("transactions")
-    .insert({ ...input, user_id: userId })
+    .insert({ ...input, client_key, user_id: userId })
     .select("id")
     .single();
+  if (error && alreadySaved(error)) {
+    const { data: saved, error: e } = await supabase.from("transactions").select("id").eq("client_key", client_key).single();
+    if (e) throw new Error(e.message);
+    revalidate();
+    return saved as { id: number };
+  }
   if (error) throw new Error(error.message);
   const id = (data as { id: number }).id;
   await autoLinkBills(supabase, userId, [id]);
@@ -213,7 +227,8 @@ export async function deleteTransaction(id: number) {
   revalidate();
 }
 
-export async function createInstallmentPurchase(raw: unknown) {
+export async function createInstallmentPurchase(raw: unknown, clientKey?: string) {
+  const client_key = parseInput(clientKeyParam, clientKey) ?? null;
   const parsed = parseInput(installmentInput, raw);
   const { installments, ...core } = parsed;
   const base = normalizeTx(core);
@@ -222,8 +237,8 @@ export async function createInstallmentPurchase(raw: unknown) {
 
   if (installments <= 1 || !base.card_id || base.type !== "expense" || base.is_card_payment) {
     // sem parcelamento: comporta como transação normal
-    const { error } = await supabase.from("transactions").insert({ ...base, user_id: userId });
-    if (error) throw new Error(error.message);
+    const { error } = await supabase.from("transactions").insert({ ...base, client_key, user_id: userId });
+    if (error && !alreadySaved(error)) throw new Error(error.message);
     revalidate();
     return;
   }
@@ -254,12 +269,14 @@ export async function createInstallmentPurchase(raw: unknown) {
       purchase_group: group,
       installments,
       installment_no: k,
+      // só na primeira: se ela já existe, o banco recusa o conjunto inteiro
+      client_key: k === 1 ? client_key : null,
       user_id: userId,
     };
   });
 
   const { error } = await supabase.from("transactions").insert(rows);
-  if (error) throw new Error(error.message);
+  if (error && !alreadySaved(error)) throw new Error(error.message);
   revalidate();
 }
 
@@ -317,7 +334,8 @@ export async function deleteTransactionGroup(group: string) {
   revalidate();
 }
 
-export async function createTransfer(raw: unknown) {
+export async function createTransfer(raw: unknown, clientKey?: string) {
+  const client_key = parseInput(clientKeyParam, clientKey) ?? null;
   const input = parseInput(transferInput, raw);
   const { supabase, userId } = await requireUser();
   await enforceRate("financeWrite", userId, "Muitas operações em finanças. Aguarde um instante.");
@@ -334,11 +352,11 @@ export async function createTransfer(raw: unknown) {
     user_id: userId,
   };
   const rows = [
-    { ...base, type: "expense" as const, bank_id: input.from_bank_id },
-    { ...base, type: "income" as const, bank_id: input.to_bank_id },
+    { ...base, type: "expense" as const, bank_id: input.from_bank_id, client_key },
+    { ...base, type: "income" as const, bank_id: input.to_bank_id, client_key: null },
   ];
   const { error } = await supabase.from("transactions").insert(rows);
-  if (error) throw new Error(error.message);
+  if (error && !alreadySaved(error)) throw new Error(error.message);
   revalidate();
 }
 

@@ -17,6 +17,7 @@ import {
   TASK_REMINDER_OPTIONS,
 } from "@/lib/tasks/constants";
 import type { Task, TaskCategory, TaskStatus, TaskPriority } from "@/types/task";
+import { useDraft } from "@/hooks/use-draft";
 import { useDesktopAutofocus } from "@/hooks/use-desktop-autofocus";
 import { errorText } from "@/lib/errors";
 
@@ -40,6 +41,23 @@ export function TaskModal({
   const [categoryId, setCategoryId] = useState<number | null>(editing?.category_id ?? null);
   const [saving, setSaving] = useState(false);
 
+  const draftName = editing ? `tarefa:${editing.id}` : "tarefa:nova";
+  const draft = useDraft(
+    draftName,
+    editing ? JSON.stringify(editing) : "",
+    { title, description, status, priority, dueOn, dueTime, reminder, categoryId },
+    (d) => {
+      if (d.title !== undefined) setTitle(d.title);
+      if (d.description !== undefined) setDescription(d.description);
+      if (d.status) setStatus(d.status);
+      if (d.priority) setPriority(d.priority);
+      if (d.dueOn !== undefined) setDueOn(d.dueOn);
+      if (d.dueTime !== undefined) setDueTime(d.dueTime);
+      if (d.reminder !== undefined) setReminder(d.reminder);
+      if (d.categoryId !== undefined) setCategoryId(d.categoryId);
+    }
+  );
+
   async function save() {
     if (!title.trim()) {
       toast.error("O título é obrigatório.");
@@ -60,6 +78,7 @@ export function TaskModal({
     try {
       if (editing) await updateTask(editing.id, payload);
       else await createTask(payload);
+      draft.done();
       onClose();
     } catch (e) {
       toast.error(errorText(e, "Erro ao salvar"));
@@ -74,7 +93,7 @@ export function TaskModal({
       onClose={onClose}
       footer={
         <SheetFooter
-          secondary={{ label: "Cancelar" }}
+          secondary={{ label: "Cancelar", draft: draftName }}
           primary={{
             label: saving ? "Salvando..." : editing ? "Salvar alterações" : "Criar tarefa",
             onClick: save,
