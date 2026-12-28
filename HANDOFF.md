@@ -29,7 +29,7 @@
   lucide-react · sonner · @dnd-kit · sharp (gerar assets) · IBM Plex Mono (números).
 
 ## 2. Estado atual (2026-12-27)
-- **Revisão pela lista do cofre (branch `revisao-app`) pronta e testada no PC, aguardando OK.** Migração `0033` ainda não rodada; vai antes do código. Ver 3.52.
+- **Revisão pela lista do cofre publicada em 27/12/2026.** Migração `0033` aplicada antes do código. Ver 3.52.
 - **Painel do celular (branch `painel-celular`) mesclado na main e enviado em 22/12/2026.** Migração `0032` rodada no banco. Testes 176/176 e build ok. Ver 3.51.
 - **Ajustes da tela de treino (branch `academia-treino-ajustes`) mesclados na main e enviados em 16/12/2026**, depois de o dono testar no iPhone numa versão de teste. Sem migração. Testes 166/166 e build ok. Ver 3.50.
 - **Onda 39 (teclado no celular) mesclada na main em 16/12/2026** (merge 7c5d042), depois de o dono testar no iPhone numa versão de teste (preview da Vercel). Sem migração. Testes 165/165 e build ok. Ver 3.49.
@@ -1514,9 +1514,10 @@ visível ao usuário.
 - **Regra do dia:** `src/lib/panel/day.ts`. A repetição de eventos saiu de `push/reminders.ts` para `src/lib/calendar/occurs.ts`, sem mudar os lembretes. Limite conhecido: evento que passa da meia-noite só conta no dia em que começa, como no calendário.
 - **Cuidado aprendido na revisão:** `await confirm()` nunca vai dentro do `start` do `useTransition`: a janela não abre e os botões travam.
 
-### 3.52 Revisão pela lista do cofre (branch `revisao-app`, 27/12/2026, AGUARDANDO OK para publicar)
+### 3.52 Revisão pela lista do cofre (branch `revisao-app`, mesclada e enviada em 27/12/2026)
 - **Por quê:** aplicar no Zênite a nota `Dev/revisao-de-app.md` do cofre. Plano com a auditoria: `docs/superpowers/plans/2026-12-27-revisao-checklist.md`.
-- **Migração `0033` (rodar ANTES do código):** contador de tentativas (`rate_limits` + `rate_hit`), políticas que conferem o dono de conta, cartão e categoria citados, índices que faltavam, `client_key` (lançamentos, contas, tarefas, eventos) e `reorder_tasks`. O código novo depende dela para salvar lançamento, conta, evento e tarefa.
+- **Conferido no ar (só leitura):** contagens e soma dos lançamentos iguais antes e depois da migração, lembretes respondendo 200, contador gravando, CSP nova, telas públicas e página sem internet no Chrome. As telas de dentro não foram abertas na conta do dono (Chrome fechado).
+- **Migração `0033` (aplicada em 27/12/2026, antes do código):** contador de tentativas (`rate_limits` + `rate_hit`), políticas que conferem o dono de conta, cartão e categoria citados, índices que faltavam, `client_key` (lançamentos, contas, tarefas, eventos) e `reorder_tasks`. O código novo depende dela para salvar lançamento, conta, evento e tarefa.
 - **Limite de tentativas** agora no próprio banco, sem Upstash: senha 8 por conta e rede e 40 por rede a cada 15 minutos. Falha do contador libera (fail-open).
 - **CSP por resposta** (`src/lib/csp.ts`, posta pelo `src/lib/supabase/middleware.ts`): script só com o código da resposta. Script inline novo precisa do `x-nonce`. Toda página é dinâmica por causa disso.
 - **Mensagens de erro:** texto para a pessoa vai em `UserError` (`src/lib/errors.ts`) e a tela lê com `errorText`. Um `throw new Error("...")` comum chega em inglês na produção. Validação com `parseInput`.
